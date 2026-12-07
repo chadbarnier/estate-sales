@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brand Direction v2</title>
+<title>Brand Direction v3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400..800&family=Caveat+Brush&family=Caveat:wght@500..700&family=Permanent+Marker&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400..800&family=Caveat:wght@500..700&display=swap" rel="stylesheet">
 <style>
 /* VOICE two registers: loud and funny for the hunt, quiet and handwritten for the family
    IDEA a weekend flea-market poster with a handwritten note tucked in it
    PICTURE die-cut sticker finds on a jacaranda field, a volume dial from loud to quiet, four illustration passes drawn from one object set
    COLOUR jacaranda + wattle core, six bold secondaries used colour-on-colour; sellers get paper, ink, lilac
-   TYPE Archivo 125% wide 900 at poster size (stand-in for Obviously Wide) + Figtree + Caveat Brush (handwriting)
+   TYPE Archivo 125% wide 900 at poster size (stand-in for Obviously Wide) + Figtree + Caveat (handwriting)
    LAYOUT full-bleed colour bands; laptop two columns, phone stacked title, picture, detail */
 :root{color-scheme:light dark;
 --bg:light-dark(#fffdf8,#15131f);--ink:light-dark(#1e1b2e,#f4f1ea);--soft:light-dark(#5e5a6e,#b9b4c6);
 --line:light-dark(#e6e1d6,#2e2a3d);--panel:light-dark(#ffffff,#1f1b2e);
 --jac:light-dark(#4b3fa8,#b3a8f5);--lil:light-dark(#ece8fc,#2a2550);
 --J:#4b3fa8;--W:#f6c445;--K:#1e1b2e;--P:#fffdf8;--L:#cfc6ff;--PK:#ff5c93;--O:#ff8a3d;--S:#9ee3c6;--F:#4a1942;
---disp:"Archivo",system-ui,sans-serif;--text:"Figtree",system-ui,sans-serif;--hand:"Caveat Brush","Caveat",cursive}
+--disp:"Archivo",system-ui,sans-serif;--text:"Figtree",system-ui,sans-serif;--hand:"Caveat",cursive}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -32,14 +32,14 @@ p{margin:0 0 12px;max-width:64ch}
 .wrap{max-width:1240px;margin:0 auto}
 .lede{font-size:clamp(18px,2vw,22px);max-width:46ch}
 .note{font-size:14px;color:var(--soft)}
-.hand{font-family:var(--hand);font-weight:400;letter-spacing:0}
+.hand{font-family:var(--hand);font-weight:600;letter-spacing:0}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px}
 .fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font-family:var(--disp)}
 .hero{background:var(--J);color:var(--P)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center}
-.hero h1{font-size:clamp(52px,8.6vw,128px);color:var(--W)}
-.hero .quiet{display:block;font-family:var(--hand);font-weight:400;font-size:clamp(40px,5.4vw,78px);color:var(--P);letter-spacing:0;line-height:1.05;margin-top:14px}
+.hero h1{font-size:clamp(48px,6.6vw,100px);color:var(--W)}
+.hero .quiet{display:block;font-family:var(--hand);font-weight:600;font-size:clamp(40px,5.4vw,78px);color:var(--P);letter-spacing:0;line-height:1.05;margin-top:14px}
 .hero .fig{min-height:460px}
 .pill{display:inline-block;border-radius:99px;padding:5px 14px;font-size:14px;font-weight:700;background:var(--W);color:var(--K);margin-bottom:22px}
 nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
@@ -63,7 +63,7 @@ nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--lil)}
 .dial h3{font-size:20px;margin-bottom:10px}
 .dial p{margin:0 0 6px}.dial p b{display:block;font-size:12px;letter-spacing:0;opacity:.85}
 .dialhead{display:flex;justify-content:space-between;align-items:end;margin-top:12px}
-.dialhead span{font-family:var(--hand);font-size:30px;color:var(--jac)}
+.dialhead span{font-family:var(--hand);font-weight:600;font-size:30px;color:var(--jac)}
 .dialhead svg{flex:1;height:40px;margin:0 12px}
 .sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:22px}
 .sw div{border-radius:20px;padding:16px;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end;font-size:13px}
@@ -98,7 +98,7 @@ th{color:var(--soft);font-weight:700}
 .mk.u>svg{left:-4px;right:-4px;bottom:-14px;width:calc(100% + 8px);height:20px}
 .mk.h>svg{left:-6px;bottom:2px;width:calc(100% + 12px);height:55%;z-index:-1}
 .mk.h{z-index:0}
-.demo .aside{display:inline-flex;align-items:center;gap:6px;font:400 clamp(24px,3vw,32px)/1 var(--hand);color:var(--jac);margin-left:10px;transform:rotate(-3deg)}
+.demo .aside{display:inline-flex;align-items:center;gap:6px;font:600 clamp(24px,3vw,32px)/1 var(--hand);color:var(--jac);margin-left:10px;transform:rotate(-3deg)}
 .illos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}
 .illo{border-radius:26px;overflow:hidden}
 .illo .art{aspect-ratio:3/2;position:relative}
@@ -115,14 +115,25 @@ th{color:var(--soft);font-weight:700}
 .phone .talk{border:2px solid #1e1b2e;border-radius:99px;padding:6px 12px;font-weight:700;background:none;color:#1e1b2e;font-size:14px}
 .phone .pb{padding:6px 22px 24px}
 .phone h3{font-size:28px;font-stretch:108%;font-weight:800;margin:6px 0 10px}
-.phone .noteh{background:#ece8fc;border-radius:6px 22px 22px 22px;padding:16px 18px;margin:16px 0;transform:rotate(-1deg);font:400 26px/1.15 var(--hand);color:#4b3fa8}
+.phone .noteh{background:#ece8fc;border-radius:6px 22px 22px 22px;padding:16px 18px;margin:16px 0;transform:rotate(-1deg);font:600 26px/1.15 var(--hand);color:#4b3fa8}
 .phone .btn{width:100%;min-height:52px;border:0;border-radius:16px;background:#4b3fa8;color:#fff;font:700 17px var(--text);margin-top:8px}
 .btn:focus-visible,.talk:focus-visible{outline:3px solid var(--W);outline-offset:2px}
 .qs{display:grid;gap:12px;padding:0;margin:0;list-style:none}
 .qs li{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.photo2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:26px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:26px;overflow:hidden}
+.pcard .shot{aspect-ratio:3/2;position:relative;overflow:hidden}
+.pcard .shot>div{position:absolute;inset:0}
+.pcard .lab{position:absolute;left:12px;bottom:12px;background:#1e1b2ecc;color:#fff;font:700 12px var(--text);padding:4px 9px;border-radius:8px}
+.pcard .tx{padding:18px 22px 22px}
+.pcard dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px;margin:10px 0 0}.pcard dt{font-weight:800}.pcard dd{margin:0}
+.shots{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.shots span{background:var(--L);color:var(--K);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:700}
+.prules{columns:2 300px;column-gap:40px;margin:22px 0 0;padding-left:20px}.prules li{margin-bottom:8px;break-inside:avoid}
+.marks{grid-template-columns:repeat(3,minmax(0,1fr))}.marks svg{height:110px}
+.hero a.prac{display:inline-block;margin-left:10px;color:var(--W);font-weight:800}
 @media(max-width:980px){.tribes{grid-template-columns:repeat(2,minmax(0,1fr))}.tribe,.tribe:nth-child(4),.tribe:nth-child(5){grid-column:span 1}.tribe:nth-child(5){grid-column:span 2}
 .dial{grid-template-columns:repeat(3,minmax(0,1fr))}.marks{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.hero .wrap,.two,.illos,.use,.sellers,.hands{grid-template-columns:minmax(0,1fr)}.hero .fig{min-height:340px}
+@media(max-width:760px){.photo2,.hero .wrap,.two,.illos,.use,.sellers,.hands{grid-template-columns:minmax(0,1fr)}.hero .fig{min-height:340px}
 .tribes{grid-template-columns:minmax(0,1fr)}.tribe:nth-child(5){grid-column:span 1}.tribe{min-height:0}
 .dial{grid-template-columns:minmax(0,1fr)}.scale .row{grid-template-columns:minmax(0,1fr);gap:2px}.mk{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0}}
@@ -136,15 +147,15 @@ th{color:var(--soft);font-weight:700}
 
 <header class="band hero"><div class="wrap">
   <div>
-    <span class="pill">Brand direction v2 · draft for review</span>
-    <h1>Loud for the hunt.<span class="quiet">Quiet for the family.</span></h1>
-    <p class="lede" style="margin-top:22px">One brand, two volumes. Buyers get a bold, funny, share-worthy weekend ritual. Sellers get a handwritten note and someone in their corner.</p>
+    <span class="pill">Brand direction v3 · draft for review</span><a class="prac" href="https://claude.ai/artifact/DcFnWhaKteKdBMWmHf7JWS">See it in practice: homepage mock →</a>
+    <h1>Whole houses. Open this weekend.<span class="quiet">And we'll help the family with the rest.</span></h1>
+    <p class="lede" style="margin-top:22px">One brand at two volumes: bold and funny for buyers, quiet and handwritten for families. That idea is ours to steer by. Customers only ever hear the copy, like the two lines above.</p>
   </div>
   <div class="fig" role="img" aria-label="Die-cut sticker drawings of an armchair, lamp, teapot and record, with a handwritten arrow"><svg id="heroArt"></svg></div>
 </div></header>
 
 <nav class="scroll" aria-label="Sections">
-  <a href="#people">Who it's for</a><a href="#volume">Volume dial</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#marks">Hand-drawn marks</a><a href="#illustration">Illustration passes</a><a href="#inuse">In use</a><a href="#questions">Questions</a>
+  <a href="#people">Who it's for</a><a href="#volume">Volume dial</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#photos">Photography</a><a href="#marks">Hand-drawn marks</a><a href="#illustration">Illustration</a><a href="#inuse">In use</a><a href="#questions">Questions</a>
 </nav>
 
 <section class="band" id="people"><div class="wrap">
@@ -163,7 +174,7 @@ th{color:var(--soft);font-weight:700}
 
 <section class="band" id="volume" style="background:var(--lil)"><div class="wrap">
   <h2>The volume dial</h2>
-  <p class="lede">Every touchpoint sits somewhere between loud and quiet. The further right, the fewer colours, the smaller the type, the more handwriting, the less motion.</p>
+  <p class="lede">Every touchpoint sits somewhere between loud and quiet (internal language only). The further right, the fewer colours, the smaller the type, the more handwriting, the less motion.</p>
   <div class="dialhead"><span>loud</span><svg id="dialArrow" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"></svg><span>quiet</span></div>
   <div class="dial" id="dial"></div>
 </div></section>
@@ -187,7 +198,7 @@ th{color:var(--soft);font-weight:700}
     <div>
       <p><b>Display: Obviously Wide</b> (paid) at weight 900. Stand-in: Archivo at 125% width. On marketing it goes poster size, much bigger than v1.</p>
       <p><b>Text: Elza Text</b> (paid). Stand-in: Figtree. 17px body in the app, never below 14px.</p>
-      <p><b>Hand: Caveat Brush</b> (free) for notes, margin asides and arrows. It is never used for anything a person must read to finish a task.</p>
+      <p><b>Hand: Caveat</b> (free, your pick) for notes, margin asides and arrows. It is never used for anything a person must read to finish a task.</p>
       <div class="scale" style="margin-top:20px">
         <div class="row"><span class="k" style="color:#b9b4c6">App title · 32</span><span style="font:900 32px/1.05 var(--disp);font-stretch:118%">Sales this weekend</span></div>
         <div class="row"><span class="k" style="color:#b9b4c6">App heading · 22</span><span style="font:800 22px/1.15 var(--disp);font-stretch:112%">Open times</span></div>
@@ -202,25 +213,43 @@ th{color:var(--soft);font-weight:700}
       <div style="font:900 min(8.2vw,150px)/.88 var(--disp);font-stretch:125%;letter-spacing:-.035em;color:var(--S)">Open Saturday.</div>
       <p class="hand" style="font-size:clamp(30px,3.4vw,44px);color:var(--W);margin-top:16px;transform:rotate(-2deg)">see you at 8 (bring cash)</p>
     </div>
-  <h3 style="margin-top:48px;color:var(--W)">Handwriting candidates</h3>
+  <h3 style="margin-top:48px;color:var(--W)">Handwriting: Caveat</h3>
   <div class="hands" style="color:var(--K)">
-    <div class="rec"><b>Caveat Brush · recommended</b><span class="s" style="font-family:'Caveat Brush'">Thinking of you, from all of us</span><span class="note" style="color:#3a3550">Marker texture, still legible. Works loud and quiet.</span></div>
-    <div><b>Caveat</b><span class="s" style="font-family:Caveat;font-weight:600">Thinking of you, from all of us</span><span class="note">Softer pen. Lovely for notes, too polite for buyer callouts.</span></div>
-    <div><b>Permanent Marker</b><span class="s" style="font-family:'Permanent Marker';font-size:28px">Thinking of you, from all of us</span><span class="note">Great shouty buyer side. Too loud for a family.</span></div>
-    <div><b>Custom, later</b><span class="s" style="font-family:'Nanum Pen Script';font-size:40px">Thinking of you, from all of us</span><span class="note">Make a font from the real handwriting of whoever signs the condolence cards. Then the app and the card are in the same hand. (Shown: Nanum Pen Script.)</span></div>
+    <div class="rec"><b>Chosen · Caveat 600</b><span class="s" style="font-family:Caveat;font-weight:600">Thinking of you, from all of us</span><span class="note" style="color:#3a3550">Soft pen, a little italic. Notes, margin asides, captions on the haul wall. Never for anything someone must read to finish a task. 20px minimum.</span></div>
+    <div><b>Later · a custom hand</b><span class="s" style="font-family:Caveat;font-weight:500;transform:rotate(-1deg)">Thinking of you, from all of us</span><span class="note">Optional: make a font from the real handwriting of whoever signs the condolence cards, so the app and the card share one hand. Caveat stays until then.</span></div>
   </div>
+</div></section>
+
+<section class="band" id="photos" style="background:var(--K);color:var(--P)"><div class="wrap">
+  <h2 style="color:var(--W)">Photography</h2>
+  <p class="lede">Two kinds, never mixed in one frame. Ours are thoughtful and bright. Theirs are honest phone snaps, and the brand gets its warmth from showing them as they are.</p>
+  <div class="photo2" style="color:var(--ink)">
+    <div class="pcard"><div class="shot"><div style="background:radial-gradient(55% 60% at 30% 35%,#fbefd6 0,transparent 70%),radial-gradient(50% 55% at 74% 68%,#b5683a 0,transparent 72%),radial-gradient(35% 35% at 72% 22%,#5c3b28aa 0,transparent 70%),#f3c98b"></div><span class="lab">E1 · stand-in for a generated photo</span></div>
+      <div class="tx"><h3>Editorial: ours</h3><dl><dt>Where</dt><dd>Marketing hero, seller pages, ads, press</dd><dt>Feel</dt><dd>Morning sun, lived-in, uncluttered. A good interiors magazine, not a showroom</dd><dt>Camera</dt><dd>35mm, window light, soft shadow, warm film colour, fine grain</dd><dt>People</dt><dd>Hands and backs only</dd></dl></div></div>
+    <div class="pcard"><div class="shot"><div style="transform:rotate(-3deg) scale(1.12);background:radial-gradient(22% 26% at 62% 38%,#ffffff 0,#ffffffaa 30%,transparent 70%),radial-gradient(60% 60% at 30% 70%,#c43d3d 0,transparent 70%),radial-gradient(120% 90% at 50% 50%,transparent 45%,#000a 100%),#2a2533"></div><span class="lab">H1 · stand-in: flash, tilt, glare</span></div>
+      <div class="tx"><h3>Phone: theirs</h3><dl><dt>Where</dt><dd>Listing examples, haul wall, category tiles, social</dd><dt>Feel</dt><dd>Quick and a bit wrong: tilted, flash glare, mixed light, clutter at the edge</dd><dt>Camera</dt><dd>"Shot on iPhone", on-camera flash or overhead light, blown windows</dd><dt>People</dt><dd>Hands, arms, the back of a head</dd></dl></div></div>
+  </div>
+  <div class="shots"><span>E1 Lounge mid-sale</span><span>E2 Records still life</span><span>E3 House, jacaranda in bloom</span><span>E4 Hands wrapping china</span><span>L1–L4 Seller listing shots</span><span>H1–H6 Buyer hauls</span><span>T1–T5 Category tiles</span></div>
+  <ul class="prules">
+    <li>No readable faces, family photos, mail, documents, house numbers or street signs.</li>
+    <li>Sydney, specifically: Federation brick, 60s veneer, fibro, terracotta roofs, jacarandas, utes.</li>
+    <li>Things look loved and used. Price tags are white swing tags on string, written in pen.</li>
+    <li>Nothing that hints someone has died: no urns, sympathy cards or hospital things.</li>
+    <li>Generated photos are for marketing only. Real listing and haul photos replace them before launch, with permission.</li>
+    <li>Prompts for every shot are in the repo: <b>docs/brand/photography-prompts.md</b>.</li>
+  </ul>
 </div></section>
 
 <section class="band" id="marks"><div class="wrap">
   <h2>Hand-drawn marks</h2>
-  <p class="lede">Textured marker strokes, drawn on once and then still. They point, circle and reassure, like someone helping you across the table.</p>
+  <p class="lede">Rebuilt from the circle you liked: one pen, pressure that swells and tapers, a little wobble. Drawn on once, then still. Six marks, no more.</p>
   <div class="marks" id="markgrid"></div>
   <div class="demo">Photograph each room from the <span class="mk c">doorway.<svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true" data-mark="circle"></svg></span> Five rooms is <span class="mk h">enough to start<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true" data-mark="hl"></svg></span>. <span class="aside"><svg width="46" height="34" viewBox="0 0 46 34" aria-hidden="true" data-mark="mini"></svg>you can skip this</span></div>
 </div></section>
 
 <section class="band" id="illustration" style="background:var(--lil)"><div class="wrap">
-  <h2>Four illustration passes</h2>
-  <p class="lede">The same six estate-sale objects, drawn four ways. My pick is a mix: stickers on the buyer side, marker doodles for instructions, fine line for families, riso for posters. Tell me which ones feel like us.</p>
+  <h2>Illustration: abstract or literal</h2>
+  <p class="lede">Riso and marker are gone. Two new directions at opposite ends, abstract and literal (in two techniques), plus fine line, which stays for families. Price-tag stickers stay for prices.</p>
   <div class="illos" id="illos"></div>
 </div></section>
 
@@ -255,13 +284,13 @@ th{color:var(--soft);font-weight:700}
 </div></section>
 
 <section class="band" id="questions" style="background:var(--W);color:var(--K)"><div class="wrap two">
-  <div><h2>Your call</h2><p class="lede">Answer these and v3 becomes the real kit: tokens in the app, a brand guide in the repo, and a first logo once we have a name.</p></div>
+  <div><h2>Your call</h2><p class="lede">Answer these and v4 becomes the real kit: tokens in the app, a brand guide in the repo, and a first logo once we have a name.</p></div>
   <ol class="qs" style="color:var(--K)">
-    <li><b>Two volumes.</b> Does "loud for the hunt, quiet for the family" capture it?</li>
-    <li><b>Illustration.</b> Which passes feel like us (A to D), and is the mix right?</li>
-    <li><b>Handwriting.</b> Caveat Brush now, and a custom font from the card-signer's real hand later?</li>
-    <li><b>Secondaries.</b> Six enough, too many, any you'd swap?</li>
-    <li><b>Fonts and name.</b> Still open: licensing Obviously and Elza (paid), and a naming round.</li>
+    <li><b>Homepage.</b> Open the mock. Does the layout feel like us? What would you change first?</li>
+    <li><b>Illustration.</b> Abstract, etching or linocut for the buyer side? Fine line stays for families.</li>
+    <li><b>Photography.</b> Which image tool will you generate with? Send the files back and I'll drop them into the mock.</li>
+    <li><b>Marks.</b> Closer now?</li>
+    <li><b>Still open.</b> The name, and licensing Obviously and Elza (paid).</li>
   </ol>
 </div></section>
 
@@ -297,7 +326,7 @@ fine(o,P){let s=`<path d="${cr(wob(ell(100,112,74,68,0,40),5),true)}" fill="${P.
 const obj=(name,style,P,x,y,sc=1,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot} ${100*sc} ${100*sc}) scale(${sc})">${R[style](OBJ[name],P)}</g>`;
 const PS={sticker:{a:C.PK,b:C.W,c:C.S,d:C.O,k:C.K,p:C.P,ink:C.K},marker:{a:C.L,b:C.W,c:C.PK,d:C.S,k:C.K,p:C.P,ink:C.K},riso:{a:C.PK,b:'#7b6fe0',c:C.PK,d:'#7b6fe0',k:'#4b3fa8',p:C.P,ink:'#4b3fa8'},fine:{ink:C.J,wash:'#ece8fc',p:C.J}};
 document.getElementById('heroArt').setAttribute('viewBox','0 0 600 570');
-document.getElementById('heroArt').innerHTML=obj('chair','sticker',PS.sticker,40,200,1.45,-7)+obj('lamp','sticker',PS.sticker,360,10,1.15,9)+obj('record','sticker',PS.sticker,350,270,1.05,-12)+obj('teapot','sticker',PS.sticker,90,20,.95,6)+`<path d="${cr(wob(dens([[260,536],[310,526],[352,490]],false,12),2),false)}" fill="none" stroke="${C.W}" stroke-width="4" stroke-linecap="round"/><path d="M334 492 L354 488 L352 508" fill="none" stroke="${C.W}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="40" y="550" style="font-family:'Caveat Brush',cursive" font-size="40" fill="${C.W}">good old stuff</text>`;
+document.getElementById('heroArt').innerHTML=obj('chair','sticker',PS.sticker,40,200,1.45,-7)+obj('lamp','sticker',PS.sticker,360,10,1.15,9)+obj('record','sticker',PS.sticker,350,270,1.05,-12)+obj('teapot','sticker',PS.sticker,90,20,.95,6)+`<path d="${cr(wob(dens([[260,536],[310,526],[352,490]],false,12),2),false)}" fill="none" stroke="${C.W}" stroke-width="4" stroke-linecap="round"/><path d="M334 492 L354 488 L352 508" fill="none" stroke="${C.W}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="40" y="550" style="font-family:Caveat,cursive;font-weight:600" font-size="42" fill="${C.W}">good old stuff</text>`;
 const tribes=[
 {n:'First-flat furnishers',bg:C.J,fg:C.W,who:'Students, renters, first homes',want:'Solid furniture cheap, and a story with it',give:'Trailer-needed badge, suburb filters',share:'The haul card',hook:'Real wood for flat-pack money.'},
 {n:'Collectors',bg:C.F,fg:C.PK,who:'Doulton, vinyl, militaria, Pyrex',want:'The one thing, before anyone else',give:'Keyword alerts, catalogue search',share:'"The find" post',hook:"Tell us what you hunt. We'll shout when it turns up."},
@@ -306,10 +335,10 @@ const tribes=[
 {n:'Vintage and interiors lovers',bg:C.S,fg:C.K,who:'Browsers who make a day of it',want:'Great photos and a nice weekend plan',give:'Saved sales, weekend map, big galleries',share:'The weekend route story',hook:'Your Saturday, sorted.'}];
 document.getElementById('tribes').innerHTML=tribes.map(t=>`<div class="tribe" style="background:${t.bg};color:${t.fg}"><span class="nm">${esc(t.n)}</span><dl style="color:${t.bg===C.K||t.bg===C.F||t.bg===C.J?C.P:C.K}"><dt>Who</dt><dd>${esc(t.who)}</dd><dt>Wants</dt><dd>${esc(t.want)}</dd><dt>We give</dt><dd>${esc(t.give)}</dd><dt>Shares</dt><dd>${esc(t.share)}</dd></dl><span class="hook">${esc(t.hook)}</span></div>`).join('');
 const dial=[
-{n:'Social, ads, merch',bg:C.PK,fg:C.K,c:'Every colour, colour on colour',t:'Poster scale, 120px+',i:'Stickers and riso',m:'Loops and bounce allowed',h:'Yes, about the hunt'},
-{n:'Marketing site',bg:C.J,fg:C.P,c:'Full palette in big blocks',t:'Display 64 to 168px',i:'Stickers, riso, journey lines',m:'Journey animations, scroll reveals',h:'Playful'},
-{n:'Buyer app',bg:C.W,fg:C.K,c:'Core plus one secondary per screen',t:'App scale, titles 32px',i:'Stickers for badges and empty states',m:'Small, quick feedback',h:'Light wit in empty states'},
-{n:'Seller app',bg:C.L,fg:C.K,c:'Paper, ink, jacaranda, lilac',t:'App scale',i:'Marker arrows for instructions',m:'Fades only',h:'Warm, plain'},
+{n:'Social, ads, merch',bg:C.PK,fg:C.K,c:'Every colour, colour on colour',t:'Poster scale, 120px+',i:'Abstract shapes, linocut, price tags',m:'Loops and bounce allowed',h:'Yes, about the hunt'},
+{n:'Marketing site',bg:C.J,fg:C.P,c:'Full palette in big blocks',t:'Display 64 to 168px',i:'Photos, abstract, linocut, journey lines',m:'Journey animations, scroll reveals',h:'Playful'},
+{n:'Buyer app',bg:C.W,fg:C.K,c:'Core plus one secondary per screen',t:'App scale, titles 32px',i:'Price-tag stickers, abstract icons',m:'Small, quick feedback',h:'Light wit in empty states'},
+{n:'Seller app',bg:C.L,fg:C.K,c:'Paper, ink, jacaranda, lilac',t:'App scale',i:'Fine line, hand-drawn arrows',m:'Fades only',h:'Warm, plain'},
 {n:'Bereavement mode',bg:C.P,fg:C.K,c:'Paper, ink, lilac',t:'App scale, one hand note per screen',i:'Fine line only',m:'None',h:'None'},
 {n:'Condolence card',bg:'#f4efe4',fg:C.K,c:'Paper and one ink',t:'Real handwriting',i:'A small mark, nothing else',m:'n/a',h:'None'}];
 document.getElementById('dial').innerHTML=dial.map(d=>`<div style="background:${d.bg};color:${d.fg}"><h3>${esc(d.n)}</h3><p><b>Colour</b>${esc(d.c)}</p><p><b>Type</b>${esc(d.t)}</p><p><b>Drawing</b>${esc(d.i)}</p><p><b>Motion</b>${esc(d.m)}</p><p><b>Humour</b>${esc(d.h)}</p></div>`).join('');
@@ -331,17 +360,75 @@ squiggle:()=>{const o=[];for(let i=0;i<=60;i++){const t=i/60;o.push([16+t*168+12
 hl:()=>cr(wob(dens([[6,12],[194,9]],false,14),1.2),false),
 bracket:()=>'M60 12 C40 14 46 46 30 50 C46 54 40 86 60 88 M140 12 C160 14 154 46 170 50 C154 54 160 86 140 88'};
 const markList=[['circle','Circle the thing'],['arrow','Point the way'],['underline','Underline'],['tick','Done'],['star','Nice find'],['hl','Highlight'],['squiggle','Hmm, maybe'],['bracket','Group these']];
-document.getElementById('markgrid').innerHTML=markList.map(([k,l],i)=>{const hl=k==='hl',vb=k==='circle'?'0 0 200 60':'0 0 200 100';const d=markD[k](),col=hl?C.W:'var(--jac)',dl=`animation-delay:${.15*i}s`,tr=hl?'translate(0 40)':'';return `<figure><svg viewBox="${vb}" aria-hidden="true"><g transform="${tr}" fill="none" stroke="${col}" stroke-linecap="round" stroke-linejoin="round"><path class="draw" style="${dl}" pathLength="1" d="${d}" stroke-width="${hl?22:6}" opacity="${hl?.8:1}"/><path class="draw" style="${dl}" pathLength="1" d="${d}" stroke-width="${hl?8:2}" transform="translate(1.6 -1.4)" opacity=".45"/><path class="draw" style="${dl}" pathLength="1" d="${d}" stroke-width="${hl?5:1.4}" transform="translate(-1.8 1.8)" opacity=".35"/></g></svg><figcaption>${l}</figcaption></figure>`}).join('');
-document.querySelectorAll('[data-mark]').forEach(s=>{const k=s.dataset.mark;if(k==='circle')s.innerHTML=`<path class="draw" pathLength="1" style="animation-delay:.6s" d="${markD.circle()}" fill="none" stroke="var(--jac)" stroke-width="4" stroke-linecap="round"/>`;else if(k==='hl')s.innerHTML=`<path class="draw" pathLength="1" style="animation-delay:.9s" d="${markD.hl()}" fill="none" stroke="${C.W}" stroke-width="16" stroke-linecap="round" opacity=".8"/>`;else s.innerHTML=`<path d="M4 6 C10 22 24 28 40 26 M30 18 L41 26 L31 33" fill="none" stroke="var(--jac)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`});
-const six=(st,P)=>['chair','lamp','teapot','record','plant','jug'].map((n,i)=>obj(n,st,P,(i%3)*200,Math.floor(i/3)*200,.9,0).replace('translate(','translate('+(10)+' 10) translate(')).join('');
-const passes=[['A','Marker doodle','marker','#fffdf8','Loose textured outline with colour knocked slightly out of register, like a felt-tip sketch coloured in a hurry. Use for: instructions, seller guide, "how it works". Bridges both sides.'],
-['B','Riso print','riso','#fff4e6','Two inks, pink and violet, overprinted with halftone dots and grain. Picks up the dither idea from Advene. Use for: posters, social, merch, guest photo placeholders.'],
-['C','Sticker sheet','sticker',C.J,'Chunky die-cut stickers with a white border and drop shadow. Youthful and collectable. Use for: buyer app badges, share cards, empty states, the marketing hero.'],
-['D','Fine line','fine','#fffdf8','One continuous jacaranda pen line on a soft lilac wash. Gentle, personal, unhurried. Use for: seller onboarding, bereavement mode, care cards.']];
-document.getElementById('illos').innerHTML=passes.map(([l,n,st,bg,u])=>`<div class="illo"><div class="art" style="background:${bg}"><svg viewBox="0 0 620 420" aria-label="${n} style: armchair, lamp, teapot, record, pot plant and jug" role="img"><g ${st==='riso'?'filter="url(#grain)"':''}>${six(st,PS[st])}</g></svg></div><div class="cap"><b>${l}. ${n}</b><p class="note" style="margin:6px 0 0;color:var(--ink)">${u}</p></div></div>`).join('');
 const tag=(x,y,rot,txt)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 22 L22 0 H112 V60 H22 L0 38Z" fill="${C.P}" stroke="${C.K}" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="30" r="6" fill="${C.PK}" stroke="${C.K}" stroke-width="2.5"/><text x="68" y="42" text-anchor="middle" font-weight="900" font-size="30" font-stretch="120%" fill="${C.K}">${txt}</text></g>`;
 document.getElementById('shareArt').innerHTML=obj('chair','sticker',PS.sticker,10,150,1.35,-6)+obj('lamp','sticker',PS.sticker,300,0,1.05,8)+obj('record','sticker',PS.sticker,330,220,1,-10)+tag(40,120,-12,'$40')+tag(450,40,10,'$15')+tag(440,330,-6,'$8');
-document.getElementById('quietArt').innerHTML=R.fine(OBJ.teapot,PS.fine);
+const OBJ2={
+chair:[{k:'rr',a:[42,30,116,100,26],f:'a'},{k:'rr',a:[24,88,36,74,16],f:'a'},{k:'rr',a:[140,88,36,74,16],f:'a'},{k:'rr',a:[54,112,92,40,14],f:'b'},
+ {k:'pg',p:[[44,158],[54,158],[47,193],[41,193]],f:'k'},{k:'pg',p:[[146,158],[156,158],[159,193],[153,193]],f:'k'},
+ {k:'ln',p:[[54,62],[100,54],[146,62]],on:1},{k:'el',a:[78,80,3.5,3.5],f:'k'},{k:'el',a:[100,76,3.5,3.5],f:'k'},{k:'el',a:[122,80,3.5,3.5],f:'k'},{k:'ln',p:[[62,128],[100,131],[138,128]],on:1}],
+lamp:[{k:'pg',p:[[97,96],[103,96],[103,160],[97,160]],f:'k'},{k:'el',a:[100,170,42,13],f:'c'},{k:'el',a:[100,161,22,6],f:'c'},
+ {k:'pg',p:[[66,28],[134,28],[160,96],[40,96]],f:'b'},{k:'ln',p:[[83,29],[70,95]],on:1},{k:'ln',p:[[100,29],[100,95]],on:1},{k:'ln',p:[[117,29],[130,95]],on:1},{k:'ln',p:[[91,29],[85,95]],on:1},{k:'ln',p:[[109,29],[115,95]],on:1},{k:'el',a:[100,21,6,6],f:'k'}],
+teapot:[{k:'eo',a:[42,122,21,29]},{k:'eo',a:[42,122,14,22]},{k:'pg',p:[[146,112],[176,86],[188,74],[195,80],[167,118],[158,144]],f:'c'},{k:'el',a:[100,128,60,50],f:'c'},
+ {k:'ln',p:[[46,140],[72,150],[100,153],[128,150],[154,140]],on:1},{k:'ln',p:[[44,124],[72,133],[100,136],[128,133],[156,124]],on:1},
+ {k:'el',a:[72,144,3,3],f:'k'},{k:'el',a:[100,146,3,3],f:'k'},{k:'el',a:[128,144,3,3],f:'k'},{k:'el',a:[100,82,33,11],f:'a'},{k:'el',a:[100,68,9,8],f:'a'}],
+record:[{k:'el',a:[100,104,84,84],f:'k'},...[74,67,60,53,46,39].map(r=>({k:'eo',a:[100,104,r,r],c:'p',on:1})),{k:'el',a:[100,104,26,26],f:'b'},{k:'ln',p:[[86,97],[114,97]],on:1},{k:'ln',p:[[90,112],[110,112]],on:1},{k:'el',a:[100,104,3,3],f:'p'}],
+plant:[...[[100,62,15,46,0],[70,84,13,40,-40],[130,84,13,40,40],[82,58,10,34,-18],[118,58,10,34,18]].flatMap(([x,y,rx,ry,r])=>{const a=r*Math.PI/180;return[{k:'el',a:[x,y,rx,ry,r],f:'d'},{k:'ln',p:[[x-Math.sin(a)*ry*.85,y+Math.cos(a)*ry*.85],[x+Math.sin(a)*ry*.85,y-Math.cos(a)*ry*.85]],on:1}]}),
+ {k:'pg',p:[[64,128],[136,128],[126,190],[74,190]],f:'c'},{k:'rr',a:[58,116,84,16,4],f:'c'}],
+jug:[{k:'eo',a:[148,114,17,28]},{k:'eo',a:[148,114,10,21]},{k:'pg',p:[[82,40],[118,40],[116,72],[148,122],[134,186],[66,186],[52,122],[84,72]],f:'b'},
+ {k:'ln',p:[[84,72],[116,72]],on:1},{k:'ln',p:[[56,132],[72,124],[88,134],[104,124],[120,134],[136,124],[146,130]],on:1},{k:'ln',p:[[58,150],[142,150]],on:1},{k:'el',a:[100,40,18,4],f:'a'}]};
+document.querySelector('defs').insertAdjacentHTML('beforeend',`
+<pattern id="eh1" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 2.25H4.5" stroke="#1e1b2e" stroke-width="1"/></pattern>
+<pattern id="eh2" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(-50)"><path d="M0 2.25H4.5" stroke="#1e1b2e" stroke-width=".9"/></pattern>
+<pattern id="gouge" width="16" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M1 4.5C5 2.6 11 2.6 15 4.5C11 5.8 5 5.8 1 4.5Z" fill="#f4ecdb"/></pattern>
+<linearGradient id="gL1" x1="0" y1="0" x2="1" y2="1"><stop offset=".38" stop-color="#000"/><stop offset=".78" stop-color="#fff"/></linearGradient>
+<linearGradient id="gL2" x1="0" y1="0" x2="1" y2="1"><stop offset=".68" stop-color="#000"/><stop offset=".95" stop-color="#fff"/></linearGradient>
+<radialGradient id="gR1" cx=".35" cy=".3" r=".85"><stop offset=".35" stop-color="#000"/><stop offset=".8" stop-color="#fff"/></radialGradient>
+<radialGradient id="gR2" cx=".35" cy=".3" r=".85"><stop offset=".65" stop-color="#000"/><stop offset=".95" stop-color="#fff"/></radialGradient>
+<linearGradient id="gG" x1="0" y1="0" x2="1" y2="1"><stop offset=".2" stop-color="#fff"/><stop offset=".6" stop-color="#000"/></linearGradient>
+${['L1','L2','R1','R2','G'].map(k=>`<mask id="m${k}" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#g${k})"/></mask>`).join('')}`);
+const bb=p=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of p){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return[(a+c)/2,(b+d)/2]};
+R.etch=o=>{let s=`<ellipse cx="100" cy="195" rx="74" ry="7" fill="url(#eh1)"/>`;for(const pr of o){const c=closedOf(pr),p=dens(pts(pr),c,6),d=cr(wob(p,.35),c);
+ if(pr.f&&pr.f!=='p'){const rad=pr.k==='el';s+=`<path d="${d}" fill="#fbf6ea"/>`;s+=pr.f==='k'?`<path d="${d}" fill="url(#eh1)"/><path d="${d}" fill="url(#eh2)"/>`:`<path d="${d}" fill="url(#eh1)" mask="url(#m${rad?'R1':'L1'})"/><path d="${d}" fill="url(#eh2)" mask="url(#m${rad?'R2':'L2'})"/>`;s+=`<path d="${d}" fill="none" stroke="#1e1b2e" stroke-width="1.8" stroke-linejoin="round"/>`}
+ else if(pr.f==='p')s+=`<path d="${d}" fill="#fbf6ea"/>`;
+ else s+=`<path d="${d}" fill="none" stroke="${pr.c==='p'?'#fbf6ea':'#1e1b2e'}" stroke-width="${pr.on?1.2:2}" stroke-linecap="round"/>`}return s};
+R.lino=o=>{let u='',k='',cv='';for(const pr of o){const c=closedOf(pr),p=dens(pts(pr),c,6),d=cr(wob(p,.9),c);
+ if(pr.f&&pr.f!=='p'){if(pr.f!=='k')u+=`<path d="${d}" fill="${C.W}" transform="translate(-6 6)"/>`;k+=`<path d="${d}" fill="#1e1b2e"/>`;if(pr.f!=='k'&&p.length>12){const[cx,cy]=bb(p);cv+=`<path d="${d}" fill="url(#gouge)" mask="url(#mG)"/><path d="${d}" fill="none" stroke="#f4ecdb" stroke-width="2.2" stroke-dasharray="9 6" transform="translate(${cx} ${cy}) scale(.78) translate(${-cx} ${-cy})"/>`}}
+ else if(pr.f==='p')cv+=`<path d="${d}" fill="#f4ecdb"/>`;
+ else if(pr.on)cv+=`<path d="${d}" fill="none" stroke="#f4ecdb" stroke-width="2.6" stroke-linecap="round"/>`;
+ else k+=`<path d="${d}" fill="none" stroke="#1e1b2e" stroke-width="6" stroke-linecap="round"/>`}
+ return `${u}<g filter="url(#grain)">${k}<path d="M18 197 Q100 190 182 198" fill="none" stroke="#1e1b2e" stroke-width="5" stroke-linecap="round"/></g>${cv}`};
+const T=c=>`<rect width="200" height="200" fill="${c}"/>`;
+const ABS={
+chair:()=>T(C.L)+`<path d="M30 132A70 70 0 0 1 170 132Z" fill="${C.J}"/><rect x="30" y="132" width="140" height="30" fill="${C.W}"/><path d="M42 162H60L44 194Z" fill="${C.K}"/><path d="M158 162H140L156 194Z" fill="${C.K}"/>`,
+lamp:()=>T(C.PK)+`<path d="M40 102A60 60 0 0 1 160 102Z" fill="${C.W}"/><rect x="95" y="102" width="10" height="64" fill="${C.K}"/><path d="M56 194A44 30 0 0 1 144 194Z" fill="${C.J}"/>`,
+teapot:()=>T(C.S)+`<circle cx="44" cy="124" r="24" fill="none" stroke="${C.K}" stroke-width="12"/><path d="M146 112L196 78L160 158Z" fill="${C.O}"/><circle cx="98" cy="130" r="58" fill="${C.O}"/><path d="M66 76A32 32 0 0 1 130 76Z" fill="${C.J}"/><circle cx="98" cy="38" r="8" fill="${C.K}"/>`,
+record:()=>T(C.W)+`<circle cx="100" cy="100" r="82" fill="${C.K}"/><path d="M42 72A64 64 0 0 1 100 36" fill="none" stroke="${C.L}" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="30" fill="${C.PK}"/><circle cx="100" cy="100" r="6" fill="${C.W}"/>`,
+plant:()=>T(C.F)+`<g fill="${C.S}"><path d="M100 124Q66 72 100 16Q134 72 100 124Z"/><path d="M100 124Q40 112 26 58Q86 70 100 124Z"/><path d="M100 124Q160 112 174 58Q114 70 100 124Z"/></g><path d="M58 122H142L128 194H72Z" fill="${C.O}"/>`,
+jug:()=>T(C.O)+`<circle cx="146" cy="128" r="26" fill="none" stroke="${C.K}" stroke-width="12"/><rect x="80" y="30" width="40" height="52" fill="${C.P}"/><path d="M56 194V124A44 44 0 0 1 144 124V194Z" fill="${C.P}"/><rect x="56" y="150" width="88" height="16" fill="${C.J}"/>`};
+const NAMES=['chair','lamp','teapot','record','plant','jug'];
+const grid=fn=>NAMES.map((n,i)=>`<g transform="translate(${16+(i%3)*198} ${16+Math.floor(i/3)*198}) scale(.92)">${fn(n)}</g>`).join('');
+const passes=[['A','Abstract','#fffdf8',n=>ABS[n](),'Each object cut down to two or three flat shapes on its own colour tile. Bold and ownable, and it works from favicon to billboard. Use for: buyer marketing, category icons, social, merch.'],
+['B','Literal: etching','#fbf6ea',n=>R.etch(OBJ2[n]),'Detailed outlines with cross-hatched shading, like an old trade catalogue. Feels like an heirloom. Use for: the seller guide, about page, printed cards, editorial moments.'],
+['C','Literal: linocut','#f4ecdb',n=>R.lino(OBJ2[n]),'Two-colour block print, ink over wattle, with carved highlights. Handmade and punchy. Use for: posters, sale-day signs, merch, social.'],
+['D','Fine line (kept)','#fffdf8',n=>R.fine(OBJ2[n],PS.fine),'One jacaranda pen line on a soft lilac wash. Gentle, understated, professional. Use for: seller onboarding, bereavement mode, care cards.']];
+document.getElementById('illos').innerHTML=passes.map(([l,n,bg,fn,u])=>`<div class="illo"><div class="art" style="background:${bg}"><svg viewBox="0 0 620 420" role="img" aria-label="${n}: armchair, lamp, teapot, record, pot plant and jug">${grid(fn)}</svg></div><div class="cap"><b>${l}. ${n}</b><p class="note" style="margin:6px 0 0;color:var(--ink)">${u}</p></div></div>`).join('');
+const sampleCR=(p,k=8)=>{const o=[],n=p.length,g=i=>p[Math.max(0,Math.min(n-1,i))];for(let i=0;i<n-1;i++){const a=g(i-1),b=g(i),c=g(i+1),e=g(i+2);for(let j=0;j<k;j++){const t=j/k,t2=t*t,t3=t2*t;o.push([0,1].map(z=>.5*(2*b[z]+(-a[z]+c[z])*t+(2*a[z]-5*b[z]+4*c[z]-e[z])*t2+(-a[z]+3*b[z]-3*c[z]+e[z])*t3)))}}o.push(p[n-1]);return o};
+let mid=0;
+const brushPoly=(p,w)=>{const n=p.length,L=[],Q=[],sd=rnd()*6;for(let i=0;i<n;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(n-1,i+1)];let tx=b[0]-a[0],ty=b[1]-a[1];const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;const t=i/(n-1),pr=Math.pow(Math.sin(Math.PI*t),.4),ww=w*(.28+.72*pr)*(.82+.18*Math.sin(i*.55+sd))/2;L.push([p[i][0]-ty*ww,p[i][1]+tx*ww]);Q.push([p[i][0]+ty*ww,p[i][1]-tx*ww])}return cr(L.concat(Q.reverse()),true)};
+const stroke=(p,w,col,delay,op=1)=>{const id='mk'+(mid++),c=cr(p,false);return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-60" y="-60" width="360" height="260"><path class="draw" style="animation-delay:${delay}s" pathLength="1" d="${c}" fill="none" stroke="#fff" stroke-width="${w*2.4}" stroke-linecap="round" stroke-linejoin="round"/></mask><g mask="url(#${id})" opacity="${op}"><path d="${brushPoly(p,w)}" fill="${col}"/><path d="${brushPoly(wob(p,.8),w*.55)}" fill="${col}" opacity=".35" transform="translate(1.4 -1.2)"/></g>`};
+const ring=(cx,cy,rx,ry)=>{const e=ell(cx,cy,rx,ry,-3,44);return wob(e.concat(e.slice(0,9)).map(([x,y],i)=>[x+i*.06,y-i*.08]),1.4)};
+const MK=[
+['Circle the thing',d=>stroke(ring(100,52,84,32),7,'var(--jac)',d)],
+['Point the way',d=>stroke(wob(sampleCR([[14,84],[44,48],[100,28],[150,32],[180,52]],10),.8),6,'var(--jac)',d)+stroke(dens([[158,36],[182,53],[163,76]],false,4),6,'var(--jac)',d+.8)],
+['Underline',d=>stroke(wob(sampleCR([[10,58],[70,52],[130,55],[190,46]],10),1),6,'var(--jac)',d)+stroke(wob(sampleCR([[34,70],[100,66],[172,62]],10),1),4.5,'var(--jac)',d+.6)],
+['Done',d=>stroke(wob(dens([[30,52],[68,86],[172,14]],false,4),.6),9,'var(--jac)',d)],
+['Highlight',d=>stroke(wob(dens([[10,54],[190,48]],false,6),1),30,C.W,d,.8)],
+['Price drop',d=>`<text x="22" y="66" style="font:900 50px Archivo,sans-serif;font-stretch:118%" fill="var(--ink)">$60</text>`+stroke(wob(dens([[16,62],[132,38]],false,5),.6),7,C.PK,d)+`<text x="132" y="88" transform="rotate(-6 150 80)" style="font:700 44px Caveat,cursive" fill="var(--jac)">$40</text>`]];
+document.getElementById('markgrid').innerHTML=MK.map(([l,fn],i)=>`<figure><svg viewBox="0 0 200 100" aria-hidden="true">${fn(.2*i)}</svg><figcaption>${l}</figcaption></figure>`).join('');
+document.querySelectorAll('[data-mark]').forEach(s=>{const k=s.dataset.mark;s.innerHTML=k==='circle'?stroke(ring(100,30,92,24),4.5,'var(--jac)',.6):k==='hl'?stroke(wob(dens([[4,11],[196,9]],false,8),.8),15,C.W,.9,.8):stroke(sampleCR([[4,6],[12,22],[26,28],[40,25]],6),3,'var(--jac)',1.2)+stroke(dens([[30,17],[41,25],[31,33]],false,2),3,'var(--jac)',1.6)});
+document.getElementById('heroArt').insertAdjacentHTML('beforeend',tag(250,150,-10,'$15')+tag(470,250,8,'$8')+tag(20,330,-6,'$40'));
+document.getElementById('quietArt').innerHTML=R.fine(OBJ2.teapot,PS.fine);
+
 }
 </script>
 </body>
