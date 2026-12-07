@@ -63,7 +63,7 @@ Paid membership costs **A$8/month or A$79/year** (GST inclusive), with a 14-day 
 | --- | --- | --- | --- |
 | Browse map and list of sales | Yes (suburb only) | Yes | Yes |
 | See photos | First photo blurred, rest hidden | Yes | Yes |
-| See street address | No | From address reveal time | From address reveal time |
+| See street address | No | Morning of Day 1 (free reveal time) | From address reveal time (default 48 h before) |
 | See full item catalogue | No | From catalogue public time (48 h before sale) | From publish (up to 7 days before), plus 48 h head start |
 | Book entry slot | No | Second hour onward | First hour onward |
 | Saved sales (favourites) | No | Up to 10 | Unlimited |
@@ -77,7 +77,8 @@ Paid membership costs **A$8/month or A$79/year** (GST inclusive), with a 14-day 
 
 - The **first-hour window** is the first 60 minutes of Day 1. The seller can extend it to 90 minutes but cannot remove it.
 - If first-hour slots are not fully booked 24 h before opening, the remainder opens to free members.
-- **Address reveal** defaults to 48 h before opening. Sellers may choose 24 h or 72 h. Nobody (paid or free) sees the address earlier, for safety.
+- **Address reveal** for paid members defaults to 48 h before opening. Sellers may choose 24 h or 72 h. Nobody sees the address earlier, for safety.
+- **Free reveal**: free members see the address on the morning of Day 1, `free_address_reveal_hours` before opening (app setting, default 2 h, so 5am for a 7am start). This gives members time to plan their weekend, and means fewer people know an empty home's address in advance.
 - A paid member whose subscription lapses keeps any slots already booked.
 
 ## Seller onboarding and care
@@ -204,7 +205,7 @@ Buyers book a free timed entry slot instead of lining up; paid members book the 
 
 **Booking rules**
 
-1. Booking opens 72 h before the sale (paid members) and 48 h before (free members), or at address reveal, whichever is later for that user.
+1. Booking opens 72 h before the sale (paid members) and 48 h before (free members). Booking does not wait for the address; until the user's reveal time the booking shows the suburb and when the address will appear.
 2. One booking per user per sale (covers the whole party). A user may switch to another slot if capacity allows.
 3. Paid members may book any slot; free members may book slots outside the first-hour window.
 4. 24 h before opening, unbooked first-hour capacity opens to free members.
