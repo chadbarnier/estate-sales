@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brand Direction v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, kind, plain: "easy, not elevated"
+   IDEA the string swing tag tied to every item at an estate sale
+   PICTURE a bunch of swing tags in the palette, each carrying a principle; later a live journey line
+   COLOUR warm white paper, blue-black ink, jacaranda (lead), wattle (support), clay + gum (small jobs)
+   TYPE Archivo expanded 800 (stand-in for Obviously) + Figtree (stand-in for Elza Text)
+   LAYOUT laptop: title + tags side by side, then full-width bands; phone: title, tags, sections stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf8,#15131f);--ink:light-dark(#1e1b2e,#f4f1ea);--soft:light-dark(#5e5a6e,#b9b4c6);
+--line:light-dark(#e6e1d6,#2e2a3d);--panel:light-dark(#ffffff,#1d1a2a);
+--jac:light-dark(#4b3fa8,#b3a8f5);--jact:light-dark(#ece8fc,#2a2550);--onjac:light-dark(#ffffff,#15131f);
+--wat:#f6c445;--watt:light-dark(#fdf1cc,#3a3220);--clay:#e9896b;--gum:light-dark(#2f7556,#7fc9a3);
+--disp:"Archivo",system-ui,sans-serif;--text:"Figtree",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--text);overflow-x:clip}
+h1,h2,h3{font-family:var(--disp);font-stretch:118%;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,64px)}
+h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:12px}
+h3{font-size:20px;font-stretch:110%;margin-bottom:6px}
+p{margin:0 0 12px;max-width:66ch}
+a{color:var(--jac)}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:clamp(18px,2vw,21px);color:var(--soft);max-width:44ch}
+.note{font-size:14px;color:var(--soft)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero .fig{min-height:400px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.status{display:inline-block;background:var(--watt);color:var(--ink);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600;margin-bottom:18px}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:10px 14px;border-radius:99px}
+nav.scroll a:hover{background:var(--jact)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:14px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:700;font-size:15px;color:var(--soft)}
+td:first-child{font-weight:700;white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px}
+.say{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.say q{display:block;font-size:18px;margin:6px 0 10px;quotes:none}
+.say .no{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--clay)}
+.tagl{font-size:14px;font-weight:700;color:var(--jac)}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-radius:22px;overflow:hidden}
+.sw div{padding:20px;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end}
+.sw b{font-family:var(--disp);font-stretch:115%;font-size:22px}
+.sw span{font-size:14px}
+.spec{display:grid;gap:18px}
+.spec .row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:14px}
+.spec .k{font-size:14px;color:var(--soft)}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.photos figure{margin:0}
+.photos .frame{border-radius:16px;overflow:hidden;aspect-ratio:3/2;background:var(--line)}
+.photos canvas{width:100%;height:100%;display:block}
+.photos figcaption{font-size:15px;margin-top:8px}
+.blur canvas{filter:blur(14px) saturate(.9);transform:scale(1.15)}
+.journey{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative}
+.journey::before{content:"";position:absolute;left:8%;right:8%;top:27px;height:4px;border-radius:4px;background:var(--jac);transform-origin:left;animation:draw 2.4s ease-out both}
+.journey .tok{position:absolute;top:21px;left:8%;width:16px;height:16px;border-radius:50%;background:var(--wat);box-shadow:0 0 0 4px var(--bg);animation:ride 9s 2.6s ease-in-out infinite}
+.journey li{position:relative;padding:0 8px;text-align:center;opacity:0;animation:rise .5s ease-out both}
+.journey .dot{width:58px;height:58px;margin:0 auto 12px;border-radius:50%;background:var(--panel);border:4px solid var(--jac);display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:22px;color:var(--jac)}
+.journey b{display:block;font-size:17px;line-height:1.25}
+.journey small{display:block;font-size:14px;color:var(--soft);margin-top:4px}
+.journey .chip{display:inline-block;margin-top:10px;background:var(--watt);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700}
+@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes ride{0%{left:8%}85%,100%{left:calc(92% - 16px)}}
+.anat{display:grid;grid-template-columns:390px minmax(0,1fr);gap:48px;align-items:start}
+.phone{width:100%;max-width:390px;border:10px solid var(--ink);border-radius:44px;overflow:hidden;background:var(--bg);position:relative;font-size:16px}
+.phone .bar{display:flex;justify-content:space-between;padding:10px 20px 6px;font-size:13px;font-weight:700}
+.crumb{font-size:13px;color:var(--soft);padding:4px 16px 10px}
+.crumb a{color:var(--soft)}
+.gal{position:relative;aspect-ratio:4/3;background:var(--line)}
+.gal canvas{width:100%;height:100%;display:block}
+.gal .count{position:absolute;right:12px;bottom:12px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px}
+.pb{padding:14px 16px 96px}
+.pb h3{font-size:24px;margin:6px 0 4px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0;padding:12px 0;border-block:1px solid var(--line)}
+.facts div{font-size:13px;color:var(--soft)}.facts b{display:block;font-size:16px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;padding:5px 12px 5px 10px;border-radius:6px 99px 99px 6px;background:var(--jact);color:var(--ink)}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1.5px currentColor}
+.tag.w{background:var(--watt)}.tag.g{background:color-mix(in oklab,var(--gum) 18%,var(--bg))}
+.times{margin:12px 0}.times div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.times span{white-space:nowrap;font-weight:700}
+.map{height:120px;border-radius:14px;background:repeating-linear-gradient(45deg,var(--line) 0 2px,transparent 2px 14px),var(--panel);position:relative;overflow:hidden;border:1px solid var(--line)}
+.map::after{content:"";position:absolute;left:38%;top:12%;width:90px;height:90px;border-radius:50%;background:color-mix(in oklab,var(--jac) 22%,transparent);border:2px solid var(--jac)}
+.cta{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;padding:12px 16px 18px;background:var(--bg);border-top:1px solid var(--line)}
+.btn{flex:1;min-height:48px;border:0;border-radius:14px;background:var(--jac);color:var(--onjac);font:700 17px var(--text);cursor:pointer}
+.btn.ghost{flex:none;width:52px;background:var(--panel);color:var(--ink);border:2px solid var(--line)}
+.btn:focus-visible{outline:3px solid var(--wat);outline-offset:2px}
+.ann{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.ann li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px}
+.ann .n{width:32px;height:32px;border-radius:50%;background:var(--jac);color:var(--onjac);display:grid;place-items:center;font-weight:800;font-size:15px}
+.qs{counter-reset:q;display:grid;gap:14px;padding:0;list-style:none}
+.qs li{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+footer{border-top:1px solid var(--line)}
+@media(max-width:900px){.anat{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}}
+@media(max-width:760px){.hero,.two,.photos{grid-template-columns:minmax(0,1fr)}.hero .fig{min-height:300px}
+.journey{grid-template-columns:minmax(0,1fr);gap:18px}.journey::before{left:27px;right:auto;top:20px;bottom:20px;width:4px;height:auto;transform-origin:top;animation-name:drawy}
+.journey .tok{display:none}.journey li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;text-align:left;padding:0}.journey .dot{margin:0}
+.spec .row{grid-template-columns:minmax(0,1fr)}td:first-child{white-space:normal}}
+@keyframes drawy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft);font-weight:600}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important}.journey li{opacity:1}.journey .tok{display:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+  <div>
+    <span class="status">Draft v1 for review · 7 Dec 2026</span>
+    <h1>Easy, not elevated.</h1>
+    <p class="lede" style="margin-top:16px">A first brand direction for the estate sale marketplace. It should feel like a capable friend turning up with a ute: warm, clear, and quietly taking things off your list.</p>
+    <p class="note">The product name is still open, so this kit uses no wordmark yet. Fonts shown are free stand-ins for the ones you liked (see Type).</p>
+  </div>
+  <div class="fig" aria-label="Four swing tags tied on string, labelled Easy, Kind, Clear and Safe"><svg id="tags"></svg></div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#refs">References</a><a href="#voice">Voice</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#photos">Photos and privacy</a><a href="#motion">Motion</a><a href="#listing">Listing page</a><a href="#questions">Questions for you</a>
+</nav>
+
+<section class="band" id="refs"><div class="wrap">
+  <h2>What we take from each reference</h2>
+  <p>The thread through all four: make a hard week feel manageable. Borrow structure people already trust, keep the surface bright and uncluttered, and save motion for explaining how things work.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Reference</th><th>Take</th><th>Leave</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Reference">cluma.design</td><td data-l="Take">Animated journey diagrams: a line connecting steps, small stats and labels rising into place. We use this on the home page, the "How it works" page and the seller guide to show the whole sale in one glance.</td><td data-l="Leave">Motion inside the seller tools. Grieving sellers get stillness; the journey animation lives on marketing pages only.</td></tr>
+      <tr><td data-l="Reference">wimpdecaf.com</td><td data-l="Take">Bold, friendly display type, a short palette, lots of air, bright photography, subtle motion. The tone we are aiming for overall.</td><td data-l="Leave">Pure playfulness. We are cheerful for buyers and gentle for sellers, so the brand needs a quieter register too.</td></tr>
+      <tr><td data-l="Reference">advenedesign.com</td><td data-l="Take">The halftone and dither treatment on imagery: a printed, crafted feel. A candidate for guest photos after blur (see Photos).</td><td data-l="Leave">Luxury polish, formal grids, distance. Structure should feel like a handrail, not a ceremony.</td></tr>
+      <tr><td data-l="Reference">domain.com.au</td><td data-l="Take">The listing page anatomy buyers already know: breadcrumbs, photo gallery with a count, a row of key facts, open times with add to calendar, a map, a sticky action, similar listings.</td><td data-l="Leave">The look: dense chrome, ads, competing colours, small type.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="voice" style="background:var(--jact)"><div class="wrap">
+  <h2>Personality and voice</h2>
+  <div class="two">
+    <div>
+      <p><b>Easy.</b> Every screen removes a job. We say what happens next and how long it takes.</p>
+      <p><b>Kind.</b> Plain words, no pressure. "Your family's things", never "inventory". No exclamation marks or countdowns for bereaved sellers.</p>
+      <p><b>Clear.</b> One idea per screen, big type, 16px body minimum, familiar layouts.</p>
+      <p><b>Safe.</b> We protect the home: the address and clear photos come later, and we say why.</p>
+      <p class="note">Two registers, one voice. Buyers get a little sunshine ("Three sales near you this weekend"). Sellers in bereavement mode get the same words with the cheer turned down.</p>
+    </div>
+    <div style="display:grid;gap:14px">
+      <div class="say"><span class="tagl">Seller, bereavement mode</span><q>We're sorry for your loss. There's no rush here. You can stop at any point and pick up where you left off.</q><span class="no">Get your sale live today! Don't miss the weekend crowds!</span></div>
+      <div class="say"><span class="tagl">Seller, photo step</span><q>Five photos of the rooms is enough to start. Please leave out mail, family photos and faces.</q><span class="no">Upload your inventory images (min. 5).</span></div>
+      <div class="say"><span class="tagl">Buyer, guest view</span><q>Sign in to see the photos and the street address. It's free, and it keeps the family's home safe.</q><span class="no">Members only. Upgrade now to unlock.</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="colour"><div class="wrap">
+  <h2>Colour: a Sydney spring morning</h2>
+  <p>Jacaranda leads, wattle brings the sun, and everything sits on warm white paper. Two small helpers do specific jobs. No red anywhere except errors, so nothing ever reads as urgent.</p>
+  <div class="sw" style="margin-top:20px">
+    <div style="background:#fffdf8;color:#1e1b2e;box-shadow:inset 0 0 0 1px #e6e1d6"><b>Paper</b><span>#FFFDF8 · page ground</span></div>
+    <div style="background:#1e1b2e;color:#fffdf8"><b>Ink</b><span>#1E1B2E · text, 16.8:1 on paper</span></div>
+    <div style="background:#4b3fa8;color:#fff"><b>Jacaranda</b><span>#4B3FA8 · buttons, links, brand · 8.2:1 with white</span></div>
+    <div style="background:#ece8fc;color:#1e1b2e"><b>Jacaranda tint</b><span>#ECE8FC · panels, chips</span></div>
+    <div style="background:#f6c445;color:#1e1b2e"><b>Wattle</b><span>#F6C445 · highlights, members' hour, focus ring. Always with ink text</span></div>
+    <div style="background:#e9896b;color:#1e1b2e"><b>Clay</b><span>#E9896B · illustration only, never text</span></div>
+    <div style="background:#2f7556;color:#fff"><b>Gum</b><span>#2F7556 · booked, confirmed, saved</span></div>
+  </div>
+  <p class="note" style="margin-top:14px">Dark mode keeps the same idea at night: ground #15131F, ink #F4F1EA, jacaranda lifts to #B3A8F5. Bereavement mode uses the same palette with less wattle and no illustration accents.</p>
+</div></section>
+
+<section class="band" id="type" style="border-top:1px solid var(--line)"><div class="wrap two">
+  <div>
+    <h2>Type</h2>
+    <p><b>Display: Obviously</b> (Oh No Type Co) is the right feel: wide, round-shouldered, confident without shouting. Stand-in here: <b>Archivo</b> at 118% width, weight 800 (free, Google Fonts).</p>
+    <p><b>Text: Elza Text</b> (Village) reads warmly at small sizes. Stand-in here: <b>Figtree</b> (free, Google Fonts), similar open geometric shapes.</p>
+    <p class="note">Both originals are paid licences (web plus app use). The stand-ins work now and can be swapped later by changing two font variables.</p>
+  </div>
+  <div class="spec">
+    <div class="row"><span class="k">Display XL · 52/1.05</span><span style="font:800 clamp(34px,5vw,52px)/1.05 var(--disp);font-stretch:118%;letter-spacing:-.02em">Sales near you</span></div>
+    <div class="row"><span class="k">Heading · 32/1.1</span><span style="font:800 32px/1.1 var(--disp);font-stretch:115%;letter-spacing:-.02em">Open times</span></div>
+    <div class="row"><span class="k">Title · 20/1.25</span><span style="font:700 20px/1.25 var(--text)">Mid-century sideboard, solid teak</span></div>
+    <div class="row"><span class="k">Body · 17/1.55</span><span>Doors open at 8am. Members' hour starts at 7. Bring a trolley for the larger pieces.</span></div>
+    <div class="row"><span class="k">Small · 14/1.45</span><span style="font-size:14px;color:var(--soft)">Smallest size allowed. Captions, helper lines, legal.</span></div>
+  </div>
+</div></section>
+
+<section class="band" id="photos" style="background:var(--watt)"><div class="wrap">
+  <h2>Photos and privacy</h2>
+  <p>Seller photos are phone shots, so the brand does the lifting around them: generous corners, no filters on member views. Guests see a privacy treatment instead of the photo. We start with blur, then try halftone as a second step.</p>
+  <div class="photos" style="margin-top:22px">
+    <figure><div class="frame"><canvas class="room" width="600" height="400"></canvas></div><figcaption><b>Members</b> see the photo as taken.</figcaption></figure>
+    <figure class="blur"><div class="frame"><canvas class="room" width="600" height="400"></canvas></div><figcaption><b>Guests, now:</b> heavy blur. Mood and colour, no detail.</figcaption></figure>
+    <figure><div class="frame"><canvas id="ht" width="600" height="400"></canvas></div><figcaption><b>Guests, later:</b> coarse jacaranda halftone. Feels printed and intentional, still unreadable.</figcaption></figure>
+  </div>
+  <p class="note" style="margin-top:16px;color:var(--ink)">Privacy rule for either treatment: it is made on the server from a small copy of the photo (about 48 px wide), so the sharp original never reaches a guest's browser. The CSS blur on this page is only a preview. Illustrations shown are sample drawings, not real listings.</p>
+</div></section>
+
+<section class="band" id="motion"><div class="wrap">
+  <h2>Motion: show the whole journey</h2>
+  <p>Borrowed from cluma: one line, stations along it, facts rising into place. It tells a worried seller the full shape of the job before they start. Motion settles rather than bounces, runs 200 to 400 ms, and is switched off for reduced-motion users and in seller tools.</p>
+  <ol class="journey" aria-label="How a sale comes together">
+    <span class="tok" aria-hidden="true"></span>
+    <li style="animation-delay:.3s"><span class="dot">1</span><b>Tell us a little</b><small>A few gentle questions, each one skippable</small><span class="chip">Private, never shown</span></li>
+    <li style="animation-delay:.6s"><span class="dot">2</span><b>Photograph the rooms</b><small>On your phone, as you walk through</small><span class="chip">5 photos to start</span></li>
+    <li style="animation-delay:.9s"><span class="dot">3</span><b>We check it</b><small>A real person reviews every listing</small><span class="chip">Free to list</span></li>
+    <li style="animation-delay:1.2s"><span class="dot">4</span><b>Buyers book a time</b><small>Entry slots keep the crowd calm</small><span class="chip">No queue at the gate</span></li>
+    <li style="animation-delay:1.5s"><span class="dot">5</span><b>Sale day</b><small>The address shows only near the start</small><span class="chip">Home kept private</span></li>
+    <li style="animation-delay:1.8s"><span class="dot">6</span><b>Afterwards</b><small>Help with what's left, if you want it</small><span class="chip">Talk to a person</span></li>
+  </ol>
+</div></section>
+
+<section class="band" id="listing" style="background:var(--jact)"><div class="wrap">
+  <h2>The listing page: familiar bones, our skin</h2>
+  <p>Domain's structure, our look. Designed at 390 px first, the width buyers use in the car on a Saturday morning.</p>
+  <div class="anat" style="margin-top:24px">
+    <div class="phone" aria-label="Sample sale page on a phone">
+      <div class="bar"><span>8:02</span><span>Sample listing</span></div>
+      <div class="crumb"><a href="#listing">Sydney</a> › <a href="#listing">Inner West</a> › Marrickville</div>
+      <div class="gal"><canvas class="room" width="600" height="450"></canvas><span class="count">1 / 24</span></div>
+      <div class="pb">
+        <div class="chips"><span class="tag w">Members' hour</span><span class="tag">Full catalogue</span></div>
+        <h3>A lifetime of good furniture and books</h3>
+        <div class="note">Marrickville · run by the Nguyen family</div>
+        <div class="facts"><div><b>Sat 13</b>and Sun 14 Dec</div><div><b>8am</b>doors open</div><div><b>Cash, card</b>payment</div></div>
+        <div class="chips"><span class="tag g">Teak furniture</span><span class="tag g">Records</span><span class="tag g">Garden tools</span></div>
+        <div class="times"><div>Saturday<span>8:00am – 2:00pm</span></div><div>Sunday<span>9:00am – 1:00pm</span></div></div>
+        <div class="map" aria-label="Approximate area map"></div>
+      </div>
+      <div class="cta"><button class="btn ghost" type="button" aria-label="Save sale">♡</button><button class="btn" type="button">Book an entry time</button></div>
+    </div>
+    <ol class="ann">
+      <li><span class="n">1</span><div><b>Breadcrumbs</b> by city, region, suburb. Buyers orient instantly, and it helps search engines.</div></li>
+      <li><span class="n">2</span><div><b>Gallery first</b>, with a photo count, swipeable. Blurred for guests.</div></li>
+      <li><span class="n">3</span><div><b>Swing tags</b> for badges and highlights. The tag shape is our small, ownable brand device: every estate sale item wears one.</div></li>
+      <li><span class="n">4</span><div><b>Key facts row</b>, like Domain's beds, baths and cars: dates, opening time, payment. Answers "can I go?" in one glance.</div></li>
+      <li><span class="n">5</span><div><b>Open times</b> laid out like inspection times, each with add to calendar.</div></li>
+      <li><span class="n">6</span><div><b>Map as a soft circle</b> until reveal time, so the area is clear but the house is not.</div></li>
+      <li><span class="n">7</span><div><b>Sticky action bar</b> with one jacaranda button and save. Below it later: similar sales nearby.</div></li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band" id="questions"><div class="wrap two">
+  <div>
+    <h2>Questions for you</h2>
+    <p>Your answers decide v2 of this kit. After that I'll turn it into design tokens in the app (colours, fonts, radii) and a written brand guide in the repo.</p>
+  </div>
+  <ol class="qs">
+    <li><b>Colour.</b> Does jacaranda and wattle feel right, or too Sydney for a later Melbourne launch? The alternative I'd try is harbour blue with the same wattle.</li>
+    <li><b>Fonts.</b> License Obviously and Elza Text now (paid, needs your OK), or ship with the free stand-ins and decide at launch?</li>
+    <li><b>Swing tag device.</b> Keep it as the one brand shape (badges, map pins, app icon), or keep shapes plain?</li>
+    <li><b>Name.</b> The wordmark waits on it. Want me to bring a short naming round in the same voice?</li>
+    <li><b>Photography.</b> For marketing images, bright natural light on objects and hands, no faces of families. Agreed?</li>
+  </ol>
+</div></section>
+
+<footer class="band note"><div class="wrap">Draft brand direction v1. Sample listing, names and drawings are illustrative only.</div></footer>
+
+<script>
+{
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const tagSvg=document.getElementById('tags');
+const tags=[["Easy","#4b3fa8","#fff",-14,.22,.18],["Kind","#f6c445","#1e1b2e",9,.55,.12],["Clear","#ece8fc","#1e1b2e",-6,.3,.52],["Safe","#e9896b","#1e1b2e",12,.63,.5]];
+const drawTags=()=>{const W=tagSvg.clientWidth,H=tagSvg.clientHeight,s=Math.min(W/420,H/380);
+let o=`<path d="M${W*.05} ${H*.04} Q ${W*.5} ${H*.14} ${W*.95} ${H*.03}" fill="none" stroke="${css('--soft')}" stroke-width="2"/>`;
+tags.forEach(([t,bg,fg,rot,x,y],i)=>{const cx=W*x,cy=H*y,w=150*s,h=96*s,ax=cx+w*.12,ay=H*.09;
+o+=`<path d="M${ax} ${ay} C ${ax} ${ay+30*s}, ${cx+14*s} ${cy-10*s}, ${cx+22*s} ${cy+h/2}" fill="none" stroke="${css('--soft')}" stroke-width="1.6"/>`;
+o+=`<g transform="rotate(${rot} ${cx} ${cy+h/2})"><path d="M${cx} ${cy+h*.28} L${cx+h*.28} ${cy} H${cx+w} V${cy+h} H${cx+h*.28} L${cx} ${cy+h*.72}Z" transform="translate(4 6)" fill="#1e1b2e" opacity=".12"/>`;
+o+=`<path d="M${cx} ${cy+h*.28} L${cx+h*.28} ${cy} H${cx+w} V${cy+h} H${cx+h*.28} L${cx} ${cy+h*.72}Z" fill="${bg}" stroke="${i==2?'#c9c0f2':'none'}"/>`;
+o+=`<circle cx="${cx+22*s}" cy="${cy+h/2}" r="${7*s}" fill="${css('--bg')}" stroke="#1e1b2e" stroke-opacity=".25"/>`;
+o+=`<text x="${cx+w*.6}" y="${cy+h/2+11*s}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-stretch="118%" font-size="${32*s}" fill="${fg}">${t}</text></g>`;});
+tagSvg.innerHTML=o;};
+const ro=new ResizeObserver(drawTags);ro.observe(tagSvg);
+document.fonts&&document.fonts.ready.then(drawTags);
+const room=(c)=>{const x=c.getContext('2d'),W=c.width,H=c.height;
+x.fillStyle='#f3e6d3';x.fillRect(0,0,W,H);x.fillStyle='#fbf3e6';x.fillRect(W*.62,H*.08,W*.26,H*.5);x.fillStyle='#fff8ec';x.fillRect(W*.64,H*.1,W*.22,H*.46);
+x.fillStyle='#c9a77c';x.fillRect(0,H*.74,W,H*.26);x.fillStyle='#b48f62';for(let i=0;i<8;i++)x.fillRect(0,H*.74+i*H*.033,W,1.5);
+x.fillStyle='#e9896b';x.fillRect(W*.1,H*.16,W*.16,H*.22);x.fillStyle='#4b3fa8';x.beginPath();x.arc(W*.18,H*.27,H*.06,0,7);x.fill();x.strokeStyle='#7a5a3a';x.lineWidth=6;x.strokeRect(W*.1,H*.16,W*.16,H*.22);
+x.fillStyle='#8a5a33';x.fillRect(W*.06,H*.5,W*.42,H*.2);x.fillStyle='#6f4526';x.fillRect(W*.06,H*.5,W*.42,H*.03);x.fillRect(W*.27,H*.53,3,H*.17);x.fillRect(W*.09,H*.7,8,H*.06);x.fillRect(W*.45,H*.7,8,H*.06);
+x.fillStyle='#f6c445';x.beginPath();x.moveTo(W*.33,H*.32);x.lineTo(W*.43,H*.32);x.lineTo(W*.41,H*.4);x.lineTo(W*.35,H*.4);x.fill();x.fillStyle='#3a3350';x.fillRect(W*.375,H*.4,4,H*.1);
+x.fillStyle='#2f7556';x.beginPath();x.ellipse(W*.6,H*.82,W*.08,H*.03,0,0,7);x.fill();
+x.fillStyle='#5b4fc0';x.beginPath();x.roundRect(W*.52,H*.52,W*.3,H*.24,20);x.fill();x.fillStyle='#4b3fa8';x.beginPath();x.roundRect(W*.5,H*.4,W*.07,H*.36,18);x.roundRect(W*.77,H*.4,W*.07,H*.36,18);x.roundRect(W*.55,H*.34,W*.24,H*.22,18);x.fill();
+x.fillStyle='#3a3350';x.fillRect(W*.55,H*.76,6,H*.06);x.fillRect(W*.79,H*.76,6,H*.06);
+x.fillStyle='#2f7556';for(let i=0;i<7;i++){x.beginPath();x.ellipse(W*.92+Math.cos(i)*W*.03,H*.5+Math.sin(i*1.7)*H*.08,W*.025,H*.06,i,0,7);x.fill();}
+x.fillStyle='#e9896b';x.fillRect(W*.89,H*.62,W*.07,H*.14);};
+document.querySelectorAll('canvas.room').forEach(room);
+const ht=document.getElementById('ht'),hx=ht.getContext('2d');const src=document.createElement('canvas');src.width=600;src.height=400;room(src);
+const sm=document.createElement('canvas'),cols=48,rows=32;sm.width=cols;sm.height=rows;const sx=sm.getContext('2d');sx.drawImage(src,0,0,cols,rows);
+const d=sx.getImageData(0,0,cols,rows).data,cw=600/cols;hx.fillStyle='#fffdf8';hx.fillRect(0,0,600,400);hx.fillStyle='#4b3fa8';
+for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const k=(j*cols+i)*4,l=(0.2126*d[k]+0.7152*d[k+1]+0.0722*d[k+2])/255,r=(1-l)*cw*.62+.6;hx.beginPath();hx.arc(i*cw+cw/2+(j%2?cw/2:0),j*cw+cw/2,r,0,7);hx.fill();}
+}
+</script>
+</body>
+</html>
