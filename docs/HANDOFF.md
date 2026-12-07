@@ -1,12 +1,13 @@
-# Handoff: end of Milestone 4, start of Milestone 5
+# Handoff: Milestone 5 (Memberships), planned and wireframed, ready to build
 
 Paste this into a new chat to continue. Read in this order:
 
 1. This file.
 2. `CLAUDE.md` (working rules).
 3. `docs/SPEC.md`, the product spec and **source of truth**. Don't edit it; record choices in `DECISIONS.md`.
-4. `docs/DECISIONS.md`: 60 numbered decisions where the spec was silent or the environment forced a choice.
+4. `docs/DECISIONS.md`: 64 numbered decisions where the spec was silent or the environment forced a choice.
 5. `docs/plans/milestone-1.md` to `milestone-4.md`, the plan and status for each finished milestone.
+6. **`docs/plans/milestone-5.md`** (the M5 plan) and **`docs/legal/refund-policy.md`** (refund policy draft; its numbers become settings).
 
 Branch: `claude/zen-mendel-f1jpi3` (M1–M3 were on `claude/cool-pasteur-a9krz3`) on `chadbarnier/estate-sales`. `main` has only the create-next-app commit; nothing has been merged yet.
 
@@ -18,7 +19,7 @@ Branch: `claude/zen-mendel-f1jpi3` (M1–M3 were on `claude/cool-pasteur-a9krz3`
 | 2. Seller onboarding and listing wizard | Done. Criteria ticked in `docs/plans/milestone-2.md`.                               |
 | 3. Discovery                            | Done. Criteria ticked in `docs/plans/milestone-3.md`.                               |
 | 4. Catalogue and keep list              | **Done** as a room walkthrough (owner's redirect). See `docs/plans/milestone-4.md`. |
-| 5. Memberships (Stripe)                 | **Next.** Plan first; Stripe is a paid service, so confirm with the owner.          |
+| 5. Memberships (Stripe)                 | **Next.** Plan and wireframes done; not built. See "Milestone 5" below.             |
 | 6. Entry queue (booking, door mode)     | Not started.                                                                        |
 | 7. Notifications, share kit, sale day   | Not started.                                                                        |
 
@@ -44,10 +45,10 @@ The `iphone` (WebKit) project runs in CI only, because the WebKit download is bl
 
 ## Waiting on the owner
 
-None of these block M5 planning.
+None of these block building M5 with the fake billing provider.
 
 0. **Decision 59**: tell us when to stop reviewing new listings (the owner suggested after the first 30 to 50 sales); a settings switch will be added then.
-1. **M5 wireframes** (canvas page "Memberships (M5)", same link as M4): approve before building.
+1. **M5 wireframes** (canvas page "Memberships (M5)", same link as M4): the owner reviewed them on 7 Dec, said they "all look pretty good", and asked for two changes, both made (decisions 63, 64). Confirm a final go-ahead at the start of the next chat.
    - **Refund policy draft** `docs/legal/refund-policy.md`: review its "Still to decide" list; needs a lawyer before launch.
    - **Promo codes**: confirm the approach in the M5 plan (none at launch; partner, sale and goodwill codes later, free months only).
    - Stripe account, ABN and GST registration: not set up (7 Dec). Not needed to build M5 (decisions 60, 61).
@@ -211,11 +212,35 @@ E2E_AUTH=1 PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --proj
 - **Buyer side**: "Room by room" on the sale page (`src/components/discovery/room-by-room.tsx`), item pages, "Full catalogue" badge (20+), "Standout items listed" filter, "Most standout items" sort.
 - **Parked**: the item-by-item catalogue manager (swipe editor, bulk actions). Sale-day "mark sold" screen is M7 (a button exists on each item page).
 
-## Milestone 5 (Memberships) starting points
+## Milestone 5 (Memberships): where to start
 
-- **Plan: `docs/plans/milestone-5.md`** (written, not started). Next step: wireframes of `/membership`, the test checkout and portal, `/me` billing and the paywall states, then build.
-- **Owner: build the Stripe framework but don't sign up for Stripe yet** (decision 60). A `fake` billing provider is the default and sends Stripe-shaped events to the real webhook; the `stripe` provider is switched on at the end with keys. The switch-over checklist is in the plan.
-- `member_tier()` decides paid from the global `founding_until` setting today; M5 adds the subscription check inside that one function, so every tier rule (address reveal, catalogue windows, item search, saved-sales limit) picks it up.
+**State (7 Dec 2026):** plan written, wireframes drawn and reviewed, refund policy drafted. **No M5 code yet.** Last commit `e31b223`; the only M5 change in code is the saved-sales limit migration (below).
+
+**Read first:** `docs/plans/milestone-5.md` (design, considerations table, Stripe switch-over checklist, promo codes), `docs/legal/refund-policy.md`, decisions 60–64.
+
+**Owner decisions so far:**
+
+- **No Stripe account yet** (decision 60). Build a `BillingProvider` interface with a `fake` provider (default; test checkout and portal at `/billing/test/*`, every screen marked "Test mode: no real payment is taken") that sends Stripe-shaped, signed events to the real `POST /api/stripe/webhook`. Write the `stripe` provider with the `stripe` npm package (free, no account) but leave it off (`BILLING_PROVIDER=stripe` later). Refuse `fake` on production unless `BILLING_FAKE_ALLOWED=1`.
+- **No ABN or GST registration** (decision 61): `gst_registered` setting, false. Prices read "A$8 a month" / "A$79 a year" with no GST wording; receipts, not tax invoices.
+- **Refunds** (decision 62): monthly no part-months; annual full refund within 14 days of any charge (renewals too); ACL remedies; unused annual refunded when a member dies; hardship case by case. Settings: `trial_days` 14, `trial_reminder_days` 3, `annual_refund_window_days` 14, `renewal_reminder_days` 14, `price_change_notice_days` 30.
+- **Free accounts save 3 sales** (decision 63). Done: migration `20261209000000_saved_sales_free_limit.sql`, `/me/weekend` fallback. The SQL trigger's fallback is still 10 (the setting row always exists).
+- **Plan changes: monthly → yearly only** (decision 64). Our own "Switch to yearly" button; Stripe prorates (credit for unused days, charge the rest now, year starts that day). The fake provider copies that sum. No yearly → monthly; Stripe portal plan switching is turned off when live.
+- **Promo codes**: approach proposed in the plan (none at launch; partner, sale and goodwill codes later, free months only, one per account, replaces the trial). **Owner hasn't confirmed yet.**
+- Listings still need admin approval (decision 59), possibly only for the first 30–50 sales.
+
+**Still open with the owner** (ask, don't block): final wireframe go-ahead; refund "still to decide" list (pro-rata annual refunds after 14 days, keep prices once GST-registered); promo code approach; lawyer review before launch.
+
+**Wireframes:** https://claude.ai/artifact/RB3HMntPFTcYgCPbpZtruq, page "Memberships (M5)" (artifact slug `c3c22c01-8914-43e1-ad16-08528d49d0b4`; boards are `project/*.dc.html` plus `project/canvas.json`). 12 screens: 1 Membership plans · 2 Checkout (test) · 3 Welcome · 4 Founding period ended offer · 5 Your account: membership · 6 Manage membership (yearly member: update card, receipts, cancel; monthly members also see "Switch to yearly") · 6b Switch to yearly with proration · 7 Cancelled (2 taps, "Keep my membership" undoes it) · 8 Payment failed, 7-day grace banner · 9 Upgrade prompts (standout items, item search, 3 saved sales, members' hour) · 10 Admin billing and refunds · 11 Admin promo codes. Build to these; copy on them is the proposed copy.
+
+**Suggested build order:**
+
+1. `docs/plans/milestone-5.md`: tick off design, add a short build checklist.
+2. Migration: `subscriptions` (spec columns + `provider`, `trial_end`, `cancel_at_period_end`, `grace_until`, hashed `card_fingerprint`), `billing_events` (event id, idempotency), `promo_codes`, `profiles.founding_offer_seen_at`, the settings above plus `plan_monthly_cents` 800, `plan_annual_cents` 7900, `payment_grace_days` 7. RLS: users read their own subscription; only the service role writes. Update `member_tier()` (founding, or `trialing`/`active`, or `past_due` with `grace_until` in the future). SQL tests with a fixed `now()`.
+3. `src/lib/billing/`: `BillingProvider` interface, `fake` and `stripe` implementations, event handler (idempotent, re-reads the subscription, ignores stale updates). Vitest for event handling, ordering, proration sum, trial-once rule.
+4. Routes: `POST /api/stripe/checkout`, `/portal`, `/webhook`; `/billing/test/checkout` and `/billing/test/portal` (with the test tools: declined card, end trial, renew, payment fails, refund).
+5. Screens: `/membership`, welcome, `/me` membership card and grace banner, cancel flow, switch to yearly, founding offer, upgrade prompts in the existing locked states, `/refunds` page (Part 1 of the policy), admin billing and promo code pages.
+6. Emails through `sendEmail`: welcome, trial ending (3 days), renewal reminder (14 days), payment failed, cancelled, refund issued.
+7. Playwright: subscribe (fake) → paid features appear within a minute; cancel in ≤2 clicks from `/me`; payment fails → banner → grace ends → free; monthly → yearly. Then stop, summarise, list spec questions.
 
 ## Gotchas learned the hard way
 
