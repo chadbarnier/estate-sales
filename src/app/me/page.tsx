@@ -6,12 +6,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageShell, PageTitle } from "@/components/layout/page-shell";
 import { isAdmin, requireUser } from "@/lib/auth";
 import { signOut } from "@/app/auth/actions";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Your account", robots: { index: false } };
 
 export default async function AccountPage() {
   const user = await requireUser("/me");
   const name = user.profile?.display_name;
+  const { data: tier } = await (await createClient()).rpc("member_tier");
 
   return (
     <PageShell className="flex max-w-xl flex-col gap-6">
@@ -28,8 +30,8 @@ export default async function AccountPage() {
               {user.email}
             </dd>
             <dt className="text-muted-foreground">Membership</dt>
-            {/* Paid/free tiers arrive in Milestone 5. */}
-            <dd>Free member</dd>
+            {/* Paid = founding-member period for now; subscriptions arrive in Milestone 5. */}
+            <dd data-testid="member-tier">{tier === "paid" ? "Founding member (paid features on)" : "Free member"}</dd>
             {isAdmin(user) && (
               <>
                 <dt className="text-muted-foreground">Role</dt>
@@ -39,6 +41,17 @@ export default async function AccountPage() {
               </>
             )}
           </dl>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Buying</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Button asChild variant="outline">
+            <Link href="/me/weekend">My weekend: saved sales</Link>
+          </Button>
         </CardContent>
       </Card>
 

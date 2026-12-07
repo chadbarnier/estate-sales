@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { loadGoogleMaps } from "@/lib/maps/load";
 import { MapPin } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/select";
@@ -32,18 +33,9 @@ interface PlacesLib {
   };
   AutocompleteSessionToken: new () => unknown;
 }
-type GoogleGlobal = { maps: { importLibrary(name: "places"): Promise<PlacesLib> } };
-
 let loader: Promise<PlacesLib> | null = null;
 function loadPlaces(key: string): Promise<PlacesLib> {
-  loader ??= new Promise<void>((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&loading=async&v=weekly&region=AU&language=en-AU&callback=__mapsReady`;
-    s.async = true;
-    (window as unknown as Record<string, unknown>).__mapsReady = () => resolve();
-    s.onerror = () => reject(new Error("Maps failed to load"));
-    document.head.appendChild(s);
-  }).then(() => (window as unknown as { google: GoogleGlobal }).google.maps.importLibrary("places"));
+  loader ??= loadGoogleMaps(key).then((maps) => maps.importLibrary("places") as unknown as Promise<PlacesLib>);
   return loader;
 }
 

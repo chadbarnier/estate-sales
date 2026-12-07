@@ -39,3 +39,34 @@ export async function geocodeAddress(a: GeocodeInput): Promise<GeocodeResult> {
 
   return null;
 }
+
+/**
+ * A suburb or postcode typed in the browse filters ("near Marrickville"). Same providers as above.
+ * Results are rounded to 2 decimal places: it's a search origin, not an address.
+ */
+export async function geocodePlace(place: string): Promise<GeocodeResult> {
+  const text = place.trim();
+  if (!text) return null;
+  const key = process.env.GOOGLE_MAPS_SERVER_KEY;
+  if (key) {
+    const url = new URL("https://maps.googleapis.com/maps/api/geocode/json");
+    url.searchParams.set("address", `${text}, Australia`);
+    url.searchParams.set("components", "country:AU");
+    url.searchParams.set("region", "au");
+    url.searchParams.set("key", key);
+    const res = await fetch(url, { next: { revalidate: 60 * 60 * 24 } });
+    if (!res.ok) return null;
+    const body = (await res.json()) as {
+      status: string;
+      results: { geometry: { location: { lat: number; lng: number } } }[];
+    };
+    const loc = body.status === "OK" ? body.results[0]?.geometry.location : null;
+    return loc ? { lat: Math.round(loc.lat * 100) / 100, lng: Math.round(loc.lng * 100) / 100 } : null;
+  }
+  if (process.env.GEOCODER_FAKE === "1") {
+    if (process.env.VERCEL_ENV === "production") throw new Error("GEOCODER_FAKE must not be used in production");
+    // Fixed point in Marrickville, so tests can rely on it.
+    return { lat: -33.91, lng: 151.16 };
+  }
+  return null;
+}

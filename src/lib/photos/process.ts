@@ -25,3 +25,18 @@ export async function processPhoto(input: Buffer | Uint8Array): Promise<Processe
 
   return { data, width: info.width, height: info.height, contentType: "image/jpeg" };
 }
+
+/** Width of the blurred preview guests see. Small enough that no detail survives, whatever CSS does. */
+export const BLUR_WIDTH = 48;
+
+/**
+ * A tiny, heavily blurred JPEG for guests. The pixels themselves are blurred on the server, so
+ * no sharp version of the photo is ever sent to someone who isn't signed in.
+ */
+export async function blurPhoto(input: Buffer | Uint8Array): Promise<Buffer> {
+  return sharp(input, { failOn: "error" })
+    .resize({ width: BLUR_WIDTH, height: BLUR_WIDTH, fit: "inside" })
+    .blur(2)
+    .jpeg({ quality: 50 })
+    .toBuffer();
+}

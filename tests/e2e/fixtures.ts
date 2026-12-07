@@ -87,3 +87,98 @@ export async function makeSaleInReview(ownerId: string, title: string) {
   );
   return sale.id as string;
 }
+
+export interface PublishedSale {
+  id: string;
+  slug: string;
+  street: string;
+  title: string;
+  photoPaths: string[];
+}
+
+/**
+ * An approved, public sale with real photos in Storage. `opensInMs` sets the first opening time
+ * relative to now; with the default 48 h reveal, the address is revealed at opening − 48 h.
+ */
+export async function makePublishedSale(
+  ownerId: string,
+  opts: {
+    title: string;
+    street: string;
+    opensInMs: number;
+    lat?: number;
+    lng?: number;
+    extra?: Record<string, unknown>;
+  },
+): Promise<PublishedSale> {
+  const db = adminClient();
+  const slug = `${opts.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Math.random().toString(36).slice(2, 8)}`;
+  const { data: sale, error } = await db
+    .from("sales")
+    .insert({
+      owner_id: ownerId,
+      title: opts.title,
+      sale_type: "estate",
+      description: "Furniture, tools and kitchenware from a family home.",
+      highlights: ["Teak sideboard"],
+      categories: ["furniture", "tools_workshop"],
+      display_name: "The Fixture family",
+      street: opts.street,
+      suburb: "Marrickville",
+      state: "NSW",
+      postcode: "2204",
+      location: `SRID=4326;POINT(${opts.lng ?? 151.15523} ${opts.lat ?? -33.91187})`,
+      parking_notes: `Park on ${opts.street.split(" ").slice(1).join(" ")}`,
+      payment_methods: ["cash", "card"],
+      pricing_style: "priced",
+      access_flags: ["single_level", "wheelchair"],
+      status: "scheduled",
+      published_at: new Date().toISOString(),
+      slug,
+      ...opts.extra,
+    })
+    .select("id")
+    .single();
+  if (error) throw error;
+
+  const opens = new Date(Date.now() + opts.opensInMs);
+  const closes = new Date(opens.getTime() + 6 * 3600_000);
+  const dayDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Sydney" }).format(opens);
+  const { error: dayError } = await db.from("sale_days").insert({
+    sale_id: sale.id,
+    day_date: dayDate,
+    opens_at: opens.toISOString(),
+    closes_at: closes.toISOString(),
+    slots_enabled: true,
+  });
+  if (dayError) throw dayError;
+
+  const photoPaths: string[] = [];
+  const photoIds: string[] = [];
+  for (let n = 1; n <= 5; n++) {
+    const path = `${sale.id}/fixture-${n}.jpg`;
+    const { error: upError } = await db.storage
+      .from("sale-photos")
+      .upload(path, await phonePhoto(n), { contentType: "image/jpeg", upsert: true });
+    if (upError) throw upError;
+    const { data: photo, error: phError } = await db
+      .from("sale_photos")
+      .insert({ sale_id: sale.id, storage_path: path, width: 1200, height: 900, sort: n })
+      .select("id")
+      .single();
+    if (phError) throw phError;
+    photoPaths.push(path);
+    photoIds.push(photo.id);
+  }
+  await db.from("sales").update({ cover_photo_id: photoIds[0] }).eq("id", sale.id);
+  return { id: sale.id, slug, street: opts.street, title: opts.title, photoPaths };
+}
+
+export async function deleteSales(ids: string[]) {
+  const db = adminClient();
+  for (const id of ids) {
+    const { data } = await db.storage.from("sale-photos").list(id);
+    if (data?.length) await db.storage.from("sale-photos").remove(data.map((f) => `${id}/${f.name}`));
+    await db.from("sales").delete().eq("id", id);
+  }
+}
