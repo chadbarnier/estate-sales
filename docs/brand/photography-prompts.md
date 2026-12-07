@@ -1,15 +1,15 @@
 # Photography: art direction and prompt pack
 
-Draft for brand direction v3. Shot IDs (E1, L1, H1, T1…) match the placeholder slots in `docs/brand/homepage-mock.html`. Generate each one, save it as `docs/brand/photos/<ID>.jpg`, and the mock can be republished with real images.
+Draft for brand direction v3, updated for homepage mock v2. Shot IDs (E1, L1, H1, T1…) match the placeholder slots in `docs/brand/homepage-mock.html`. Generate each one, save it as `docs/brand/photos/<ID>.jpg`, and the mock can be republished with real images.
 
 ## Two kinds of photo
 
 | | Editorial (ours) | Phone (theirs) |
 | --- | --- | --- |
 | Used for | Marketing site hero, seller pages, social ads, press | Listing examples, haul wall, category tiles, social posts that look like real users |
-| Feel | Thoughtful, warm, bright, uncluttered. Morning sun. Like a good interiors magazine, but lived-in, not styled to death | Honest, quick, a bit wrong: tilted horizon, flash glare, mixed light, thumb-adjacent framing, clutter at the edge |
-| Camera words | 35mm or 50mm lens, natural window light, soft shadows, shallow depth of field, Kodak Portra 400 colour, fine film grain | "Shot on iPhone", phone camera, on-camera flash or harsh overhead light, slightly overexposed window, motion blur, uneven white balance, casual snapshot |
-| People | Hands and backs only. No faces | Hands, arms, the odd back of a head. No faces |
+| Feel | Thoughtful, warm, bright, uncluttered. Morning sun. Like a good interiors magazine, but lived-in, not styled to death | Real, not perfect. Someone who cares how it looks but took it on their phone: good light where they could find it, a slight tilt, a bit of their life at the edge. Never ugly or sloppy |
+| Camera words | 35mm or 50mm lens, natural window light, soft shadows, shallow depth of field, Kodak Portra 400 colour, fine film grain | "Shot on iPhone", phone camera, portrait mode, window light or golden hour where possible, flash only for night and car shots, natural phone colour |
+| People | Hands and backs only. No faces | Hands, arms, the odd back of a head. Fit checks: phone covering the face, or cropped at the neck. No faces |
 | Never | Luxury staging, perfect symmetry, stock-photo smiles | Anything that looks like an ad |
 
 ## Rules for every shot (privacy and safety)
@@ -26,7 +26,11 @@ Paste one of these after the scene description.
 
 **EDITORIAL:** `editorial interiors photograph, 35mm lens, soft natural morning light through windows, warm Kodak Portra 400 colour, fine film grain, shallow depth of field, lived-in and uncluttered, honest, no people's faces, photorealistic`
 
-**PHONE:** `casual smartphone snapshot, shot on an iPhone, slightly tilted horizon, imperfect framing, harsh on-camera flash or mixed indoor light, a little motion blur, slightly overexposed highlights, ordinary and unposed, photorealistic, no faces`
+**PHONE:** `casual smartphone photo, shot on an iPhone, natural phone colour, slightly tilted horizon, relaxed framing, real home or street setting, a little clutter at the edges, unposed, photorealistic, no faces`
+
+**PHONE STYLED:** `smartphone photo by someone with a good eye, shot on an iPhone in portrait mode, soft window light or golden hour, considered but casual arrangement, warm natural colour, shallow depth of field, Instagram-worthy but not an ad, photorealistic, no faces`
+
+**FIT CHECK:** `mirror selfie or outfit photo on a smartphone, the phone held in front of the face (or cropped at the neck), full-length or three-quarter, natural daylight, real bedroom or hallway, relaxed pose, photorealistic, no visible face`
 
 For Midjourney add `--style raw --v 7` and the aspect ratio below. For other tools, put the aspect ratio in the settings.
 
@@ -70,10 +74,30 @@ For Midjourney add `--style raw --v 7` and the aspect ratio below. For other too
 | T3 | 16:10 | Hand tools hung on a pegboard in a shed, a white price tag on a saw. + PHONE |
 | T4 | 16:10 | Pyrex and Corningware dishes lined up on a laminex kitchen bench. + PHONE |
 | T5 | 16:10 | Early-morning queue at a front gate, backs only, someone holding a reusable shopping bag. + PHONE |
+| T6 | 16:10 | A clothes rack of 1970s dresses and jackets in a spare bedroom, a white swing tag on a sleeve, sun through a lace curtain. + PHONE |
+
+### Phone: styled vignettes (buyers showing off their finds)
+
+| ID | Ratio | Scene |
+| --- | --- | --- |
+| V1 | 4:5 | A shelfie: a ceramic lamp with a pleated shade, two small studio-pottery vases and a stack of art books on a timber shelf, late-afternoon golden light raking across the wall, a trailing pothos. + PHONE STYLED |
+| V2 | 4:5 | A single green glass decanter on a windowsill, sun coming through it and throwing green light on the sill, a blurry garden behind. + PHONE STYLED |
+| V3 | 1:1 | A mid-century side table styled with a brass candlestick, a stack of vintage paperbacks and a small fern, against a painted wall in a rental flat. + PHONE STYLED |
+| V4 | 4:5 | A record playing on a turntable, the sleeve leaning against the wall beside it, a mug of coffee, morning light. + PHONE STYLED |
+| V5 | 3:4 | A kitchen open shelf with a run of coloured Pyrex bowls and a mismatched teacup set, a tea towel over the edge. + PHONE STYLED |
+
+### Phone: fit checks and outfit of the day
+
+| ID | Ratio | Scene |
+| --- | --- | --- |
+| F1 | 3:4 | A mirror selfie in a hallway: a person in a worn tan leather jacket from the 1970s, white t-shirt, jeans, the phone covering their face. + FIT CHECK |
+| F2 | 4:5 | An outfit cropped at the neck, standing on a Sydney footpath by a brick fence: a floral 1970s midi dress, a woven bag, sandals, a jacaranda overhead. + FIT CHECK |
+| F3 | 1:1 | Flat lay on a bedspread: a silk scarf, a beaded clutch, clip-on earrings and a pair of vintage sunglasses, each with a small white price tag. + PHONE STYLED |
+| F4 | 4:5 | A person seen from behind trying on a wool overcoat in front of a wardrobe mirror at the sale itself, other clothes on a rack beside them, face not visible in the mirror. + FIT CHECK |
 
 ## After generating
 
 1. Discard anything with a readable face, text, house number or a mangled hand.
-2. Keep phone shots imperfect; don't fix their colour.
+2. Phone shots should look real, not bad: keep the tilt and the clutter at the edge, but bin anything blurry, dark or ugly. Don't over-grade them.
 3. Editorial shots can take a light, consistent grade: warm whites and slightly lifted shadows.
 4. Before launch, replace generated listing and haul photos with real ones from founding sellers and members, with their permission. Generated images stay in marketing only.

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stickers, Tags and Buttons v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400..800&family=Caveat:wght@500..700&family=Syne:wght@700..800&family=Unbounded:wght@700..900&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,700..800&family=Dela+Gothic+One&family=Fraunces:opsz,wght,SOFT,WONK@9..144,700..900,0..100,0..1&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a sticker sheet you'd find in the drawer at an estate sale: useful, a bit cheeky, never about the family
+   IDEA every piece of UI chrome is a real piece of sale-day ephemera: dot stickers, swing tags, price-gun labels, tape
+   COLOUR same tokens as the homepage mock; sticker colours follow the real-world dot code (red sold, yellow hold)
+   TYPE display candidates side by side; Figtree text; Caveat for anything written by hand; Courier Prime for price guns */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf8,#15131f);--ink:light-dark(#1e1b2e,#f4f1ea);--soft:light-dark(#5e5a6e,#b9b4c6);
+--line:light-dark(#e6e1d6,#2e2a3d);--panel:light-dark(#ffffff,#1f1b2e);--paper:light-dark(#f4efe4,#24203a);
+--J:#4b3fa8;--W:#f6c445;--K:#1e1b2e;--P:#fffdf8;--L:#ece8fc;--PK:#ff5c93;--O:#ff8a3d;--F:#4a1942;--RED:#e5484d;--G:#2f9e6a;--B:#2b6fd6;--S:#f5e3b5;--U:#1663a6;
+--disp:"Archivo";--text:"Figtree",system-ui,sans-serif;--hand:"Caveat",cursive;--gun:"Courier Prime",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--text);overflow-x:clip}
+h1,h2,h3{font-family:var(--disp),system-ui,sans-serif;font-weight:900;font-stretch:125%;letter-spacing:-.025em;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,5vw,60px);margin-bottom:10px}
+h3{font-size:19px;line-height:1.15;margin-bottom:4px}
+p{margin:0 0 12px}
+.band{padding:clamp(40px,6vw,84px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lede{max-width:62ch;color:var(--soft);font-size:18px}
+.hand{font-family:var(--hand);font-weight:600}
+.note{font-size:14px;color:var(--soft)}
+.kicker{display:inline-block;font:800 13px var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--jac,#4b3fa8);margin-bottom:10px}
+@media (prefers-color-scheme:dark){.kicker{color:#b3a8f5}}
+
+/* hero */
+.hero{background:var(--J);color:var(--P);position:relative;overflow:clip}
+.hero h1{font-size:clamp(44px,9vw,128px);color:var(--W);max-width:11ch}
+.hero p{max-width:52ch;font-size:19px}
+.hero .scatter{position:absolute;inset:0;pointer-events:none}
+.hero .wrap{position:relative}
+@media (max-width:760px){.hero .scatter .dot:not(:first-child){display:none}.hero .scatter .dot:first-child{top:12px!important;right:10px!important;--d:68px!important}}
+.edge{height:22px;background:radial-gradient(circle at 11px 0,var(--J) 11px,transparent 11.5px) 0 0/22px 22px repeat-x}
+
+/* grid of specimen cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:26px}
+.spec{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column}
+.stage{height:190px;border-radius:12px;background:var(--paper);display:grid;place-items:center;margin-bottom:14px;position:relative;overflow:hidden}
+.stage.dk{background:#2a2540}
+.spec p{font-size:15px;margin:0}
+.use{font-size:13px;color:var(--soft);margin-top:6px!important}
+
+/* dot stickers */
+.dot{--d:84px;--c:var(--RED);--t:#fff;width:var(--d);height:var(--d);border-radius:50%;display:grid;place-items:center;text-align:center;
+background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.45),transparent 38%),var(--c);color:var(--t);
+font:700 calc(var(--d)*.3)/1 var(--hand);box-shadow:0 1px 0 rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.12);transform:rotate(var(--r,-6deg));position:relative}
+.dot.sm{--d:44px}.dot.xs{--d:26px;font-size:0}
+.dot.y{--c:var(--W);--t:var(--K)}.dot.g{--c:var(--G)}.dot.b{--c:var(--B)}.dot.pk{--c:var(--PK);--t:var(--K)}
+.dot.peel::after{content:"";position:absolute;right:-1px;bottom:6%;width:34%;height:34%;border-radius:0 0 50% 0;background:linear-gradient(135deg,transparent 50%,#fff 50%);box-shadow:-2px -2px 3px rgba(0,0,0,.15);transform:rotate(8deg)}
+.dotrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+
+/* starburst */
+.burst{width:120px;height:120px;display:grid;place-items:center;background:var(--W);color:var(--K);text-align:center;font:900 15px/1 var(--disp);font-stretch:110%;text-transform:uppercase;transform:rotate(-10deg)}
+.burst b{display:block;font-size:30px}
+
+/* swing tag: pointed end, punched hole, string */
+.swing{position:relative;width:150px;height:78px;background:#fff;color:var(--K);display:flex;flex-direction:column;align-items:center;justify-content:center;padding-left:26px;line-height:1;
+clip-path:polygon(0 50%,26px 0,100% 0,100% 100%,26px 100%);
+-webkit-mask:radial-gradient(circle 6px at 22px 50%,transparent 5.5px,#000 6px);mask:radial-gradient(circle 6px at 22px 50%,transparent 5.5px,#000 6px);
+font:700 40px/1 var(--hand);filter:drop-shadow(0 3px 4px rgba(0,0,0,.15))}
+.swingwrap{position:relative;transform:rotate(-8deg)}
+.swingwrap svg{position:absolute;left:-60px;top:-36px;overflow:visible}
+.swing.manila{background:#e9d3a0}
+.swing small{font:600 13px var(--text);display:block;color:var(--soft);margin-top:-2px}
+
+/* luggage tag */
+.lugg{width:116px;height:170px;background:#e9d3a0;color:#3d2b12;border-radius:6px;clip-path:polygon(22% 0,78% 0,100% 16%,100% 100%,0 100%,0 16%);position:relative;
+display:flex;flex-direction:column;align-items:center;padding-top:44px;transform:rotate(7deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.15))}
+.lugg::before{content:"";position:absolute;top:14px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 5px #fff,0 0 0 6px #cdbd95}
+.lugg .no{font:900 50px/1 var(--disp);font-stretch:110%}
+.lugg .lb{font:800 11px var(--text);letter-spacing:.12em;text-transform:uppercase}
+.lugg .wr{font:600 22px/1 var(--hand);margin-top:8px}
+
+/* price gun label: wavy edges */
+.gun{--h:46px;background:#fff;color:var(--K);font:700 26px/var(--h) var(--gun);height:var(--h);padding:0 18px;letter-spacing:.02em;position:relative;
+-webkit-mask:radial-gradient(circle 4px at 50% 0,transparent 3.6px,#000 4px) 0 0/10px 51% repeat-x,radial-gradient(circle 4px at 50% 100%,transparent 3.6px,#000 4px) 0 100%/10px 51% repeat-x;
+mask:radial-gradient(circle 4px at 50% 0,transparent 3.6px,#000 4px) 0 0/10px 51% repeat-x,radial-gradient(circle 4px at 50% 100%,transparent 3.6px,#000 4px) 0 100%/10px 51% repeat-x;
+filter:drop-shadow(0 2px 2px rgba(0,0,0,.15));transform:rotate(3deg)}
+.gun.o{background:#ffb27a}.gun.y{background:#fde68a}.gun.pk{background:#ffc2d6}
+.gunrow{display:flex;flex-direction:column;gap:10px;align-items:center}
+
+/* masking tape */
+.tape{background:rgba(236,220,180,.92);color:#3d2b12;font:700 26px/1 var(--hand);padding:12px 22px;transform:rotate(-3deg);
+clip-path:polygon(0 8%,3% 0,6% 10%,9% 2%,12% 6%,100% 0,97% 12%,100% 24%,98% 40%,100% 58%,97% 76%,100% 90%,98% 100%,4% 100%,0 92%,3% 78%,0 62%,2% 44%,0 26%);
+box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.tape.pk{background:rgba(255,92,147,.85);color:#1e1b2e}
+
+/* dymo */
+.dymo{background:#1e1b2e;color:#fff;font:800 18px/1 var(--disp);font-stretch:110%;letter-spacing:.14em;padding:9px 14px;border-radius:3px;text-shadow:0 1px 0 rgba(0,0,0,.6),0 -1px 0 rgba(255,255,255,.25);
+box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -2px 0 rgba(0,0,0,.4),0 2px 3px rgba(0,0,0,.2);transform:rotate(-2deg)}
+.dymo.r{background:#c2262e}.dymo.b{background:#1663a6}.dymo.g{background:#2a6e4e}
+
+/* rubber stamp */
+.stamp{color:var(--RED);border:4px solid currentColor;border-radius:8px;padding:6px 14px;font:900 30px/1 var(--disp);font-stretch:110%;letter-spacing:.06em;text-transform:uppercase;
+transform:rotate(-12deg);filter:url(#ink);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 4px currentColor}
+.stamp.j{color:var(--J)}.stamp.circ{border-radius:50%;width:122px;height:122px;display:grid;place-items:center;font-size:17px;text-align:center;padding:0;line-height:1.1}
+.stamp.circ b{font-size:26px;display:block}
+
+/* ticket stub */
+.tix{width:220px;background:var(--W);color:var(--K);border-radius:12px;display:grid;grid-template-columns:1fr 64px;
+-webkit-mask:radial-gradient(circle 9px at calc(100% - 64px) 0,transparent 8.6px,#000 9px),radial-gradient(circle 9px at calc(100% - 64px) 100%,transparent 8.6px,#000 9px);
+-webkit-mask-composite:source-in;mask:radial-gradient(circle 9px at calc(100% - 64px) 0,transparent 8.6px,#000 9px),radial-gradient(circle 9px at calc(100% - 64px) 100%,transparent 8.6px,#000 9px);mask-composite:intersect;transform:rotate(-4deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.15))}
+.tix .m{padding:14px 12px 12px 16px;border-right:2px dashed rgba(30,27,46,.35)}
+.tix .m small{font:800 10px var(--text);letter-spacing:.14em;text-transform:uppercase;display:block}
+.tix .m b{font:900 30px/1 var(--disp);font-stretch:110%;display:block;margin:4px 0 2px}
+.tix .m span{font-size:13px}
+.tix .s{writing-mode:vertical-rl;transform:rotate(180deg);display:grid;place-items:center;font:800 12px var(--text);letter-spacing:.2em;text-transform:uppercase}
+
+/* reinforcer rings, raffle ticket, string tag */
+.ring{width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 9px #fff,0 1px 2px rgba(0,0,0,.2);background:transparent}
+.raffle{background:var(--PK);color:var(--K);font:700 14px var(--gun);padding:10px 16px;border:2px dashed rgba(30,27,46,.4);outline:6px solid var(--PK);transform:rotate(5deg)}
+.raffle b{font:900 28px/1 var(--disp);display:block}
+
+/* sticker sheet */
+.sheet{position:relative;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(30,27,46,.15);padding:22px;margin-top:26px;
+display:flex;flex-wrap:wrap;gap:22px 26px;align-items:center;justify-content:center;
+background-image:linear-gradient(90deg,transparent 0 calc(100% - 1px),#f0ece2 0),linear-gradient(transparent 0 calc(100% - 1px),#f0ece2 0);background-size:22px 22px}
+.sheet .kc{outline:1.5px dashed rgba(30,27,46,.18);outline-offset:5px}
+.sheet .dot.kc{outline-offset:4px}
+.sheet .peeled{transform:rotate(14deg) translate(6px,-8px);box-shadow:0 14px 20px rgba(0,0,0,.2)}
+.sheet .gap{width:84px;height:84px;border-radius:50%;outline:1.5px dashed rgba(30,27,46,.25);outline-offset:4px;background:#f6f3ec}
+@media (prefers-color-scheme:dark){.sheet{background-color:#fffdf8}}
+
+/* badges */
+.btable{display:grid;gap:14px;margin-top:24px}
+.brow{display:grid;grid-template-columns:1fr;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+@media (min-width:760px){.brow{grid-template-columns:200px 1fr}}
+.brow h3{font-size:17px}
+.bset{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font:800 13px/1 var(--text);padding:7px 11px;border-radius:999px;background:var(--L);color:var(--K)}
+.pill.y{background:var(--W)}.pill.k{background:var(--K);color:var(--P)}.pill.pk{background:var(--PK)}.pill.o{background:var(--O)}.pill.out{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}
+.live{width:8px;height:8px;border-radius:50%;background:var(--G);box-shadow:0 0 0 0 rgba(47,158,106,.6);animation:live 1.8s infinite}
+@keyframes live{70%{box-shadow:0 0 0 8px rgba(47,158,106,0)}100%{box-shadow:0 0 0 0 rgba(47,158,106,0)}}
+.tagb{display:inline-flex;align-items:center;font:800 13px/1 var(--text);padding:8px 12px 8px 20px;background:#e9d3a0;color:var(--K);position:relative;
+clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);-webkit-mask:radial-gradient(circle 3px at 10px 50%,transparent 2.6px,#000 3px);mask:radial-gradient(circle 3px at 10px 50%,transparent 2.6px,#000 3px);filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.tagb.y{background:var(--W)}.tagb.pk{background:var(--PK)}.tagb.l{background:var(--L)}.tagb.k{background:var(--K);color:var(--P)}
+.dotb{display:inline-flex;align-items:center;gap:7px;font:700 15px/1 var(--text)}
+.dotb i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.5),transparent 40%),var(--c,var(--RED));box-shadow:0 1px 1px rgba(0,0,0,.2)}
+.stk{display:inline-block;font:900 13px/1 var(--disp);font-stretch:110%;text-transform:uppercase;letter-spacing:.04em;padding:8px 12px;border-radius:8px;background:var(--W);color:var(--K);transform:rotate(-3deg);box-shadow:0 0 0 3px #fff,0 3px 6px rgba(0,0,0,.18)}
+.stk.pk{background:var(--PK)}.stk.r{background:var(--RED);color:#fff}.stk.j{background:var(--J);color:#fff}.stk.k{background:var(--K);color:var(--P)}
+.handb{font:700 22px/1 var(--hand);color:var(--RED);position:relative;padding:4px 10px}
+.handb::before{content:"";position:absolute;inset:-4px -2px;border:2.5px solid currentColor;border-radius:50% 46% 52% 44%/56% 48% 50% 46%;transform:rotate(-4deg)}
+
+/* buttons */
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:24px}
+.bcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.bcard .demo{display:flex;flex-wrap:wrap;gap:14px;align-items:center;min-height:120px;padding:18px;border-radius:12px;background:var(--paper)}
+.bcard .demo.c1{background:var(--J)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border:0;font:800 17px var(--text);cursor:pointer;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:focus-visible{outline:3px solid var(--K);outline-offset:3px}
+.bcard .demo.c1 .btn:focus-visible{outline-color:var(--W)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none!important}
+.chunky{border-radius:14px;background:var(--W);color:var(--K);box-shadow:0 5px 0 var(--K)}
+.chunky:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--K)}.chunky:active{transform:translateY(4px);box-shadow:0 1px 0 var(--K)}
+.chunky.j{background:var(--J);color:#fff;box-shadow:0 5px 0 #2f2774}.chunky.j:hover{box-shadow:0 7px 0 #2f2774}
+.tagbtn{padding:0 24px 0 38px;background:#e9d3a0;color:var(--K);clip-path:polygon(0 50%,18px 0,100% 0,100% 100%,18px 100%);
+-webkit-mask:radial-gradient(circle 5px at 18px 50%,transparent 4.6px,#000 5px);mask:radial-gradient(circle 5px at 18px 50%,transparent 4.6px,#000 5px);filter:drop-shadow(0 3px 0 rgba(30,27,46,.85))}
+.tagbtn:hover{transform:rotate(-3deg) translateY(-1px)}.tagbtn.y{background:var(--W)}.tagbtn.pk{background:var(--PK)}
+.stickbtn{border-radius:999px;background:var(--PK);color:var(--K);box-shadow:0 0 0 4px #fff,0 6px 12px rgba(0,0,0,.18);transform:rotate(-2deg)}
+.stickbtn:hover{transform:rotate(1deg) scale(1.04)}.stickbtn.y{background:var(--W)}
+.stickbtn .d{width:14px;height:14px;border-radius:50%;background:var(--RED);box-shadow:inset -2px -2px 0 rgba(0,0,0,.15)}
+.penbtn{min-height:44px;padding:0 6px;font:700 26px/1 var(--hand);color:var(--ink);background:none;position:relative}
+.penbtn svg{position:absolute;left:-6px;right:-6px;bottom:2px;width:calc(100% + 12px);height:14px;overflow:visible}
+.penbtn path{stroke-dasharray:240;stroke-dashoffset:240;transition:stroke-dashoffset .5s}
+.penbtn:hover path,.penbtn:focus-visible path{stroke-dashoffset:0}
+.quiet{border-radius:12px;background:var(--L);color:var(--K);font-weight:700;box-shadow:inset 0 0 0 1.5px #d6cff6}
+.quiet:hover{background:#e1dbfa}
+.quiet.out{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+
+/* colourways */
+.cws{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:24px}
+.cw{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.cw .hd{background:var(--c1);color:var(--on1);padding:18px 18px 22px;position:relative;min-height:210px;overflow:hidden}
+.cw .hd .t{font:900 34px/.95 var(--disp);font-stretch:125%;letter-spacing:-.03em;color:var(--c2);max-width:9ch}
+.cw .hd .h{font:600 21px/1.1 var(--hand);margin-top:8px}
+.cw .hd .mb{display:inline-flex;margin-top:14px;font:800 14px var(--text);padding:10px 14px;border-radius:12px;background:var(--c2);color:var(--on2);box-shadow:0 4px 0 var(--deep)}
+.cw .hd .dot{position:absolute;right:16px;top:16px;--c:var(--c3);--t:var(--on3,#1e1b2e);--d:64px}
+.cw .sw{display:flex;height:14px}.cw .sw i{flex:1}
+.cw .meta{padding:12px 16px 16px}
+.cw .meta h3{font-size:17px}
+.cw .meta p{font-size:14px;color:var(--soft);margin:0}
+.cw .cr{font:700 12px var(--text);margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.cw .cr span{padding:3px 8px;border-radius:6px;background:var(--paper)}
+.cw .idea{display:inline-block;font:800 11px var(--text);letter-spacing:.1em;text-transform:uppercase;background:var(--K);color:var(--W);padding:3px 7px;border-radius:5px;margin-left:6px;vertical-align:2px}
+
+/* font tasting */
+.fonts{display:grid;gap:16px;margin-top:24px}
+.ft{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px}
+@media (min-width:900px){.ft{grid-template-columns:1.6fr 1fr;align-items:center}}
+.ft .big{font-family:var(--f),system-ui;font-weight:var(--w,900);font-stretch:var(--st,100%);letter-spacing:var(--tr,-.03em);font-variation-settings:var(--v,normal);font-size:calc(clamp(34px,5.4vw,64px)*var(--sc,1));line-height:.98;color:var(--J)}
+@media (prefers-color-scheme:dark){.ft .big{color:#b3a8f5}}
+.ft .big em{font-style:normal;color:var(--PK)}
+.ft .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.ft .row .s{font-family:var(--f);font-weight:var(--w,900);font-stretch:var(--st,100%);font-variation-settings:var(--v,normal);font-size:18px;letter-spacing:.02em;text-transform:uppercase;background:var(--W);color:var(--K);padding:6px 10px;border-radius:7px;transform:rotate(-2deg)}
+.ft .row .p{font-family:var(--f);font-weight:var(--w,900);font-stretch:var(--st,100%);font-variation-settings:var(--v,normal);font-size:30px;color:var(--ink)}
+.ft h3 .n{font:600 13px var(--text);color:var(--soft);margin-left:6px;letter-spacing:0}
+.ft ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.ft li{margin-bottom:3px}
+.verdict{display:inline-block;font:800 12px var(--text);letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:6px;background:var(--L);color:var(--K);margin-top:8px}
+.verdict.top{background:var(--W)}
+.callout{background:var(--L);color:var(--K);border-radius:18px;padding:20px;margin-top:22px}
+.callout h3{margin-bottom:8px}
+.callout p:last-child{margin:0}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+nav.toc a{font:800 14px var(--text);color:var(--K);background:var(--W);padding:8px 12px;border-radius:999px;text-decoration:none}
+nav.toc a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.1 1.55"/><feComposite in="SourceGraphic" operator="in"/></filter>
+</svg>
+
+<header class="band hero">
+  <div class="wrap">
+    <span class="kicker" style="color:#f6c445">Brand kit · ephemera v1</span>
+    <h1>Stickers, tags and buttons</h1>
+    <p>Everything on this page is borrowed from a real estate sale: the dot stickers people press onto a sideboard, the swing tags on string, the price gun, the masking tape on a box that says "kitchen". On our site they become badges, buttons and labels.</p>
+    <nav class="toc" aria-label="On this page">
+      <a href="#sheet">Sticker sheet</a><a href="#ephemera">Ephemera</a><a href="#badges">Badges</a><a href="#buttons">Buttons</a><a href="#colourways">Hero colourways</a><a href="#type">Headline type</a>
+    </nav>
+  </div>
+  <div class="scatter" aria-hidden="true">
+    <div class="dot peel" style="position:absolute;right:6%;top:18%;--d:96px;--r:12deg">Sold</div>
+    <div class="dot y" style="position:absolute;right:15%;top:52%;--d:62px;--r:-14deg">mine</div>
+    <div class="dot b xs" style="position:absolute;right:4%;top:64%"></div>
+  </div>
+</header>
+<div class="edge" aria-hidden="true"></div>
+
+<section class="band" id="sheet">
+  <div class="wrap">
+    <span class="kicker">01 · The sticker sheet</span>
+    <h2>One sheet, many jobs</h2>
+    <p class="lede">At a real sale, a coloured dot means something. We keep that code, so a buyer who has been to a sale already knows it. Red is sold. Yellow is on hold. Blue is members. Green is paid. One has already been peeled off and stuck on a haul.</p>
+    <div class="sheet">
+      <div class="dot kc" style="--r:0deg">Sold</div>
+      <div class="dot y kc" style="--r:0deg">Hold</div>
+      <div class="dot b kc" style="--r:0deg;font-size:20px">Members</div>
+      <div class="dot g kc" style="--r:0deg">Paid</div>
+      <div class="gap" title="This one has been used"></div>
+      <div class="dot peel peeled" style="--r:0deg">mine</div>
+      <div class="swingwrap"><div class="swing manila">$40</div></div>
+      <div class="gun">$4.50</div>
+      <div class="gun pk">2 for $5</div>
+      <div class="stk kc" style="transform:none">First in</div>
+      <div class="dot sm kc" style="--r:0deg;font-size:15px">$5</div>
+      <div class="dot sm y kc" style="--r:0deg;font-size:15px">$10</div>
+      <div class="dot sm pk kc" style="--r:0deg;font-size:15px">$2</div>
+      <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+      <div class="stk r kc" style="transform:none">Sold</div>
+      <div class="stk j kc" style="transform:none">Booked</div>
+    </div>
+    <p class="note" style="margin-top:12px">Dotted lines are the kiss-cut. This sheet works as a real printed sheet too: a members' welcome pack, a merch stall, or a thank-you in the post to founding sellers.</p>
+  </div>
+</section>
+
+<section class="band" id="ephemera" style="background:var(--paper)">
+  <div class="wrap">
+    <span class="kicker">02 · Ephemera</span>
+    <h2>The drawer of bits</h2>
+    <p class="lede">Each piece has one job on the site, so they stay meaningful and don't turn into decoration.</p>
+    <div class="grid">
+      <div class="spec"><div class="stage"><div class="dotrow"><div class="dot peel">Sold</div><div class="dot y" style="--r:8deg">Hold</div><div class="dot b sm" style="font-size:13px">Mbr</div></div></div>
+        <h3>Dot stickers</h3><p>Red sold, yellow hold, blue members, green paid. Hand-written, slight tilt, a gloss highlight.</p><p class="use">Use: item status, saved items ("mine"), haul posts, the share card.</p></div>
+      <div class="spec"><div class="stage"><div class="burst" id="burst"><span>was $60<b>$35</b></span></div></div>
+        <h3>Price-drop burst</h3><p>The loudest thing we own. Only for real reductions on day two.</p><p class="use">Use: price drops, "half price after 1pm" posts. Never on seller screens.</p></div>
+      <div class="spec"><div class="stage"><div class="swingwrap"><svg width="80" height="60" aria-hidden="true"><path d="M8 4 C 30 40, 50 20, 82 48" fill="none" stroke="#b89b6a" stroke-width="2"/></svg><div class="swing">$40<small>teak chair</small></div></div></div>
+        <h3>Swing tag</h3><p>White card, punched hole, string, price in pen. Also comes in manila.</p><p class="use">Use: price on listing cards and item pages; the primary tag shape for badges and buttons.</p></div>
+      <div class="spec"><div class="stage"><div class="lugg"><span class="lb">Lot</span><span class="no">14</span><span class="wr">records ×40</span></div></div>
+        <h3>Luggage tag</h3><p>Manila, metal eyelet, a big number. Bulk lots and boxes.</p><p class="use">Use: "take the lot" bundles, box lots in the catalogue.</p></div>
+      <div class="spec"><div class="stage"><div class="gunrow"><div class="gun">$4.50</div><div class="gun o" style="transform:rotate(-4deg)">$12.00</div><div class="gun y" style="transform:rotate(2deg)">50¢</div></div></div>
+        <h3>Price-gun labels</h3><p>Wavy die-cut edge, typewriter numerals. Small change, small things.</p><p class="use">Use: prices under $20, "fill a bag" deals, the footer of receipts and emails.</p></div>
+      <div class="spec"><div class="stage"><div style="display:grid;gap:14px;justify-items:center"><div class="tape">kitchen: take all</div><div class="tape pk" style="transform:rotate(2deg)">Saturday's haul</div></div></div>
+        <h3>Masking tape</h3><p>Torn ends, see-through, written in marker-pen Caveat.</p><p class="use">Use: section labels on photos, rooms in a sale ("Garage", "Sunroom"), haul captions.</p></div>
+      <div class="spec"><div class="stage"><div style="display:grid;gap:12px;justify-items:center"><div class="dymo">CREATORS</div><div class="dymo r">NEW THIS WEEK</div><div class="dymo b">INNER WEST</div></div></div>
+        <h3>Dymo tape</h3><p>Embossed caps. The one bit of "label maker" order in the drawer.</p><p class="use">Use: navigation labels, suburb tags, the creators and collabs page.</p></div>
+      <div class="spec"><div class="stage"><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center"><div class="stamp">Sold</div><div class="stamp j circ"><span><b>First</b>in line</span></div></div></div>
+        <h3>Rubber stamps</h3><p>Uneven ink. Stamped on when something is final.</p><p class="use">Use: confirmations (booked, sold, collected), members' ticket.</p></div>
+      <div class="spec"><div class="stage"><div class="tix"><div class="m"><small>Admit one</small><b>7:15am</b><span>Sat · Marrickville</span></div><div class="s">Members</div></div></div>
+        <h3>Ticket stub</h3><p>Notched perforation, tear-off stub. It's your entry slot.</p><p class="use">Use: booked entry slot, members' hour pass, wallet pass design.</p></div>
+      <div class="spec"><div class="stage"><div style="display:flex;gap:20px;align-items:center"><div class="raffle"><b>No. 0042</b>in the queue</div><div style="display:grid;gap:6px"><div class="ring"></div><div class="ring"></div></div></div></div>
+        <h3>Raffle ticket and rings</h3><p>Raffle ticket for queue numbers. Hole-reinforcer rings as tiny decoration.</p><p class="use">Use: walk-in queue number on the day; rings as bullet points.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="badges">
+  <div class="wrap">
+    <span class="kicker">03 · Badges</span>
+    <h2>Badges, four ways</h2>
+    <p class="lede">Same labels, four treatments. My suggestion: <b>pills</b> for dense app screens (filters, search results), <b>tags</b> on sale cards, <b>dots</b> for item status, and <b>stickers</b> only on marketing pages and social posts.</p>
+    <div class="btable">
+      <div class="brow"><div><h3>A · Pill</h3><p class="note" style="margin:0">Quietest. Fits a 390px card.</p></div>
+        <div class="bset"><span class="pill"><span class="live"></span>Open now</span><span class="pill y">Members 7am</span><span class="pill">Everyone 8am</span><span class="pill k">Full catalogue</span><span class="pill out">Trailer needed</span><span class="pill pk">New</span></div></div>
+      <div class="brow"><div><h3>B · Swing tag</h3><p class="note" style="margin:0">Hole and point. Sale cards.</p></div>
+        <div class="bset"><span class="tagb l">Open now</span><span class="tagb y">Members 7am</span><span class="tagb">Everyone 8am</span><span class="tagb k">Full catalogue</span><span class="tagb pk">Records</span><span class="tagb">Tools</span></div></div>
+      <div class="brow"><div><h3>C · Dot</h3><p class="note" style="margin:0">Item status, matches the sticker code.</p></div>
+        <div class="bset"><span class="dotb"><i></i>Sold</span><span class="dotb" style="--c:var(--W)"><i></i>On hold</span><span class="dotb" style="--c:var(--B)"><i></i>Members' hour</span><span class="dotb" style="--c:var(--G)"><i></i>Paid</span><span class="dotb" style="--c:#c9c4d6"><i></i>Still there</span></div></div>
+      <div class="brow"><div><h3>D · Sticker</h3><p class="note" style="margin:0">Loud. Marketing and social only.</p></div>
+        <div class="bset"><span class="stk">First in</span><span class="stk pk" style="transform:rotate(2deg)">Whole house</span><span class="stk r" style="transform:rotate(-1deg)">Sold</span><span class="stk j" style="transform:rotate(3deg)">Booked</span><span class="stk k">Founding member</span><span class="handb">that's mine</span></div></div>
+      <div class="brow" style="background:var(--L);border-color:#d6cff6;color:var(--K)"><div><h3>Seller side</h3><p class="note" style="margin:0;color:#4a4560">No stickers, no tilt.</p></div>
+        <div class="bset"><span class="pill" style="background:#fff">Draft</span><span class="pill" style="background:#fff">Photos added</span><span class="pill" style="background:#fff">Ready to review</span><span class="pill" style="background:#d9f2e5">Published</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="buttons" style="background:var(--paper)">
+  <div class="wrap">
+    <span class="kicker">04 · Buttons</span>
+    <h2>Four buttons and a quiet one</h2>
+    <p class="lede">Try them with a mouse and the keyboard: each has a hover, a press and a visible focus ring. All are at least 44px tall for thumbs.</p>
+    <div class="bgrid">
+      <div class="bcard"><h3>A · Chunky</h3><div class="demo"><button class="btn chunky">Find a sale</button><button class="btn chunky j">Book 7:15</button><button class="btn chunky" disabled>Full</button></div><p class="note" style="margin:0">Current homepage style. Hard shadow, presses down. Best default for main actions.</p></div>
+      <div class="bcard"><h3>B · Swing tag</h3><div class="demo"><button class="btn tagbtn">Save it</button><button class="btn tagbtn y">Book a slot</button><button class="btn tagbtn pk">See the hauls</button></div><p class="note" style="margin:0">The most "us". Swings a little on hover. Good for secondary actions on cards.</p></div>
+      <div class="bcard"><h3>C · Sticker</h3><div class="demo c1"><button class="btn stickbtn"><span class="d"></span>Join for $8</button><button class="btn stickbtn y">Get the app</button></div><p class="note" style="margin:0">White kiss-cut border, rotated. For hero and social moments only, on colour.</p></div>
+      <div class="bcard"><h3>D · Pen</h3><div class="demo"><button class="btn penbtn">see all 212 things<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 C 50 3, 120 13, 198 5" fill="none" stroke="#ff5c93" stroke-width="3" stroke-linecap="round"/></svg></button><button class="btn penbtn">how it works<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 C 50 3, 120 13, 198 5" fill="none" stroke="#f6c445" stroke-width="3" stroke-linecap="round"/></svg></button></div><p class="note" style="margin:0">Handwritten link, underline draws on hover. For "more" links, never for the main action.</p></div>
+      <div class="bcard" style="background:var(--L);border-color:#d6cff6;color:var(--K)"><h3>Seller · Quiet</h3><div class="demo" style="background:#fff"><button class="btn quiet">Start when you're ready</button><button class="btn quiet out" style="color:var(--K)">Ask us a question</button></div><p class="note" style="margin:0;color:#4a4560">Soft lilac, rounded, no shadow, no movement. Every seller screen.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="colourways">
+  <div class="wrap">
+    <span class="kicker">05 · Hero colourways</span>
+    <h2>Six skies, two ideas</h2>
+    <p class="lede">Same hero, different colour. The numbers under each are contrast checks: headline on background, and button text on button. 3:1 passes for big headlines; 4.5:1 for small text. The last two are ideas for more Sydney regions.</p>
+    <div class="cws" id="cws"></div>
+  </div>
+</section>
+
+<section class="band" id="type" style="background:var(--paper)">
+  <div class="wrap">
+    <span class="kicker">06 · Headline type</span>
+    <h2>Quirkier than Archivo</h2>
+    <p class="lede">Archivo is solid but has no tells. These free fonts keep the bold, friendly weight and add one or two odd letters. Look at the <b>a</b>, <b>g</b>, <b>y</b> and <b>$</b>.</p>
+    <div class="fonts" id="fonts"></div>
+    <div class="callout">
+      <h3>About Obviously and Elza</h3>
+      <p>Yes, mocking up before buying is normal. Most foundries offer trial files for exactly this, usually limited to unpublished mock-ups. Download the trial yourself from the foundry (with your own account), check the trial licence, and send me the files. I'll use them in a local mock-up that we don't publish. If we pick one, we buy the web licence before anything goes live.</p>
+      <p>What I can't do is fetch them myself, or put unlicensed font files into a shared page, because that would be distributing them.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+// starburst polygon
+(function(){var n=14,p=[];for(var i=0;i<n*2;i++){var a=Math.PI*i/n,r=i%2?38:50;p.push((50+r*Math.cos(a)).toFixed(1)+'% '+(50+r*Math.sin(a)).toFixed(1)+'%')}
+document.getElementById('burst').style.clipPath='polygon('+p.join(',')+')'})();
+
+// contrast
+function lum(h){h=h.replace('#','');var c=[0,2,4].map(function(i){var v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function cr(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+
+var CW=[
+ {n:'Jacaranda and wattle',d:'The default. Purple for the trees in November, yellow for the wattle.',c1:'#4b3fa8',c2:'#f6c445',c3:'#ff5c93',on1:'#fffdf8',on2:'#1e1b2e',deep:'#2f2774'},
+ {n:'Fig',d:'Deep, warm, a bit grown-up. Good for night and members.',c1:'#4a1942',c2:'#ff5c93',c3:'#f6c445',on1:'#fffdf8',on2:'#1e1b2e',deep:'#2b0d26'},
+ {n:'Ink',d:'Black with wattle. Strongest for posters and social.',c1:'#1e1b2e',c2:'#f6c445',c3:'#ff5c93',on1:'#fffdf8',on2:'#1e1b2e',deep:'#000000'},
+ {n:'Lilly pilly',d:'The pink berries. Loudest; use sparingly.',c1:'#ff5c93',c2:'#1e1b2e',c3:'#f6c445',on1:'#1e1b2e',on2:'#fffdf8',deep:'#c4386b'},
+ {n:'Inner West',d:'Jacaranda with tangerine. Terraces, Enmore Road, sunset.',c1:'#4b3fa8',c2:'#ff8a3d',c3:'#f6c445',on1:'#fffdf8',on2:'#1e1b2e',deep:'#2f2774'},
+ {n:'Northern Beaches',d:'Surf blue and sand, a flash of zinc orange.',c1:'#1663a6',c2:'#f5e3b5',c3:'#ff8a3d',on1:'#fffdf8',on2:'#1e1b2e',deep:'#0d3f6b'},
+ {n:'Western Sydney',d:'Terracotta roofs and wattle. Parramatta, Penrith.',c1:'#9c3a22',c2:'#f6c445',c3:'#ff5c93',on1:'#fffdf8',on2:'#1e1b2e',deep:'#5e1f10',idea:1},
+ {n:'Upper North Shore',d:'Gum green and blush. Leafy, older houses.',c1:'#2e5442',c2:'#ffc2d6',c3:'#f6c445',on1:'#fffdf8',on2:'#1e1b2e',deep:'#17301f',idea:1}
+];
+var h='';CW.forEach(function(c){
+ var a=cr(c.c2,c.c1),b=cr(c.on2,c.c2),s=a>=4.5?'AA':a>=3?'AA large':'Fails';
+ h+='<article class="cw" style="--c1:'+c.c1+';--c2:'+c.c2+';--c3:'+c.c3+';--on1:'+c.on1+';--on2:'+c.on2+';--deep:'+c.deep+'">'+
+ '<div class="hd"><div class="t">Whole houses. Open this weekend.</div><div class="h">find your Saturday</div><span class="mb">Find a sale</span><div class="dot" aria-hidden="true">Sold</div></div>'+
+ '<div class="sw" aria-hidden="true"><i style="background:'+c.c1+'"></i><i style="background:'+c.c2+'"></i><i style="background:'+c.c3+'"></i><i style="background:'+c.deep+'"></i></div>'+
+ '<div class="meta"><h3>'+c.n+(c.idea?'<span class="idea">Idea</span>':'')+'</h3><p>'+c.d+'</p><div class="cr"><span>Headline '+a.toFixed(1)+':1 · '+s+'</span><span>Button '+b.toFixed(1)+':1</span></div></div></article>'});
+document.getElementById('cws').innerHTML=h;
+
+var F=[
+ {f:'Archivo',st:'125%',w:900,tr:'-.025em',sc:.95,n:'current',q:['Wide and sturdy, very readable.','No odd letters at all: that is the problem.'],v0:'Baseline'},
+ {f:'Bricolage Grotesque',v:'"opsz" 96',w:800,sc:1.1,n:'free, Google Fonts',q:['Ink traps cut into the joins at big sizes, like old wood type.','Chunky, slightly squashed a and g. Softens at small sizes, so it can also do app headings.'],v0:'My pick to try first',top:1},
+ {f:'Syne',w:800,tr:'-.02em',sc:.9,n:'free',q:['Very wide caps, narrow lowercase: odd, arty proportions.','Feels gallery or design-studio. Might be too cool for sellers.'],v0:'Strong second'},
+ {f:'Unbounded',w:800,tr:'-.035em',sc:.78,n:'free',q:['Rounded, geometric, wide. Very friendly and young.','Takes a lot of room; headlines need to be short.'],v0:'Fun, a bit techy'},
+ {f:'Dela Gothic One',w:400,tr:'-.01em',sc:.9,n:'free',q:['Heavy and toy-like, tight counters.','Lots of personality, but only one weight.'],v0:'Poster only'},
+ {f:'Fraunces',v:'"SOFT" 100,"WONK" 1',w:900,tr:'-.02em',sc:1.05,n:'free, soft and wonky settings',q:['A soft serif with leaning n, m and h: properly wonky.','Feels vintage and antique-shop. Could be lovely for the seller side or editorial.'],v0:'Wildcard'}
+];
+var t='';F.forEach(function(x){
+ var st='--f:\''+x.f+'\';--w:'+x.w+';--st:'+(x.st||'100%')+';--tr:'+(x.tr||'-.03em')+';--sc:'+x.sc+(x.v?';--v:'+x.v.replace(/"/g,"&quot;"):'');
+ t+='<article class="ft" style="'+st+'"><div><div class="big">Whole houses. <em>Open this weekend.</em></div><div class="row"><span class="s">First in</span><span class="s" style="background:#ff5c93">Records</span><span class="p">$40 · a big yellow lamp</span></div></div>'+
+ '<div><h3>'+x.f+'<span class="n">'+x.n+'</span></h3><ul>'+x.q.map(function(q){return '<li>'+q+'</li>'}).join('')+'</ul><span class="verdict'+(x.top?' top':'')+'">'+x.v0+'</span></div></article>'});
+document.getElementById('fonts').innerHTML=t;
+</script>
+</body>
+</html>
