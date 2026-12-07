@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stickers, Tags and Buttons v3</title>
+<title>Stickers, Tags and Buttons v4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500..900&family=Archivo:wdth,wght@62..125,500..900&family=Figtree:ital,wght@0,400..800;1,400&family=Caveat:wght@500..700&family=Courier+Prime:wght@400;700&family=Space+Mono:wght@700&family=Atkinson+Hyperlegible+Next:wght@400..800&family=DM+Sans:opsz,wght@9..40,400..800&family=Instrument+Sans:wdth,wght@75..100,400..700&family=Plus+Jakarta+Sans:wght@400..800&family=Onest:wght@400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500..900&family=Archivo:wdth,wght@62..125,500..900&family=Figtree:ital,wght@0,400..800;1,400&family=Caveat:wght@500..700&family=Courier+Prime:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400..800&family=DM+Sans:opsz,wght@9..40,400..800&family=Instrument+Sans:wdth,wght@75..100,400..700&family=Plus+Jakarta+Sans:wght@400..800&family=Onest:wght@400..800&display=swap" rel="stylesheet">
 <style>
 /* VOICE a drawer of sale-day bits, sorted and labelled; cheeky with buyers, never about the family
    IDEA v2 keeps what was picked, redoes what wasn't: flat dot stickers, real tape, real Dymo, deli numbers
@@ -16,7 +16,7 @@
 --bg:light-dark(#fffdf8,#15131f);--ink:light-dark(#1e1b2e,#f4f1ea);--soft:light-dark(#5e5a6e,#b9b4c6);
 --line:light-dark(#e6e1d6,#2e2a3d);--panel:light-dark(#ffffff,#1f1b2e);--paper:light-dark(#f4efe4,#24203a);
 --F:#4a1942;--FL:#f8e9f0;--W:#f6c445;--K:#1e1b2e;--P:#fffdf8;--PK:#ff5c93;--O:#ff8a3d;--RED:#e5484d;--G:#2f9e6a;--B:#2b6fd6;--S:#f5e3b5;--U:#1663a6;--M:#e9d3a0;
---disp:"Unbounded";--text:"Figtree",system-ui,sans-serif;--hand:"Caveat",cursive;--gun:"Courier Prime",ui-monospace,monospace}
+--disp:"Unbounded";--text:"Atkinson Hyperlegible Next",system-ui,sans-serif;--hand:"Caveat",cursive;--gun:"Courier Prime",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--text);overflow-x:clip}
 h1,h2,h3{font-family:var(--disp),system-ui,sans-serif;font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:0;text-wrap:balance}
@@ -119,6 +119,23 @@ text-shadow:0 -1px 0 #ffffff59,0 1px 1px #000a;filter:blur(.15px)}
 .dt.nv{-webkit-mask:none;mask:none;clip-path:polygon(0 0,100% 0,100% 38%,94% 50%,100% 62%,100% 100%,0 100%,0 62%,6% 50%,0 38%);width:160px}
 .dt.nv small,.dt.tab small{font-size:7.5px;letter-spacing:.12em}
 .dt.tab{-webkit-mask:none;mask:none;width:180px;padding-left:22px;clip-path:path("M22 0 H180 V74 H22 V58 A21 21 0 0 1 22 16Z")}
+.toms{display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 1px 1px #0003) drop-shadow(0 4px 6px #0001)}
+.tom{--w:150px;--h:112px;width:var(--w);height:var(--h);background:#f6f2e9;color:#2a2622;position:relative;display:grid;place-items:center;
+clip-path:polygon(0 0,9% 0,50% 34%,91% 0,100% 0,100% 64%,50% 100%,0 64%)}
+.toms .tom+.tom{margin-top:calc(var(--h) * -.36 + 3px)}
+.tom b{font:700 28px/1 var(--gun);letter-spacing:.06em;margin-top:-4px;white-space:nowrap}
+.tom small{position:absolute;top:30%;left:0;right:0;text-align:center;font:700 7px var(--text);letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+.tom i{position:absolute;right:14%;top:46%;width:13px;height:11px;background:#2a2622;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.tom.sm{--w:104px;--h:78px}.tom.sm b{font-size:19px}.tom.sm i{width:9px;height:8px}
+.tom.pk{background:#ff9fc0}
+.line{display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 1px 1px #0003)}
+.tomh{--w:112px;width:var(--w);height:70px;background:#f6f2e9;color:#2a2622;display:grid;place-content:center;text-align:center;font:700 19px/1 var(--gun);padding-left:18px;
+clip-path:polygon(0 0,64% 0,100% 50%,64% 100%,0 100%,0 92%,32% 50%,0 8%)}
+.tomh+.tomh{margin-left:calc(var(--w) * -.36 + 3px)}
+.tomh small{font:700 8px var(--text);letter-spacing:.14em;text-transform:uppercase;margin-top:4px}
+.tomh.you{background:#f6c445}.tomh.now{background:#ff5c8f}
+.gate{font:700 24px/1 var(--hand);margin-left:10px;padding-left:12px;border-left:3px solid #2a2622;height:70px;display:flex;align-items:center}
+@media (max-width:520px){.tomh{--w:84px;font-size:15px;height:58px}.tomh:first-child{display:none}.gate{height:58px;font-size:20px}}
 .serving{background:#16141f;color:#ff4d5e;border-radius:10px;padding:10px 16px;text-align:center;box-shadow:inset 0 0 0 3px #2b2838}
 .serving small{display:block;font:800 9px var(--text);letter-spacing:.2em;color:#cfcade}
 .serving b{font:700 40px/1.05 var(--gun);letter-spacing:.06em;text-shadow:0 0 8px #ff4d5e99}
@@ -216,6 +233,10 @@ clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);-webkit-mask:radial-g
 .tagline.m{background:var(--paper);color:var(--soft)}
 
 /* 12 body type */
+.types{display:grid;gap:18px;margin-top:24px;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+.ty{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.ty .sp{min-height:110px;margin-bottom:14px}
+.ty p{font-size:15px;margin:0}
 .fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:18px;margin-top:24px}
 .ft{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
 .ft .card{padding:18px;font-family:var(--f),system-ui;flex:1}
@@ -237,12 +258,12 @@ clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);-webkit-mask:radial-g
 <body>
 <header class="band hero">
   <div class="wrap">
-    <span class="kicker" style="color:#ffb3cf">Brand kit · ephemera v3</span>
-    <h1>Stickers, tags and buttons, take three</h1>
-    <p>Trimmed to what you picked. Redone: the two-line and special price labels (flat top and bottom), Dymo (typewriter letters, uneven spacing, cut a bit long) and the deli roll. Torn paper replaces pinking shears for showing off.</p>
-    <div class="picked"><span><b>Picked</b> Unbounded</span><span><b>Picked</b> Fig, Lilly pilly, Surf and sand, Gum and blush</span><span><b>Picked</b> Pill and swing-tag badges</span><span><b>Picked</b> Chunky and swing-tag buttons</span><span><b>Picked</b> Pre-printed dots</span><span><b>Picked</b> Ticket stubs, luggage tags</span><span><b>Liked</b> Instrument Sans, Atkinson</span></div>
+    <span class="kicker" style="color:#ffb3cf">Brand kit · ephemera v4</span>
+    <h1>Stickers, tags and buttons, take four</h1>
+    <p>Down to the keepers. New: the real deli ticket, from your photo, and a line made of tickets for explaining how the queue works. Dymo, two-line labels, torn paper and two colourways are gone. Type is settled: Unbounded, Atkinson Hyperlegible Next and Caveat.</p>
+    <div class="picked"><span><b>Picked</b> Unbounded</span><span><b>Picked</b> Fig, Lilly pilly, Surf and sand, Gum and blush</span><span><b>Picked</b> Pill and swing-tag badges</span><span><b>Picked</b> Chunky and swing-tag buttons</span><span><b>Picked</b> Pre-printed dots</span><span><b>Picked</b> Ticket stubs, luggage tags</span><span><b>Picked</b> Atkinson Hyperlegible Next</span><span><b>Picked</b> Turn-O-Matic style tickets</span></div>
     <nav class="toc" aria-label="On this page">
-      <a href="#dots">Dots</a><a href="#bursts">Bursts</a><a href="#gun">Price guns</a><a href="#tape">Tape</a><a href="#dymo">Dymo</a><a href="#deli">Deli numbers</a><a href="#tags">Tags</a><a href="#badges">Badges</a><a href="#buttons">Buttons</a><a href="#edges">Edges</a><a href="#colourways">Colourways</a><a href="#body">Body type</a>
+      <a href="#dots">Dots</a><a href="#bursts">Bursts</a><a href="#gun">Price guns</a><a href="#tape">Tape</a><a href="#deli">Deli numbers</a><a href="#tags">Tags</a><a href="#badges">Badges</a><a href="#buttons">Buttons</a><a href="#edges">Edges</a><a href="#colourways">Colourways</a><a href="#type">Type</a>
     </nav>
   </div>
 </header>
@@ -276,7 +297,6 @@ clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);-webkit-mask:radial-g
   <div class="grid">
     <div class="spec"><div class="stage"><div class="gun">$4.50</div></div><h3>Classic white</h3><p>The everyday label.</p><p class="use">Use: prices under $20.</p></div>
     <div class="spec"><div class="stage"><div class="row"><div class="gun o" style="--r:-3deg">$12.00</div><div class="gun y" style="--r:4deg">50¢</div><div class="gun pk" style="--r:-2deg">$2</div><div class="gun gr" style="--r:3deg">$7.95</div></div></div><h3>Fluoro</h3><p>Orange, yellow, pink and green stock.</p><p class="use">Use: deals and the bargain box.</p></div>
-    <div class="spec"><div class="stage"><div style="display:grid;gap:14px;justify-items:center"><div class="gun two flat" style="--r:-2deg"><small>A14 · 0312</small>$38.00</div><div class="gun two flat br" style="--r:2deg"><small>A14 · 0313</small>$12.50</div></div></div><h3>Two-line <span class="new redo">Flat edges</span></h3><p>Flat top and bottom. Rounded ends (top) or bracket ends (bottom).</p><p class="use">Use: catalogue item numbers.</p></div>
     <div class="spec"><div class="stage"><div class="row"><div class="gun special flat" style="--r:3deg">$15</div><div class="gun special flat br" style="--r:-3deg">$40</div></div></div><h3>Special <span class="new redo">Flat edges</span></h3><p>"SPECIAL" pre-printed in red. Rounded or bracket ends.</p><p class="use">Use: members' picks, featured items.</p></div>
     <div class="spec"><div class="stage"><div class="gun red pk" style="--r:-3deg"><small>REDUCED</small><span><s>$20</s> $10</span></div></div><h3>Reduced</h3><p>Old price struck through by hand.</p><p class="use">Use: day-two price drops, smaller than a burst.</p></div>
     </div>
@@ -292,29 +312,21 @@ clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);-webkit-mask:radial-g
     </div>
 </div></section>
 
-<section class="band" id="dymo"><div class="wrap">
-  <span class="kicker">05 · Dymo</span><span class="new redo">Redone</span>
-  <h2>Dymo, take three</h2>
-  <p class="lede">Typewriter-style capitals, spacing that wanders a little, and tape cut a bit too long at the end. Two typefaces to compare; if neither is right, we drop Dymo.</p>
-  <div class="grid">
-    <div class="spec"><div class="stage"><div style="display:grid;gap:14px;justify-items:center"><span class="dymo jit">Creators</span><span class="dymo r jit" style="--r:1deg">New this week</span><span class="dymo b jit" style="--r:-2deg">Inner West</span></div></div><h3>A · Courier Prime</h3><p>Typewriter shapes with small serifs.</p><p class="use">Use: suburb tags, collection names.</p></div>
-    <div class="spec"><div class="stage"><div style="display:grid;gap:14px;justify-items:center"><span class="dymo sm jit">Creators</span><span class="dymo sm pk jit" style="--r:2deg">Fit check</span><span class="dymo sm y jit" style="--r:-1deg">Members</span></div></div><h3>B · Space Mono</h3><p>Rounder and more mechanical, closer to the embosser wheel.</p><p class="use">Use: social and the creators page.</p></div>
-  </div>
-</div></section>
-
 <section class="band alt" id="deli"><div class="wrap">
-  <span class="kicker">06 · Deli-counter numbers</span><span class="new">New</span>
-  <h2>Take a number</h2>
-  <p class="lede">Your idea. The roll is fixed. I looked for the shape of the old Australian deli tickets but couldn't find a clear picture, so here are two shapes I remember. If you can find a photo of the one you mean, I'll match it.</p>
+  <span class="kicker">05 · Take a number</span><span class="new">From your photo</span>
+  <h2>The deli ticket</h2>
+  <p class="lede">The real shape: a chevron with a V notched out of the top and a point at the bottom, so each ticket nests into the next on the roll. Printed number, little corner triangle, cheap white card. It's the friendliest way to say "there's a line, and it's fair".</p>
   <div class="grid">
-    <div class="spec"><div class="stage"><div class="row" style="gap:0;align-items:flex-start"><div class="deli"><div class="dt"><span><small>Your number</small><b>42</b></span></div><div class="dt tb"><span><small>Your number</small><b>41</b></span></div></div><div class="deli" style="margin-top:120px;margin-left:-34px"><div class="dt tt" style="transform:rotate(10deg)"><span><small>Your number</small><b>40</b></span></div></div></div></div><h3>The roll <span class="new redo">Fixed</span></h3><p>40 has been torn off the end of the roll, so its top edge and 41's bottom edge are both ragged.</p><p class="use">Use: walk-in queue number in the app.</p></div>
-    <div class="spec"><div class="stage"><div class="row"><div class="dt nv"><span><small>Please take a number</small><b>57</b></span></div></div></div><h3>Shape A · V-notches</h3><p>A V cut into each side where the tickets are perforated.</p><p class="use">From memory; I couldn't confirm it.</p></div>
-    <div class="spec"><div class="stage"><div class="row"><div class="dt tab"><span><small>Please take a number</small><b>58</b></span></div></div></div><h3>Shape B · Tab end</h3><p>A rounded tongue on one end, where it comes out of the dispenser.</p><p class="use">Also from memory. A photo would settle it.</p></div>
+    <div class="spec"><div class="stage"><div class="toms"><div class="tom" style="transform:rotate(-8deg)"><small>Your number</small><b>A 40</b><i></i></div></div></div><h3>The ticket</h3><p>Drawn from your photo, without the maker's name.</p><p class="use">Use: walk-in number, the line explainer, stickers at the gate.</p></div>
+    <div class="spec"><div class="stage"><div class="row" style="align-items:flex-start;gap:0"><div class="toms"><div class="tom sm"><b>A 43</b><i></i></div><div class="tom sm"><b>A 42</b><i></i></div><div class="tom sm"><b>A 41</b><i></i></div></div><div class="toms" style="margin:150px 0 0 -18px"><div class="tom sm pk" style="transform:rotate(14deg)"><b>A 40</b><i></i></div></div></div></div><h3>The roll</h3><p>Each ticket sits in the notch of the next. 40 has just been taken.</p><p class="use">Use: queue screens, social posts.</p></div>
+    <div class="spec"><div class="stage"><div class="row" style="gap:0;align-items:flex-start"><div class="deli"><div class="dt"><span><small>Your number</small><b>42</b></span></div><div class="dt tb"><span><small>Your number</small><b>41</b></span></div></div><div class="deli" style="margin-top:120px;margin-left:-34px"><div class="dt tt" style="transform:rotate(10deg)"><span><small>Your number</small><b>40</b></span></div></div></div></div><h3>The simple roll</h3><p>The v3 version, kept because you liked it.</p><p class="use">Use: small sizes, app badges.</p></div>
   </div>
+  <div class="spec" style="margin-top:18px"><div class="stage" style="min-height:0;padding:26px 16px"><div class="line"><div class="tomh">A 44</div><div class="tomh">A 43</div><div class="tomh">A 42</div><div class="tomh you">A 41<small>you</small></div><div class="tomh now">A 40<small>next in</small></div><div class="gate">the gate</div></div></div>
+    <h3>The line, made of tickets</h3><p>Tickets pointing towards the gate. For "how the line works" on the homepage and in onboarding.</p></div>
 </div></section>
 
 <section class="band" id="tags"><div class="wrap">
-  <span class="kicker">07 · Tags</span><span class="new redo">String fixed</span>
+  <span class="kicker">06 · Tags</span><span class="new redo">String fixed</span>
   <h2>Tags and stubs</h2>
   <p class="lede">The string now goes through the hole and knots off. Since we won't show many prices, the swing tag mostly lives on as the badge and button shape.</p>
   <div class="grid">
@@ -326,7 +338,7 @@ clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);-webkit-mask:radial-g
 </div></section>
 
 <section class="band alt" id="badges"><div class="wrap">
-  <span class="kicker">08 · Badges</span>
+  <span class="kicker">07 · Badges</span>
   <h2>Badges</h2>
   <p class="lede">A and B are picked. The dots now match the flat stickers.</p>
   <div class="btable">
@@ -342,7 +354,7 @@ clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);-webkit-mask:radial-g
 </div></section>
 
 <section class="band" id="buttons"><div class="wrap">
-  <span class="kicker">09 · Buttons</span>
+  <span class="kicker">08 · Buttons</span>
   <h2>Buttons</h2>
   <p class="lede">The pen link now always shows its underline and an arrow, and the words say where it goes. A second stroke draws on hover.</p>
   <div class="bgrid">
@@ -358,25 +370,29 @@ clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);-webkit-mask:radial-g
 </div></section>
 
 <section class="band alt" id="edges"><div class="wrap">
-  <span class="kicker">10 · Section edges</span><span class="new">New</span>
+  <span class="kicker">09 · Section edges</span><span class="new">New</span>
   <h2>Every edge has a job</h2>
-  <p class="lede">Five edges now: pinking shears are gone, and torn paper takes over showing off. The rule:</p>
-  <p class="rule"><b>The edge at the top of a section tells you what you're stepping into.</b> A scalloped edge means homes and sales to browse; a ticket perforation means booking; torn paper means showing off.</p>
+  <p class="lede">Four edges. Sections for showing off (hauls, creators) get a plain straight edge, so the photos do the work. The rule:</p>
+  <p class="rule"><b>The edge at the top of a section tells you what you're stepping into.</b> A scalloped edge means homes and sales to browse; a ticket perforation means booking; a receipt edge means money; a soft wave means families.</p>
   <div class="edges" id="edgegrid"></div>
 </div></section>
 
 <section class="band" id="colourways"><div class="wrap">
-  <span class="kicker">11 · Colourways</span>
-  <h2>The shortlist</h2>
-  <p class="lede">Four keepers and two maybes. The regional names can be used as campaign names ("Surf and sand: Northern Beaches sales this weekend") rather than locking a colour to a suburb. The numbers are contrast checks: 3:1 passes for big headlines, 4.5:1 for small text.</p>
+  <span class="kicker">10 · Colourways</span>
+  <h2>The four</h2>
+  <p class="lede">Fig, Lilly pilly, Surf and sand, and Gum and blush. The regional names can be used as campaign names ("Surf and sand: Northern Beaches sales this weekend") rather than locking a colour to a suburb. The numbers are contrast checks: 3:1 passes for big headlines, 4.5:1 for small text.</p>
   <div class="cws" id="cws"></div>
 </div></section>
 
-<section class="band alt" id="body"><div class="wrap">
-  <span class="kicker">12 · Body type</span><span class="new">New</span>
-  <h2>Body fonts next to Unbounded</h2>
-  <p class="lede">Unbounded is wide and round, so the body font should be calm and easy to read for a long time, and very clear for older sellers. Each card is a real sale listing at phone size. Check the <b>I l 1</b>, <b>0 O</b> and the times.</p>
-  <div class="fonts" id="fonts"></div>
+<section class="band alt" id="type"><div class="wrap">
+  <span class="kicker">11 · Type</span><span class="new ok">Settled</span>
+  <h2>Three typefaces</h2>
+  <p class="lede">All free, from Google Fonts. Courier Prime stays as a fourth, only for price-gun labels and deli numbers.</p>
+  <div class="types">
+    <div class="ty"><div class="sp" style="font:800 clamp(40px,6vw,72px)/1 var(--disp);letter-spacing:-.04em;color:var(--F)">Aa Gg 7am</div><h3>Unbounded <span class="note">headlines</span></h3><p>Wide, round, a bit cheeky. Big marketing headlines and app titles. Weight 800, tight tracking.</p></div>
+    <div class="ty"><div class="sp" style="font:400 clamp(30px,4vw,44px)/1.15 var(--text)">Aa Il1 0O<br><span style="font-size:17px;line-height:1.55;display:block;margin-top:10px">Mum collected for fifty years. There's a teak dining setting for eight and about 400 records. Please bring your own bags.</span></div><h3>Atkinson Hyperlegible Next <span class="note">everything else</span></h3><p>Body, buttons, forms, labels. Made by the Braille Institute so every letter is easy to tell apart. 17px body on phones, never below 14px.</p></div>
+    <div class="ty"><div class="sp" style="font:600 clamp(34px,4.6vw,52px)/1 var(--hand);color:var(--F)">the teak one is still there</div><h3>Caveat <span class="note">the hand</span></h3><p>Short notes, captions and kind asides. Never for anything someone has to read to get something done.</p></div>
+  </div>
 </div></section>
 
 <script>
@@ -389,7 +405,7 @@ const poly=p=>p.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
 const txt=(a,b,fg)=>`<text x="60" y="${b?56:68}" text-anchor="middle" style="font:800 ${b?11:24}px Unbounded,sans-serif;letter-spacing:-.02em" fill="${fg}">${a}</text>`+(b?`<text x="60" y="80" text-anchor="middle" style="font:800 ${b.length>4?17:24}px Unbounded,sans-serif;letter-spacing:-.04em" fill="${fg}">${b}</text>`:'');
 const B=[
  ['Classic','Sixteen sharp points. The supermarket special.','Day-two price drops.',`<polygon points="${poly(star(16,56,42))}" fill="#f6c445"/>`+txt('was $60','$35','#1e1b2e')],
- ['Sunburst','Lots of short points, nearly round. Lively but tidier.','"Half price after 1pm" posts.',`<polygon points="${poly(star(30,56,49))}" fill="#ff5c93"/>`+txt('half','price','#1e1b2e')],
+ ['Sunburst','Lots of short points, nearly round. Lively but tidier.','"Half price after 1pm" posts.',`<polygon points="${poly(star(30,56,49))}" fill="#ff5c93"/>`+`<text x="60" y="58" text-anchor="middle" style="font:800 18px Unbounded,sans-serif;letter-spacing:-.03em" fill="#1e1b2e">half</text><text x="60" y="77" text-anchor="middle" style="font:800 18px Unbounded,sans-serif;letter-spacing:-.03em" fill="#1e1b2e">price</text>`],
  ['Rounded','Soft corners on a chunky star. Friendly.','App price-drop badge.',`<polygon points="${poly(star(10,48,36))}" fill="#ff8a3d" stroke="#ff8a3d" stroke-width="12" stroke-linejoin="round"/>`+txt('$10','','#1e1b2e')]];
 document.getElementById('burstgrid').innerHTML=B.map(([n,d,u,svg],i)=>`<div class="spec"><div class="stage"><svg class="burst" viewBox="0 0 120 135" style="transform:rotate(${[-10,6,-4,0,8,-3][i]}deg)" aria-hidden="true">${svg}</svg></div><h3>${n}</h3><p>${d}</p><p class="use">Use: ${u}</p></div>`).join('');
 
@@ -411,8 +427,7 @@ const E=[
  ['scal','Scallop','an awning','Homes and sales to browse: sale lists, the map, search results.',1,'#4a1942','#fffdf8'],
  ['perf','Perforation','a ticket','Booking: how it works, membership, your entry slot.',1,'#f6f2ea','#fffdf8'],
  ['wave','Soft wave','calm water','Anything for families. The only edge on seller pages.',1,'#fffdf8','#f8e9f0'],
- ['torn','Torn paper','a journal page','Showing off: hauls, fit checks, creators. Like a photo stuck in a journal or on a vision board.',1,'#f6f2ea','#4a1942'],
- ['rcpt','Receipt','the docket','Money: prices, receipts, order emails. Liked; not on the homepage yet.',0,'#fffdf8','#1e1b2e']];
+ ['rcpt','Receipt','the docket','Money: membership prices, receipts, order emails.',1,'#f6f2ea','#fffdf8']];
 document.getElementById('edgegrid').innerHTML=E.map(([k,n,o,u,on,a,b])=>`<div class="ed" style="--a:${a};--b:${b}"><div class="a"></div><div class="e ${k}" style="${k==='wave'||k==='torn'?'height:22px':''}">${k==='wave'?`<svg viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="22" fill="${b}"/><path d="M0 0 H400 V8 C330 20 270 20 200 10 S70 0 0 12Z" fill="${a}"/></svg>`:k==='torn'?`<svg viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="22" fill="${b}"/><path d="${tornPath()}" fill="${a}"/></svg>`:''}</div><div class="b"></div><div class="tx"><h3>${n}<em>${o}</em></h3><p>${u}</p>${on?'<span class="on">On the homepage now</span>':''}</div></div>`).join('');
 
 // colourways
@@ -422,20 +437,9 @@ const CW=[
  {n:'Fig',d:'Deep and warm. The default.',c1:'#4a1942',c2:'#ff5c93',c3:'#f6c445',on1:'#fffdf8',on2:'#1e1b2e',deep:'#2b0d26'},
  {n:'Lilly pilly',d:'The loud one. Summer, sales, social.',c1:'#ff5c93',c2:'#1e1b2e',c3:'#f6c445',on1:'#1e1b2e',on2:'#fffdf8',deep:'#c4386b'},
  {n:'Surf and sand',d:'Northern Beaches. Bright and outdoorsy.',c1:'#1663a6',c2:'#f5e3b5',c3:'#ff8a3d',on1:'#fffdf8',on2:'#1e1b2e',deep:'#0d3f6b'},
- {n:'Gum and blush',d:'Upper North Shore. Leafy, older houses.',c1:'#2e5442',c2:'#ffc2d6',c3:'#f6c445',on1:'#fffdf8',on2:'#1e1b2e',deep:'#17301f'},
- {n:'Inner West',d:'Jacaranda and tangerine. Keep for a campaign?',c1:'#4b3fa8',c2:'#ff8a3d',c3:'#f6c445',on1:'#fffdf8',on2:'#1e1b2e',deep:'#2f2774',m:1},
- {n:'Ink',d:'Black and wattle. Posters and night.',c1:'#1e1b2e',c2:'#f6c445',c3:'#ff5c93',on1:'#fffdf8',on2:'#1e1b2e',deep:'#000000',m:1}];
+ {n:'Gum and blush',d:'Upper North Shore. Leafy, older houses.',c1:'#2e5442',c2:'#ffc2d6',c3:'#f6c445',on1:'#fffdf8',on2:'#1e1b2e',deep:'#17301f'}];
 document.getElementById('cws').innerHTML=CW.map(c=>{const a=crt(c.c2,c.c1),b=crt(c.on2,c.c2);return `<article class="cw${c.m?' maybe':''}" style="--c1:${c.c1};--c2:${c.c2};--c3:${c.c3};--on1:${c.on1};--on2:${c.on2};--deep:${c.deep}"><div class="hd"><div class="t">Whole houses. Open this weekend.</div><div class="h">find your Saturday</div><span class="mb">Find a sale</span><div class="dot" aria-hidden="true">sold</div></div><div class="sw" aria-hidden="true"><i style="background:${c.c1}"></i><i style="background:${c.c2}"></i><i style="background:${c.c3}"></i><i style="background:${c.deep}"></i></div><div class="meta"><h3>${c.n}<span class="tagline${c.m?' m':''}">${c.m?'Maybe':'Keep'}</span></h3><p>${c.d}</p><div class="cr"><span>Headline ${a.toFixed(1)}:1 · ${a>=4.5?'AA':a>=3?'AA large':'Fails'}</span><span>Button ${b.toFixed(1)}:1</span></div></div></article>`}).join('');
 
-// body fonts
-const F=[
- ['Figtree','current',['Friendly and round, so it sits easily next to Unbounded.','Clear numbers. A little plain, which is fine for body text.'],'Safe choice'],
- ['Atkinson Hyperlegible Next','free, Braille Institute',['Designed for low-vision readers: I, l and 1 all look different, so do 0 and O.','A few slightly odd letters give it character. Kind to older sellers, and a good story.'],'You liked it too'],
- ['Onest','free',['Open, warm grotesque made for screens.','Very readable at small sizes; a touch more personality than Figtree.'],'Strong second'],
- ['DM Sans','free',['Tidy geometric with low contrast.','Very common on start-up sites, so it can feel generic.'],'Fine'],
- ['Plus Jakarta Sans','free',['Modern geometric with a tall x-height.','Polished, but leans fintech.'],'A bit corporate'],
- ['Instrument Sans','free',['Crisp, slightly condensed grotesque; a sharp contrast with Unbounded.','Set body at 17px so it stays easy to read on phones. Try it on the homepage with the Body font control.'],'Your pick',1]];
-document.getElementById('fonts').innerHTML=F.map(([f,src,q,v,top])=>`<article class="ft" style="--f:'${f}'"><div class="card"><h4>Teak, records and a full workshop</h4><div class="meta">Marrickville · 1.2 km · Sat 12 Dec · Members 7am · everyone 8am</div><p class="body">Mum collected for fifty years. There's a teak dining setting for eight, about 400 records (mostly jazz), and Dad's workshop: hand planes, chisels and a drill press. Street parking only. Please bring your own bags.</p><div class="chips"><span>Furniture</span><span>Records</span><span>Tools</span><span>Full catalogue</span></div><div class="test">Il1 0O 7:15am $1,240<small>Booking code A1L-0O7 · slot 11 of 12</small></div></div><div class="about"><b>${f}</b> <span class="note">${src}</span><ul>${q.map(x=>`<li>${x}</li>`).join('')}</ul><span class="verdict${top?' top':''}">${v}</span></div></article>`).join('');
 }
 </script>
 </body>
