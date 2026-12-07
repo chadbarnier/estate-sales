@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stickers, Tags and Buttons v2</title>
+<title>Stickers, Tags and Buttons v3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500..900&family=Archivo:wdth,wght@62..125,500..900&family=Figtree:ital,wght@0,400..800;1,400&family=Caveat:wght@500..700&family=Courier+Prime:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400..800&family=DM+Sans:opsz,wght@9..40,400..800&family=Instrument+Sans:wdth,wght@75..100,400..700&family=Plus+Jakarta+Sans:wght@400..800&family=Onest:wght@400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500..900&family=Archivo:wdth,wght@62..125,500..900&family=Figtree:ital,wght@0,400..800;1,400&family=Caveat:wght@500..700&family=Courier+Prime:wght@400;700&family=Space+Mono:wght@700&family=Atkinson+Hyperlegible+Next:wght@400..800&family=DM+Sans:opsz,wght@9..40,400..800&family=Instrument+Sans:wdth,wght@75..100,400..700&family=Plus+Jakarta+Sans:wght@400..800&family=Onest:wght@400..800&display=swap" rel="stylesheet">
 <style>
 /* VOICE a drawer of sale-day bits, sorted and labelled; cheeky with buyers, never about the family
    IDEA v2 keeps what was picked, redoes what wasn't: flat dot stickers, real tape, real Dymo, deli numbers
    COLOUR Fig as the page colour; shortlist colourways below; dot code stays red sold, yellow hold, blue members, green paid
    TYPE Unbounded headlines (chosen); body candidates auditioned in section 12; Caveat for hand; Courier Prime for price guns */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#fffdf8,#15131f);--ink:light-dark(#1e1b2e,#f4f1ea);--soft:light-dark(#5e5a6e,#b9b4c6);
 --line:light-dark(#e6e1d6,#2e2a3d);--panel:light-dark(#ffffff,#1f1b2e);--paper:light-dark(#f4efe4,#24203a);
 --F:#4a1942;--FL:#f8e9f0;--W:#f6c445;--K:#1e1b2e;--P:#fffdf8;--PK:#ff5c93;--O:#ff8a3d;--RED:#e5484d;--G:#2f9e6a;--B:#2b6fd6;--S:#f5e3b5;--U:#1663a6;--M:#e9d3a0;
@@ -59,6 +59,7 @@ font:700 calc(var(--d)*.36)/1 var(--hand);color:#1e1b2ee0;transform:rotate(var(-
 .dot.rim{background:radial-gradient(circle closest-side,var(--c) 0 calc(50% - 5px),#ffffffb3 calc(50% - 4.5px) calc(50% - 3px),var(--c) calc(50% - 2.5px))}
 .dot.pr{font:800 calc(var(--d)*.17)/1 var(--disp);letter-spacing:.04em;color:#fff;text-transform:uppercase}
 .dot.sm{--d:44px}
+.dot.sh{box-shadow:0 1px 1px #0003,0 3px 6px #0002}
 .backing{background:#f7f3ea;border-radius:10px;padding:14px;display:grid;grid-template-columns:repeat(4,auto);gap:10px;box-shadow:inset 0 0 0 1px #0000000d}
 .backing .gap{width:44px;height:44px;border-radius:50%;background:#efe9db;box-shadow:inset 0 0 0 1px #0000000f}
 .onphoto{width:100%;height:170px;border-radius:10px;background:radial-gradient(60% 60% at 30% 30%,#e8c89a,transparent),radial-gradient(50% 50% at 75% 70%,#8a5a35,transparent),#c49465;position:relative}
@@ -81,6 +82,8 @@ background:linear-gradient(#e5484d,#e5484d) 0 9px/100% 1.5px no-repeat,linear-gr
 .gun.red{--h:58px;display:grid;align-content:center;line-height:1;gap:2px;padding:0 14px}
 .gun.red small{font:800 10px var(--disp);letter-spacing:.14em;color:#b3123f;text-shadow:none}
 .gun.red s{font-size:14px;opacity:.7}
+.gun.flat{-webkit-mask:none;mask:none;border-radius:16px/50%;padding:0 20px}
+.gun.flat.br{border-radius:2px;padding:0 24px;-webkit-mask:radial-gradient(circle 12px at -4px 50%,transparent 11.5px,#000 12px) left/51% 100% no-repeat,radial-gradient(circle 12px at calc(100% + 4px) 50%,transparent 11.5px,#000 12px) right/51% 100% no-repeat;mask:radial-gradient(circle 12px at -4px 50%,transparent 11.5px,#000 12px) left/51% 100% no-repeat,radial-gradient(circle 12px at calc(100% + 4px) 50%,transparent 11.5px,#000 12px) right/51% 100% no-repeat}
 .strip{display:flex;gap:6px;background:#f2eee6;padding:6px;border-radius:4px;box-shadow:inset 0 0 0 1px #0000000d;transform:rotate(-3deg)}
 .strip .gun{transform:none;filter:none;--h:36px;font-size:19px;padding:0 10px}
 .strip .gone{width:44px;height:36px;border:1px dashed #0000002a;border-radius:2px}
@@ -100,8 +103,9 @@ background:repeating-linear-gradient(90deg,#ffffff14 0 1px,transparent 1px 4px),
 .dymo{--c:#1b1b1f;display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:2px;position:relative;transform:rotate(var(--r,-1.5deg));
 background:linear-gradient(180deg,#ffffff2e 0,#ffffff0d 30%,transparent 50%,#0000002e 100%),repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 3px),var(--c);
 box-shadow:0 1px 1.5px #0005,inset 0 1px 0 #ffffff26}
-.dymo span{display:inline-block;font:700 17px/1 "Archivo",sans-serif;font-stretch:80%;letter-spacing:.2em;text-transform:uppercase;color:#fffffff0;
+.dymo span{display:inline-block;font:700 18px/1 var(--gun);letter-spacing:.06em;text-transform:uppercase;color:#fffffff0;
 text-shadow:0 -1px 0 #ffffff59,0 1px 1px #000a;filter:blur(.15px)}
+.dymo.sm span{font-family:"Space Mono",monospace;font-size:16px}
 .dymo.r{--c:#b81f2b}.dymo.b{--c:#1a4f9c}.dymo.g{--c:#1e6a46}.dymo.pk{--c:#d13c78}.dymo.y{--c:#f2c230}.dymo.y span{color:#1b1b1f;text-shadow:0 -1px 0 #fff8,0 1px 0 #0003}
 
 /* 06 deli tickets */
@@ -112,7 +116,9 @@ text-shadow:0 -1px 0 #ffffff59,0 1px 1px #000a;filter:blur(.15px)}
 .dt+.dt{border-top:1.5px dashed #1e1b2e55}
 .dt b{font:900 34px/1 var(--disp);letter-spacing:-.04em}
 .dt small{display:block;font:800 8.5px/1 var(--text);letter-spacing:.16em;text-transform:uppercase;margin-bottom:3px}
-.dt.y{--c:#f6c445}.dt.o{--c:#ff8a3d}.dt.tear{transform:rotate(12deg) translate(14px,8px)}
+.dt.nv{-webkit-mask:none;mask:none;clip-path:polygon(0 0,100% 0,100% 38%,94% 50%,100% 62%,100% 100%,0 100%,0 62%,6% 50%,0 38%);width:160px}
+.dt.nv small,.dt.tab small{font-size:7.5px;letter-spacing:.12em}
+.dt.tab{-webkit-mask:none;mask:none;width:180px;padding-left:22px;clip-path:path("M22 0 H180 V74 H22 V58 A21 21 0 0 1 22 16Z")}
 .serving{background:#16141f;color:#ff4d5e;border-radius:10px;padding:10px 16px;text-align:center;box-shadow:inset 0 0 0 3px #2b2838}
 .serving small{display:block;font:800 9px var(--text);letter-spacing:.2em;color:#cfcade}
 .serving b{font:700 40px/1.05 var(--gun);letter-spacing:.06em;text-shadow:0 0 8px #ff4d5e99}
@@ -231,10 +237,10 @@ clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);-webkit-mask:radial-g
 <body>
 <header class="band hero">
   <div class="wrap">
-    <span class="kicker" style="color:#ffb3cf">Brand kit · ephemera v2</span>
-    <h1>Stickers, tags and buttons, take two</h1>
-    <p>What you picked stays. What didn't work has been redone: the dot stickers, masking tape and Dymo. New: more bursts, more price-gun labels and deli-counter numbers. At the end there are section edges with a job each, the colour shortlist, and body fonts to try next to Unbounded.</p>
-    <div class="picked"><span><b>Picked</b> Unbounded</span><span><b>Picked</b> Fig, Lilly pilly, Surf and sand, Gum and blush</span><span><b>Picked</b> Pill and swing-tag badges</span><span><b>Picked</b> Chunky and swing-tag buttons</span><span><b>Picked</b> Ticket stubs, bursts, price guns</span></div>
+    <span class="kicker" style="color:#ffb3cf">Brand kit · ephemera v3</span>
+    <h1>Stickers, tags and buttons, take three</h1>
+    <p>Trimmed to what you picked. Redone: the two-line and special price labels (flat top and bottom), Dymo (typewriter letters, uneven spacing, cut a bit long) and the deli roll. Torn paper replaces pinking shears for showing off.</p>
+    <div class="picked"><span><b>Picked</b> Unbounded</span><span><b>Picked</b> Fig, Lilly pilly, Surf and sand, Gum and blush</span><span><b>Picked</b> Pill and swing-tag badges</span><span><b>Picked</b> Chunky and swing-tag buttons</span><span><b>Picked</b> Pre-printed dots</span><span><b>Picked</b> Ticket stubs, luggage tags</span><span><b>Liked</b> Instrument Sans, Atkinson</span></div>
     <nav class="toc" aria-label="On this page">
       <a href="#dots">Dots</a><a href="#bursts">Bursts</a><a href="#gun">Price guns</a><a href="#tape">Tape</a><a href="#dymo">Dymo</a><a href="#deli">Deli numbers</a><a href="#tags">Tags</a><a href="#badges">Badges</a><a href="#buttons">Buttons</a><a href="#edges">Edges</a><a href="#colourways">Colourways</a><a href="#body">Body type</a>
     </nav>
@@ -243,42 +249,37 @@ clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);-webkit-mask:radial-g
 <div class="edge" aria-hidden="true"></div>
 
 <section class="band" id="dots"><div class="wrap">
-  <span class="kicker">01 · Dot stickers</span><span class="new redo">Redone</span>
-  <h2>Flat, like the real ones</h2>
-  <p class="lede">No gloss, no gradient. Real dot stickers are flat matte paper and someone writes on them in pen. Three options for the base.</p>
+  <span class="kicker">01 · Dot stickers</span><span class="new ok">Picked</span>
+  <h2>Pre-printed, with a small shadow</h2>
+  <p class="lede">The clearest of the three. The dot code stays: red sold, yellow hold, blue members, green paid.</p>
   <div class="grid">
-    <div class="spec"><div class="stage"><div class="backing"><div class="dot sm" style="--r:0deg"></div><div class="dot sm y" style="--r:0deg"></div><div class="dot sm b" style="--r:0deg"></div><div class="dot sm g" style="--r:0deg"></div><div class="gap"></div><div class="dot sm" style="--r:0deg"></div><div class="dot sm y" style="--r:0deg"></div><div class="gap"></div></div></div>
-      <h3>A · Plain matte</h3><p>Flat colour, the dot code: red sold, yellow hold, blue members, green paid.</p><p class="use">Use: item status, saved items, the share card.</p></div>
-    <div class="spec"><div class="stage"><div class="row"><div class="dot">sold</div><div class="dot y" style="--r:6deg">mine</div><div class="dot w" style="--r:-8deg">$5</div></div></div>
-      <h3>A, written on</h3><p>The same dots with a word in pen. White dot for prices.</p><p class="use">Use: hauls ("mine"), price on a photo.</p></div>
-    <div class="spec"><div class="stage"><div class="row"><div class="dot rim" style="--r:0deg">sold</div><div class="dot rim b" style="--r:5deg;font-size:22px">mbrs</div><div class="dot rim g" style="--r:-6deg">paid</div></div></div>
-      <h3>B · Printed rim</h3><p>A thin white ring, like the printed office dots.</p><p class="use">A touch more designed. Good at small sizes.</p></div>
-    <div class="spec"><div class="stage"><div class="row"><div class="dot pr" style="--r:0deg">Sold</div><div class="dot pr y" style="--r:4deg;color:#1e1b2e">Hold</div><div class="dot pr b" style="--r:-5deg">Mbrs</div></div></div>
-      <h3>C · Pre-printed</h3><p>Printed type, no handwriting.</p><p class="use">Clearest. Best for app icons and tiny badges.</p></div>
-    <div class="spec"><div class="stage" style="padding:0"><div class="onphoto"><div class="dot" style="right:22px;top:20px;--d:64px">sold</div><div class="dot y" style="left:24px;bottom:22px;--d:52px;--r:10deg">mine</div></div></div>
-      <h3>On a photo</h3><p>A small shadow so it sits on the picture, not floating above it.</p><p class="use">Use: hauls and the hero print.</p></div>
+    <div class="spec"><div class="stage"><div class="row"><div class="dot pr sh" style="--r:0deg">Sold</div><div class="dot pr y sh" style="--r:4deg;color:#1e1b2e">Hold</div><div class="dot pr b sh" style="--r:-5deg">Mbrs</div><div class="dot pr g sh" style="--r:3deg">Paid</div></div></div>
+      <h3>The set</h3><p>Four colours, four words.</p><p class="use">Use: item status, the share card, haul posts.</p></div>
+    <div class="spec"><div class="stage"><div class="row" style="align-items:flex-end"><div class="dot pr sh" style="--r:0deg">Sold</div><div class="dot pr sh" style="--r:0deg;--d:56px">Sold</div><div class="dot pr sh" style="--r:0deg;--d:36px;font-size:7px">Sold</div><div class="dot sh" style="--r:0deg;--d:16px"></div></div></div>
+      <h3>Sizes</h3><p>Below 36px the word drops and the dot works alone.</p><p class="use">Use: big on photos, small in lists.</p></div>
+    <div class="spec"><div class="stage" style="padding:0"><div class="onphoto"><div class="dot pr" style="right:22px;top:20px;--d:64px">Sold</div><div class="dot pr b" style="left:24px;bottom:22px;--d:52px;--r:10deg">Mbrs</div></div></div>
+      <h3>On a photo</h3><p>The small shadow keeps it sitting on the picture.</p><p class="use">Use: hauls and the hero print.</p></div>
   </div>
 </div></section>
 
 <section class="band alt" id="bursts"><div class="wrap">
   <span class="kicker">02 · Bursts</span><span class="new">More</span>
-  <h2>Six bursts</h2>
-  <p class="lede">For price drops, and for the odd big claim. Sharp ones are loud and promotional. Round ones are friendlier, and can carry a badge such as "Founding member".</p>
+  <h2>Three bursts</h2>
+  <p class="lede">Classic, sunburst and rounded. For price drops and the odd big claim.</p>
   <div class="grid" id="burstgrid"></div>
 </div></section>
 
 <section class="band" id="gun"><div class="wrap">
   <span class="kicker">03 · Price-gun labels</span><span class="new">More</span>
-  <h2>Price gun, six ways</h2>
+  <h2>Price gun</h2>
   <p class="lede">Wavy die-cut edges, typewriter numbers, slightly blotchy purple ink. Small prices and small deals.</p>
   <div class="grid">
     <div class="spec"><div class="stage"><div class="gun">$4.50</div></div><h3>Classic white</h3><p>The everyday label.</p><p class="use">Use: prices under $20.</p></div>
     <div class="spec"><div class="stage"><div class="row"><div class="gun o" style="--r:-3deg">$12.00</div><div class="gun y" style="--r:4deg">50¢</div><div class="gun pk" style="--r:-2deg">$2</div><div class="gun gr" style="--r:3deg">$7.95</div></div></div><h3>Fluoro</h3><p>Orange, yellow, pink and green stock.</p><p class="use">Use: deals and the bargain box.</p></div>
-    <div class="spec"><div class="stage"><div class="gun two" style="--r:-2deg"><small>A14 · 0312</small>$38.00</div></div><h3>Two-line</h3><p>Item code above the price, red lines printed on.</p><p class="use">Use: catalogue item numbers.</p></div>
-    <div class="spec"><div class="stage"><div class="gun special" style="--r:3deg">$15</div></div><h3>Special</h3><p>"SPECIAL" pre-printed in red.</p><p class="use">Use: members' picks, featured items.</p></div>
+    <div class="spec"><div class="stage"><div style="display:grid;gap:14px;justify-items:center"><div class="gun two flat" style="--r:-2deg"><small>A14 · 0312</small>$38.00</div><div class="gun two flat br" style="--r:2deg"><small>A14 · 0313</small>$12.50</div></div></div><h3>Two-line <span class="new redo">Flat edges</span></h3><p>Flat top and bottom. Rounded ends (top) or bracket ends (bottom).</p><p class="use">Use: catalogue item numbers.</p></div>
+    <div class="spec"><div class="stage"><div class="row"><div class="gun special flat" style="--r:3deg">$15</div><div class="gun special flat br" style="--r:-3deg">$40</div></div></div><h3>Special <span class="new redo">Flat edges</span></h3><p>"SPECIAL" pre-printed in red. Rounded or bracket ends.</p><p class="use">Use: members' picks, featured items.</p></div>
     <div class="spec"><div class="stage"><div class="gun red pk" style="--r:-3deg"><small>REDUCED</small><span><s>$20</s> $10</span></div></div><h3>Reduced</h3><p>Old price struck through by hand.</p><p class="use">Use: day-two price drops, smaller than a burst.</p></div>
-    <div class="spec"><div class="stage"><div class="strip"><div class="gun">$1</div><div class="gun">$1</div><div class="gone"></div><div class="gun">$1</div></div></div><h3>On the roll</h3><p>A strip on its backing, one already used.</p><p class="use">Use: "everything $1" tables, email footers.</p></div>
-  </div>
+    </div>
 </div></section>
 
 <section class="band alt" id="tape"><div class="wrap">
@@ -287,30 +288,28 @@ clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);-webkit-mask:radial-g
   <p class="lede">Fine, uneven tears at each end instead of big jagged teeth. The tape is see-through, so what's underneath shows, like the tape on the homepage photos.</p>
   <div class="grid">
     <div class="spec"><div class="stage"><div class="photo"><span class="mt plain tear" style="left:-30px;top:-6px;--r:-32deg"></span><span class="mt plain tear" style="right:-30px;bottom:-2px;--r:-28deg"></span></div></div><h3>Holding a photo</h3><p>Plain tape, no writing.</p><p class="use">Use: hero prints and polaroids.</p></div>
-    <div class="spec"><div class="stage" style="padding:0"><div class="box"><span class="mt tear">kitchen: take all</span></div></div><h3>On a box</h3><p>Written in black marker.</p><p class="use">Use: room labels in a sale ("Garage", "Sunroom").</p></div>
-    <div class="spec"><div class="stage"><div style="display:grid;gap:16px;justify-items:center"><span class="mt washi tear" style="--r:2deg">Saturday's haul</span><span class="mt stripe tear" style="--r:-2deg">new this week</span></div></div><h3>Washi</h3><p>Patterned craft tape, for the fun side only.</p><p class="use">Use: haul captions, social posts.</p></div>
-    <div class="spec"><div class="stage"><span class="mt blue tear" style="--r:-4deg">for creators</span></div><h3>Painter's blue</h3><p>From the garage shelf.</p><p class="use">Use: tools and DIY content.</p></div>
-  </div>
+    <div class="spec"><div class="stage"><div style="display:grid;gap:16px;justify-items:center"><span class="mt washi tear" style="--r:2deg">Saturday's haul</span><span class="mt stripe tear" style="--r:-2deg">new this week</span></div></div><h3>Washi</h3><p>Patterned craft tape, for the fun side only.</p><p class="use">Use: social graphics, now and then.</p></div>
+    </div>
 </div></section>
 
 <section class="band" id="dymo"><div class="wrap">
   <span class="kicker">05 · Dymo</span><span class="new redo">Redone</span>
-  <h2>Proper label-maker tape</h2>
-  <p class="lede">Glossy plastic, narrow capitals pressed up into white, letters a little out of line.</p>
+  <h2>Dymo, take three</h2>
+  <p class="lede">Typewriter-style capitals, spacing that wanders a little, and tape cut a bit too long at the end. Two typefaces to compare; if neither is right, we drop Dymo.</p>
   <div class="grid">
-    <div class="spec"><div class="stage"><div style="display:grid;gap:14px;justify-items:center"><span class="dymo jit">Creators</span><span class="dymo r jit" style="--r:1deg">New this week</span><span class="dymo b jit" style="--r:-2deg">Inner West</span></div></div><h3>Classic colours</h3><p>Black, red and blue tape.</p><p class="use">Use: suburb tags, collection names.</p></div>
-    <div class="spec"><div class="stage"><div style="display:grid;gap:14px;justify-items:center"><span class="dymo pk jit">Fit check</span><span class="dymo g jit" style="--r:2deg">Workshop</span><span class="dymo y jit" style="--r:-1deg">Members</span></div></div><h3>Fun colours</h3><p>Pink, green and yellow tape (yellow has black letters).</p><p class="use">Use: social and creators page.</p></div>
+    <div class="spec"><div class="stage"><div style="display:grid;gap:14px;justify-items:center"><span class="dymo jit">Creators</span><span class="dymo r jit" style="--r:1deg">New this week</span><span class="dymo b jit" style="--r:-2deg">Inner West</span></div></div><h3>A · Courier Prime</h3><p>Typewriter shapes with small serifs.</p><p class="use">Use: suburb tags, collection names.</p></div>
+    <div class="spec"><div class="stage"><div style="display:grid;gap:14px;justify-items:center"><span class="dymo sm jit">Creators</span><span class="dymo sm pk jit" style="--r:2deg">Fit check</span><span class="dymo sm y jit" style="--r:-1deg">Members</span></div></div><h3>B · Space Mono</h3><p>Rounder and more mechanical, closer to the embosser wheel.</p><p class="use">Use: social and the creators page.</p></div>
   </div>
 </div></section>
 
 <section class="band alt" id="deli"><div class="wrap">
   <span class="kicker">06 · Deli-counter numbers</span><span class="new">New</span>
   <h2>Take a number</h2>
-  <p class="lede">Your idea. The tear-off ticket from the deli counter is perfect for the walk-in queue on sale day: everyone understands it, and it says "fair" without a word.</p>
+  <p class="lede">Your idea. The roll is fixed. I looked for the shape of the old Australian deli tickets but couldn't find a clear picture, so here are two shapes I remember. If you can find a photo of the one you mean, I'll match it.</p>
   <div class="grid">
-    <div class="spec"><div class="stage"><div class="row" style="gap:0"><div class="deli"><div class="dt"><span><small>Your number</small><b>41</b></span></div><div class="dt"><span><small>Your number</small><b>42</b></span></div></div><div class="deli"><div class="dt tear"><span><small>Your number</small><b>40</b></span></div></div></div></div><h3>The roll</h3><p>Perforated, notched corners, one torn off.</p><p class="use">Use: walk-in queue number in the app.</p></div>
-    <div class="spec"><div class="stage"><div class="row"><div class="deli"><div class="dt y" style="transform:rotate(-5deg)"><span><small>Walk-in</small><b>17</b></span></div></div><div class="deli"><div class="dt o" style="transform:rotate(4deg)"><span><small>Walk-in</small><b>18</b></span></div></div></div></div><h3>Colours</h3><p>Pink, yellow and orange roll.</p><p class="use">Use: one colour per sale day.</p></div>
-    <div class="spec"><div class="stage"><div class="serving"><small>Now serving</small><b>042</b></div></div><h3>Now serving</h3><p>The red display above the counter.</p><p class="use">Use: live queue on the sale page, and the seller's door screen.</p></div>
+    <div class="spec"><div class="stage"><div class="row" style="gap:0;align-items:flex-start"><div class="deli"><div class="dt"><span><small>Your number</small><b>42</b></span></div><div class="dt tb"><span><small>Your number</small><b>41</b></span></div></div><div class="deli" style="margin-top:120px;margin-left:-34px"><div class="dt tt" style="transform:rotate(10deg)"><span><small>Your number</small><b>40</b></span></div></div></div></div><h3>The roll <span class="new redo">Fixed</span></h3><p>40 has been torn off the end of the roll, so its top edge and 41's bottom edge are both ragged.</p><p class="use">Use: walk-in queue number in the app.</p></div>
+    <div class="spec"><div class="stage"><div class="row"><div class="dt nv"><span><small>Please take a number</small><b>57</b></span></div></div></div><h3>Shape A · V-notches</h3><p>A V cut into each side where the tickets are perforated.</p><p class="use">From memory; I couldn't confirm it.</p></div>
+    <div class="spec"><div class="stage"><div class="row"><div class="dt tab"><span><small>Please take a number</small><b>58</b></span></div></div></div><h3>Shape B · Tab end</h3><p>A rounded tongue on one end, where it comes out of the dispenser.</p><p class="use">Also from memory. A photo would settle it.</p></div>
   </div>
 </div></section>
 
@@ -361,8 +360,8 @@ clip-path:polygon(0 50%,10px 0,100% 0,100% 100%,10px 100%);-webkit-mask:radial-g
 <section class="band alt" id="edges"><div class="wrap">
   <span class="kicker">10 · Section edges</span><span class="new">New</span>
   <h2>Every edge has a job</h2>
-  <p class="lede">Six edges, each borrowed from a real object. The rule:</p>
-  <p class="rule"><b>The edge at the top of a section tells you what you're stepping into.</b> A scalloped edge means homes and sales to browse; a ticket perforation means booking; pinking shears mean showing off.</p>
+  <p class="lede">Five edges now: pinking shears are gone, and torn paper takes over showing off. The rule:</p>
+  <p class="rule"><b>The edge at the top of a section tells you what you're stepping into.</b> A scalloped edge means homes and sales to browse; a ticket perforation means booking; torn paper means showing off.</p>
   <div class="edges" id="edgegrid"></div>
 </div></section>
 
@@ -391,10 +390,7 @@ const txt=(a,b,fg)=>`<text x="60" y="${b?56:68}" text-anchor="middle" style="fon
 const B=[
  ['Classic','Sixteen sharp points. The supermarket special.','Day-two price drops.',`<polygon points="${poly(star(16,56,42))}" fill="#f6c445"/>`+txt('was $60','$35','#1e1b2e')],
  ['Sunburst','Lots of short points, nearly round. Lively but tidier.','"Half price after 1pm" posts.',`<polygon points="${poly(star(30,56,49))}" fill="#ff5c93"/>`+txt('half','price','#1e1b2e')],
- ['Rounded','Soft corners on a chunky star. Friendly.','App price-drop badge.',`<polygon points="${poly(star(10,48,36))}" fill="#ff8a3d" stroke="#ff8a3d" stroke-width="12" stroke-linejoin="round"/>`+txt('$10','','#1e1b2e')],
- ['Seal','A wavy edge, like an official seal. The calmest.','Founding member, "Members first".',`<path d="${cr(star(18,56,50))}" fill="#4a1942"/><path d="${cr(star(18,47,42))}" fill="none" stroke="#f6c445" stroke-width="1.5" stroke-dasharray="3 3"/>`+txt('founding','member','#f6c445')],
- ['Hand-cut','Uneven points, as if cut out with scissors.','Social posts and stories.',`<polygon points="${poly(star(11,56,36,.28))}" fill="#e5484d"/>`+txt('$5','','#fffdf8')],
- ['Rosette','A seal with ribbon tails, like a show ribbon.','"Best find of the week".',`<path d="M42 92 L30 128 L44 120 L52 132 L60 96Z" fill="#1663a6"/><path d="M78 92 L90 128 L76 120 L68 132 L60 96Z" fill="#1663a6"/><path d="${cr(star(16,50,44))}" fill="#f6c445"/><circle cx="60" cy="60" r="36" fill="none" stroke="#1e1b2e" stroke-opacity=".25"/>`+txt('best','find','#1e1b2e')]];
+ ['Rounded','Soft corners on a chunky star. Friendly.','App price-drop badge.',`<polygon points="${poly(star(10,48,36))}" fill="#ff8a3d" stroke="#ff8a3d" stroke-width="12" stroke-linejoin="round"/>`+txt('$10','','#1e1b2e')]];
 document.getElementById('burstgrid').innerHTML=B.map(([n,d,u,svg],i)=>`<div class="spec"><div class="stage"><svg class="burst" viewBox="0 0 120 135" style="transform:rotate(${[-10,6,-4,0,8,-3][i]}deg)" aria-hidden="true">${svg}</svg></div><h3>${n}</h3><p>${d}</p><p class="use">Use: ${u}</p></div>`).join('');
 
 // swing tag with the string threaded through the hole
@@ -405,17 +401,18 @@ s.innerHTML=`<path fill-rule="evenodd" d="M2 22 L22 2 H118 V62 H22 L2 42Z M24 32
 document.querySelectorAll('.tear').forEach(el=>{const n=14,L=[],Rt=[];for(let i=0;i<=n;i++){const y=(i/n*100).toFixed(1);L.push(`${(R()*6).toFixed(1)}px ${y}%`);Rt.unshift(`calc(100% - ${(R()*6).toFixed(1)}px) ${y}%`)}el.style.clipPath=`polygon(${L.join(',')},${Rt.join(',')})`});
 
 // dymo: each letter pressed slightly differently
-document.querySelectorAll('.jit').forEach(el=>{const t=el.textContent;el.setAttribute('role','img');el.setAttribute('aria-label',t);el.innerHTML=[...t].map(c=>c===' '?'<span style="width:.5em"> </span>':`<span aria-hidden="true" style="transform:translateY(${((R()-.5)*1.6).toFixed(2)}px) rotate(${((R()-.5)*3).toFixed(1)}deg);opacity:${(.86+R()*.14).toFixed(2)}">${c}</span>`).join('')});
+document.querySelectorAll('.jit').forEach(el=>{const t=el.textContent;el.setAttribute('role','img');el.setAttribute('aria-label',t);el.style.paddingLeft=(8+R()*6).toFixed(0)+'px';el.style.paddingRight=(18+R()*18).toFixed(0)+'px';el.innerHTML=[...t].map(c=>c===' '?`<span style="width:${(.5+R()*.4).toFixed(2)}em"> </span>`:`<span aria-hidden="true" style="margin-right:${(R()*3.5).toFixed(1)}px;transform:translateY(${((R()-.5)*1.8).toFixed(2)}px) rotate(${((R()-.5)*3.5).toFixed(1)}deg);opacity:${(.84+R()*.16).toFixed(2)}">${c}</span>`).join('')});
 
+// deli: ragged edges where a ticket was torn off
+document.querySelectorAll('.dt.tt,.dt.tb').forEach(el=>{const top=el.classList.contains('tt'),pts=[];for(let i=0;i<=16;i++){const x=(i/16*100).toFixed(1),y=(R()*5).toFixed(1);pts.push(top?`${x}% ${y}px`:`${x}% calc(100% - ${y}px)`)}el.style.clipPath=top?`polygon(${pts.join(',')},100% 100%,0 100%)`:`polygon(0 0,100% 0,${pts.reverse().join(',')})`;el.style.webkitMask=el.style.mask='none'});
 // edges
 const tornPath=()=>{let d='M0 0 H400 V10';for(let x=400;x>=0;x-=8)d+=` L${x} ${(8+R()*8).toFixed(1)}`;return d+' L0 0Z'};
 const E=[
- ['scal','Scallop','shelf liner','Homes and sales to browse: sale lists, the map, search results.',1,'#4a1942','#fffdf8'],
+ ['scal','Scallop','an awning','Homes and sales to browse: sale lists, the map, search results.',1,'#4a1942','#fffdf8'],
  ['perf','Perforation','a ticket','Booking: how it works, membership, your entry slot.',1,'#f6f2ea','#fffdf8'],
- ['pink','Pinking shears','the dressmaker','Showing off: hauls, fit checks, creators, social.',1,'#f6f2ea','#4a1942'],
  ['wave','Soft wave','calm water','Anything for families. The only edge on seller pages.',1,'#fffdf8','#f8e9f0'],
- ['torn','Torn paper','a note','People\'s words: quotes, stories, the journal.',0,'#fffdf8','#f5e3b5'],
- ['rcpt','Receipt','the docket','Money: prices, receipts, order emails.',0,'#fffdf8','#1e1b2e']];
+ ['torn','Torn paper','a journal page','Showing off: hauls, fit checks, creators. Like a photo stuck in a journal or on a vision board.',1,'#f6f2ea','#4a1942'],
+ ['rcpt','Receipt','the docket','Money: prices, receipts, order emails. Liked; not on the homepage yet.',0,'#fffdf8','#1e1b2e']];
 document.getElementById('edgegrid').innerHTML=E.map(([k,n,o,u,on,a,b])=>`<div class="ed" style="--a:${a};--b:${b}"><div class="a"></div><div class="e ${k}" style="${k==='wave'||k==='torn'?'height:22px':''}">${k==='wave'?`<svg viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="22" fill="${b}"/><path d="M0 0 H400 V8 C330 20 270 20 200 10 S70 0 0 12Z" fill="${a}"/></svg>`:k==='torn'?`<svg viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="22" fill="${b}"/><path d="${tornPath()}" fill="${a}"/></svg>`:''}</div><div class="b"></div><div class="tx"><h3>${n}<em>${o}</em></h3><p>${u}</p>${on?'<span class="on">On the homepage now</span>':''}</div></div>`).join('');
 
 // colourways
@@ -433,11 +430,11 @@ document.getElementById('cws').innerHTML=CW.map(c=>{const a=crt(c.c2,c.c1),b=crt
 // body fonts
 const F=[
  ['Figtree','current',['Friendly and round, so it sits easily next to Unbounded.','Clear numbers. A little plain, which is fine for body text.'],'Safe choice'],
- ['Atkinson Hyperlegible Next','free, Braille Institute',['Designed for low-vision readers: I, l and 1 all look different, so do 0 and O.','A few slightly odd letters give it character. Kind to older sellers, and a good story.'],'My pick',1],
+ ['Atkinson Hyperlegible Next','free, Braille Institute',['Designed for low-vision readers: I, l and 1 all look different, so do 0 and O.','A few slightly odd letters give it character. Kind to older sellers, and a good story.'],'You liked it too'],
  ['Onest','free',['Open, warm grotesque made for screens.','Very readable at small sizes; a touch more personality than Figtree.'],'Strong second'],
  ['DM Sans','free',['Tidy geometric with low contrast.','Very common on start-up sites, so it can feel generic.'],'Fine'],
  ['Plus Jakarta Sans','free',['Modern geometric with a tall x-height.','Polished, but leans fintech.'],'A bit corporate'],
- ['Instrument Sans','free',['Crisp, slightly condensed grotesque.','Editorial and serious. A big contrast with Unbounded.'],'Too cool']];
+ ['Instrument Sans','free',['Crisp, slightly condensed grotesque; a sharp contrast with Unbounded.','Set body at 17px so it stays easy to read on phones. Try it on the homepage with the Body font control.'],'Your pick',1]];
 document.getElementById('fonts').innerHTML=F.map(([f,src,q,v,top])=>`<article class="ft" style="--f:'${f}'"><div class="card"><h4>Teak, records and a full workshop</h4><div class="meta">Marrickville · 1.2 km · Sat 12 Dec · Members 7am · everyone 8am</div><p class="body">Mum collected for fifty years. There's a teak dining setting for eight, about 400 records (mostly jazz), and Dad's workshop: hand planes, chisels and a drill press. Street parking only. Please bring your own bags.</p><div class="chips"><span>Furniture</span><span>Records</span><span>Tools</span><span>Full catalogue</span></div><div class="test">Il1 0O 7:15am $1,240<small>Booking code A1L-0O7 · slot 11 of 12</small></div></div><div class="about"><b>${f}</b> <span class="note">${src}</span><ul>${q.map(x=>`<li>${x}</li>`).join('')}</ul><span class="verdict${top?' top':''}">${v}</span></div></article>`).join('');
 }
 </script>

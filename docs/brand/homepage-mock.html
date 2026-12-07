@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Homepage Mock v3</title>
+<title>Homepage Mock v4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400..800&family=Caveat:wght@500..700&family=Syne:wght@700..800&family=Unbounded:wght@700..900&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,700..800&family=Dela+Gothic+One&family=Fraunces:opsz,wght,SOFT,WONK@9..144,700..900,0..100,0..1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400..800&family=Caveat:wght@500..700&family=Syne:wght@700..800&family=Unbounded:wght@700..900&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,700..800&family=Dela+Gothic+One&family=Instrument+Sans:wdth,wght@75..100,400..700&family=Atkinson+Hyperlegible+Next:wght@400..800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,700..900,0..100,0..1&display=swap" rel="stylesheet">
 <style>
 /* VOICE marketing site, loud end of the dial; seller band drops to quiet and light
    IDEA a Saturday-morning estate sale: tape, dot stickers, swing tags and a ticket for the first hour
@@ -28,6 +28,8 @@ body[data-cw=beaches]{--c1:#1663a6;--c2:#f5e3b5;--c3:#ff8a3d;--on1:#fffdf8;--on2
 body[data-cw=uns]{--c1:#2e5442;--c2:#ffc2d6;--c3:#f6c445;--on1:#fffdf8;--on2:#1e1b2e;--deep:#17301f;--acc:#2e5442;--accl:#a9d3bd;--tint:#e8f1ec}
 body[data-cw=ink]{--c1:#1e1b2e;--c2:#f6c445;--c3:#ff5c93;--on1:#fffdf8;--on2:#1e1b2e;--deep:#000000;--acc:#1e1b2e;--accl:#f6c445;--tint:#efedf3}
 body[data-cw=innerwest]{--c1:#4b3fa8;--c2:#ff8a3d;--c3:#f6c445;--on1:#fffdf8;--on2:#1e1b2e;--deep:#2f2774;--acc:#4b3fa8;--accl:#b3a8f5;--tint:#ece8fc}
+body[data-body=instrument]{--text:"Instrument Sans",system-ui,sans-serif}
+body[data-body=atkinson]{--text:"Atkinson Hyperlegible Next",system-ui,sans-serif}
 body[data-font=archivo]{--disp:"Archivo";--dst:125%;--dw:900;--dtr:-.025em;--dsc:1}
 body[data-font=syne]{--disp:"Syne";--dst:100%;--dw:800;--dtr:-.02em;--dsc:.9}
 body[data-font=unbounded]{--disp:"Unbounded";--dst:100%;--dw:800;--dtr:-.035em;--dsc:.8}
@@ -80,9 +82,10 @@ header.top{background:var(--c1);color:var(--on1);padding:14px max(5vw,16px)}
 @keyframes slap{from{transform:scale(1.7) rotate(var(--r,0deg));opacity:0}to{transform:scale(1) rotate(var(--r,0deg));opacity:1}}
 /* EDGES: the edge at the top of a section says what you are stepping into.
    scallop = shelf liner: browsing homes and sales · perforation = a ticket: booking and how it works
-   pinking shears = the dressmaker: showing off (hauls, creators) · wave = calm: anything for families */
+   torn paper = a photo stuck in a journal: showing off (hauls, creators) · wave = calm: anything for families · receipt = money */
 .edge{position:relative;z-index:2;background-color:var(--b);background-repeat:repeat-x}
 .edge.scal{height:12px;background-image:radial-gradient(circle at 12px 0,var(--a) 12px,transparent 12.5px);background-size:24px 12px}
+.edge.torn{height:18px;background:none}.edge.torn svg{display:block;width:100%;height:100%}
 .edge.pink{height:16px;background-image:linear-gradient(-135deg,var(--a) 8px,transparent 0),linear-gradient(135deg,var(--a) 8px,transparent 0);background-size:16px 16px;background-position:left top}
 .edge.perf{height:22px;background-image:radial-gradient(circle 4px at 11px 7px,var(--b) 3.5px,transparent 4px),linear-gradient(var(--a) 14px,transparent 0);background-size:22px 22px,100% 22px}
 .tickwrap{overflow:clip;padding:14px 0 10px;margin-top:8px;position:relative;z-index:3}
@@ -224,6 +227,8 @@ footer a{text-decoration:none}
 <div class="ctl" aria-label="Mock-up controls"><b>Mock-up controls</b>
   <label for="cw">Colourway <select id="cw"><option value="fig">Fig</option><option value="pink">Lilly pilly</option><option value="beaches">Surf and sand</option><option value="uns">Gum and blush</option><option value="ink">Ink (maybe)</option><option value="innerwest">Inner West (maybe)</option></select></label>
   <label for="fnt">Headline font <select id="fnt"><option value="unbounded">Unbounded (chosen)</option><option value="archivo">Archivo (old)</option><option value="syne">Syne</option><option value="bricolage">Bricolage Grotesque</option><option value="dela">Dela Gothic One</option><option value="fraunces">Fraunces (soft, wonky)</option></select></label>
+  <label for="bfnt">Body font <select id="bfnt"><option value="instrument">Instrument Sans</option><option value="atkinson">Atkinson Hyperlegible Next</option><option value="figtree">Figtree (old)</option></select></label>
+  <label for="thm">Theme <select id="thm"><option value="light">Light</option><option value="dark">Dark</option><option value="system">Follow my device</option></select></label>
   <span style="opacity:.75">Name, sales, quotes and photos are placeholders.</span>
 </div>
 <div class="notice">Now open in Sydney. <b>Founding members</b> get every paid feature free for six months.</div>
@@ -267,7 +272,7 @@ footer a{text-decoration:none}
   <div class="hunt" id="tiles"></div>
 </div></section>
 
-<div class="edge pink" style="--a:var(--paper);--b:var(--c1)" aria-hidden="true"></div>
+<div class="edge torn" style="--a:var(--paper);--b:var(--c1)" aria-hidden="true"></div>
 <section class="band dk" id="hauls"><div class="wrap">
   <div class="rowhead"><div><h2>#saturdayhaul</h2><p class="hand" style="font-size:30px;margin:0;transform:rotate(-2deg)">tag us, we'll share the good ones</p></div>
     <div class="social"><a class="sbtn" href="#hauls"><i></i>Instagram</a><a class="sbtn" href="#hauls"><i></i>TikTok</a><a class="sbtn" href="#hauls"><i></i>Facebook</a></div></div>
@@ -345,7 +350,7 @@ footer a{text-decoration:none}
   </div></div>
 </section>
 
-<div class="edge pink" style="--a:var(--tint);--b:var(--paper)" aria-hidden="true"></div>
+<div class="edge torn" style="--a:var(--tint);--b:var(--paper)" aria-hidden="true"></div>
 <section class="band creators" id="creators"><div class="wrap">
   <div><span class="tlab">for creators</span>
     <h2>Thrifters, stylists, resellers: come hunting with us.</h2>
@@ -393,7 +398,10 @@ const fillPh=(el,id,blur)=>{const [l,c]=SH[id];if(blur){el.innerHTML=`<div class
 // swing tag: manila card, a real hole, string threaded through it and knotted off to the top left
 const tagSvg=t=>`<path fill-rule="evenodd" d="M2 22 L22 2 H118 V62 H22 L2 42Z M24 32 a6 6 0 1 0 -12 0 a6 6 0 1 0 12 0Z" fill="#efe2c2" stroke="#0000001a" stroke-width="1"/><path d="M9 14 Q4 8 -3 3" fill="none" stroke="#8a6a3f" stroke-width="1.6" stroke-linecap="round"/><path d="M18 32 Q8 18 -3 3 Q-7 -5 -10 -14" fill="none" stroke="#9b7a4a" stroke-width="1.8" stroke-linecap="round"/><text x="70" y="46" text-anchor="middle" style="font:700 38px Caveat,cursive" fill="#1e1b2e">${t}</text>`;
 // dot sticker: flat matte colour, written on in pen
-const dotSvg=(t,c,ink)=>`<circle cx="50" cy="50" r="46" fill="${c}"/><circle cx="50" cy="50" r="45.5" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1"/><text x="50" y="60" text-anchor="middle" transform="rotate(-8 50 50)" style="font:700 32px Caveat,cursive" fill="${ink||'#1e1b2e'}" fill-opacity=".88">${t}</text>`;
+// dot sticker: flat, pre-printed (chosen in ephemera v2)
+const dotSvg=(t,c,ink)=>`<circle cx="50" cy="50" r="46" fill="${c}"/><text x="50" y="57" text-anchor="middle" style="font:800 19px Unbounded,sans-serif;letter-spacing:.02em" fill="${ink||'#fff'}">${t.toUpperCase()}</text>`;
+// price-gun label: flat colour, wavy die-cut top and bottom, typewriter price
+const gunSvg=(t,c)=>{let d='M0 4';for(let x=0;x<120;x+=10)d+=' a4 4 0 0 0 8 0 h2';d+=' V40';for(let x=120;x>0;x-=10)d+=' a4 4 0 0 0 -8 0 h-2';return `<path d="${d}Z" fill="${c}"/><text x="60" y="30" text-anchor="middle" style="font:700 22px 'Courier Prime',monospace" fill="#2c2a4a">${t}</text>`};
 document.querySelectorAll('[data-ph]').forEach(el=>fillPh(el,el.dataset.ph));
 document.querySelectorAll('svg[data-tag]').forEach(s=>s.innerHTML=tagSvg(s.dataset.tag));
 document.querySelectorAll('svg[data-dot]').forEach(s=>s.innerHTML=dotSvg(s.dataset.dot,'#e5484d'));
@@ -415,8 +423,8 @@ const tiles=[
 {k:'Members',h:'First hour. First pick. Address two days early.',p:'T5',g:'See membership',mem:1}];
 document.getElementById('tiles').innerHTML=tiles.map(x=>`<a class="tile${x.mem?' mem':''}" href="#hunt"><div class="phw"><div style="overflow:hidden"><div class="ph" data-ph="${x.p}"></div></div><span class="tg">${esc(x.k)}</span></div><div class="tx"><span class="hk d">${esc(x.h)}</span><span class="go">${x.g} →</span></div></a>`).join('');
 document.querySelectorAll('.tile [data-ph]').forEach(el=>fillPh(el,el.dataset.ph));
-const hauls=[['H1','$8','original pressing','3/4',-1.5,'tag'],['V1','','found it a home','4/5',1,'none'],['F1','$20','the jacket. obviously','3/4',1.5,'dot'],['H4','$30','the whole box of Pyrex','1/1',-1,'tag'],['V2','$5','five dollars. five','4/5',-.5,'dot'],['H3','$40','reupholstering it','3/4',1,'tag']];
-document.getElementById('hauls-grid').innerHTML=hauls.map(([p,pr,c,a,r,k],i)=>`<figure class="haul" style="--r:${r}deg"><div class="ph" data-c="${p}" style="aspect-ratio:${a}"></div>${k==='tag'?`<svg class="stk" style="--r:${i%2?8:-8}deg;width:96px;animation-delay:${.2*i}s" viewBox="-10 -14 140 92" aria-hidden="true">${tagSvg(pr)}</svg>`:k==='dot'?`<svg class="stk" style="--r:-10deg;width:64px;animation-delay:${.2*i}s" viewBox="0 0 100 100" aria-hidden="true">${dotSvg(pr,i%2?'#f6c445':'#e5484d')}</svg>`:''}<figcaption>${esc(c)}</figcaption></figure>`).join('');
+const hauls=[['H1','$8','original pressing','3/4',-1.5,'tag'],['V1','','found it a home','4/5',1,'none'],['F1','$20','the jacket. obviously','3/4',1.5,'gun'],['H4','$30','the whole box of Pyrex','1/1',-1,'tag'],['V2','$5','five dollars. five','4/5',-.5,'dot'],['H3','$40','reupholstering it','3/4',1,'tag']];
+document.getElementById('hauls-grid').innerHTML=hauls.map(([p,pr,c,a,r,k],i)=>`<figure class="haul" style="--r:${r}deg"><div class="ph" data-c="${p}" style="aspect-ratio:${a}"></div>${k==='tag'?`<svg class="stk" style="--r:${i%2?8:-8}deg;width:96px;animation-delay:${.2*i}s" viewBox="-10 -14 140 92" aria-hidden="true">${tagSvg(pr)}</svg>`:k==='dot'?`<svg class="stk" style="--r:-10deg;width:64px;animation-delay:${.2*i}s" viewBox="0 0 100 100" aria-hidden="true">${dotSvg('sold','#e5484d')}</svg>`:k==='gun'?`<svg class="stk" style="--r:6deg;width:84px;animation-delay:${.2*i}s" viewBox="0 0 120 44" aria-hidden="true">${gunSvg(pr,'#ff9fc0')}</svg>`:''}<figcaption>${esc(c)}</figcaption></figure>`).join('');
 document.querySelectorAll('.haul .ph').forEach(el=>fillPh(el,el.dataset.c));
 document.querySelector('.slots').innerHTML=Array(12).fill('<i></i>').join('');
 const wob=(p,a,s)=>p.map((q,i)=>[q[0]+a*Math.sin(i*.33+s),q[1]+a*Math.cos(i*.29+s*1.7)]);
@@ -426,10 +434,12 @@ const e=ell(100,30,94,25,46);document.getElementById('circ').innerHTML=`<path cl
 const ln=(p,s)=>`<path d="${cr(wob(p,.8,s),false)}" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
 const body=ell(100,128,58,48),lid=ell(100,80,32,11),hd=ell(44,122,20,27);
 document.getElementById('lineArt').innerHTML=`<path d="${cr(wob(ell(100,118,82,74,36),5,2),true)}" fill="#fffdf8"/>`+ln(body.concat(body.slice(0,4)),1)+ln(lid.concat(lid.slice(0,3)),2)+ln(ell(100,67,9,8),3)+ln([[146,112],[170,90],[186,78],[192,85],[176,104],[160,138]],4)+ln(hd.concat(hd.slice(0,3)),5)+ln([[58,138],[100,146],[142,138]],6);
-const cw=document.getElementById('cw'),fnt=document.getElementById('fnt');
-const apply=()=>{document.body.dataset.cw=cw.value;document.body.dataset.font=fnt.value;try{localStorage.setItem('hm3-cw',cw.value);localStorage.setItem('hm3-font',fnt.value)}catch(_){}};
-try{cw.value=localStorage.getItem('hm3-cw')||'fig';fnt.value=localStorage.getItem('hm3-font')||'unbounded'}catch(_){}
-cw.addEventListener('change',apply);fnt.addEventListener('change',apply);apply();
+const tR=(()=>{let q=11;return()=>(q=(q*16807)%2147483647)/2147483647})();
+document.querySelectorAll('.edge.torn').forEach(el=>{let d='M0 0 H1440 V9';for(let x=1440;x>=0;x-=9)d+=` L${x} ${(6+tR()*9).toFixed(1)}`;el.innerHTML=`<svg viewBox="0 0 1440 18" preserveAspectRatio="none" aria-hidden="true"><rect width="1440" height="18" style="fill:var(--b)"/><path d="${d} L0 0Z" style="fill:var(--a)"/></svg>`});
+const cw=document.getElementById('cw'),fnt=document.getElementById('fnt'),bf=document.getElementById('bfnt'),thm=document.getElementById('thm');
+const apply=()=>{document.body.dataset.cw=cw.value;document.body.dataset.font=fnt.value;document.body.dataset.body=bf.value;if(thm.value==='system')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=thm.value;try{localStorage.setItem('hm3-cw',cw.value);localStorage.setItem('hm3-font',fnt.value);localStorage.setItem('hm4-body',bf.value);localStorage.setItem('hm4-theme',thm.value)}catch(_){}};
+try{cw.value=localStorage.getItem('hm3-cw')||'fig';fnt.value=localStorage.getItem('hm3-font')||'unbounded';bf.value=localStorage.getItem('hm4-body')||'instrument';thm.value=localStorage.getItem('hm4-theme')||'light'}catch(_){}
+[cw,fnt,bf,thm].forEach(x=>x.addEventListener('change',apply));apply();
 }
 </script>
 </body>
