@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Placeholder values so the app can build without real services.
+  NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+  SUPABASE_SERVICE_ROLE_KEY: ci-placeholder
+  NEXT_TELEMETRY_DISABLED: "1"
+  # supabase/config.jsonc reads this; the local SMS provider never sends (test_otp numbers only).
+  SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN: local-dev
+  # Test-only switches and placeholder contact details for the build under test.
+  GEOCODER_FAKE: "1"
+  NEXT_PUBLIC_SMS_VERIFY: "true"
+  NEXT_PUBLIC_SUPPORT_PHONE: "1800 000 000"
+  NEXT_PUBLIC_SUPPORT_EMAIL: help@example.com
+
+jobs:
+  checks:
+    name: Lint, typecheck, unit tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  db:
+    name: Migrations from scratch + database tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      # Starts a fresh Supabase Postgres and applies every migration plus seed.sql.
+      - run: npx supabase db start
+      - name: Re-run every migration from an empty database
+        run: npx supabase db reset --local
+      - name: SQL tests (RLS on every table, policies, triggers)
+        run: npm run db:test
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      - name: Type generation works against the migrated schema
+        run: npx supabase gen types typescript --local > /dev/null
+
+  e2e:
+    name: End-to-end (iPhone, Android, desktop)
+    runs-on: ubuntu-latest
+    needs: [checks]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Start local Supabase (auth, REST, database, storage, mail)
+        run: npx supabase start -x realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
+      - name: Export Supabase keys
+        run: |
+          npx supabase status -o env > /tmp/sb.env
+          source /tmp/sb.env
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+          } >> "$GITHUB_ENV"
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run build
+      - run: npm run test:e2e
+        env:
+          E2E_AUTH: "1"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

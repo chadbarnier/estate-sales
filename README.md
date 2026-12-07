@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Estate Sales (working name)
 
-## Getting Started
+Mobile-first web app where Australian families list estate sales for free and buyers book timed entry.
+Product spec: [`docs/SPEC.md`](docs/SPEC.md). Build plan per milestone: [`docs/plans`](docs/plans). Decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
-First, run the development server:
+**Status:** Milestone 1 (Foundations): auth, profiles and roles, app shell, PWA, Sentry, CI.
+
+## Stack
+
+Next.js 15 (App Router, TypeScript) · Tailwind CSS v4 + shadcn/ui · Supabase (Postgres 17 + PostGIS + pg_trgm, Auth, RLS) · Serwist (PWA) · Sentry · Vitest · Playwright. Deployed on Vercel.
+
+## Getting started
+
+Requirements: Node 22+, Docker (for the local Supabase stack).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local
+npx supabase start              # prints API URL, anon key and service_role key
+# put those three values into .env.local
+npm run dev                     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sign-in emails in local dev go to Mailpit at http://127.0.0.1:54324.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Make yourself an admin (after signing in once):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run make-admin -- you@example.com
+```
 
-## Learn More
+## Tests
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run lint && npm run typecheck && npm test   # static checks + unit tests
+npm run db:reset                                # re-apply every migration + seed
+DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres npm run db:test
+npm run build && E2E_AUTH=1 npm run test:e2e    # Playwright: iPhone, Android, desktop
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Without Docker, the migrations and SQL tests also run on plain Postgres with PostGIS:
+`DATABASE_URL=postgresql://postgres:postgres@localhost:5432/estate_test npm run db:test:stub` (drops and recreates that database).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploying (Vercel + Supabase)
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Create a Supabase project (Pro at launch), then `npx supabase link` and `npx supabase db push`.
+2. In Supabase → Authentication:
+   - **URL configuration:** Site URL = production URL; add `https://<domain>/**` and the Vercel preview pattern to redirect URLs.
+   - **Email templates:** copy `supabase/templates/magic_link.html` and `confirmation.html` into "Magic link" and "Confirm signup". They use `/auth/confirm?token_hash=…` so links work on any device.
+   - **Google provider:** add the OAuth client ID/secret, then set `NEXT_PUBLIC_AUTH_GOOGLE=true`.
+   - **SMTP:** use Resend's SMTP so auth emails come from your domain.
+3. In Vercel, set the variables from `.env.example` (production and preview). Set `NEXT_PUBLIC_SITE_URL` per environment.
+4. Optional: `NEXT_PUBLIC_SENTRY_DSN`, plus `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` for source maps.

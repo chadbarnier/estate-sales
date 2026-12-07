@@ -1,0 +1,107 @@
+import Link from "next/link";
+import { SubmitPanel } from "@/components/wizard/submit-panel";
+import { missingFields } from "@/lib/listing/completeness";
+import {
+  ACCESS_FLAGS,
+  CATEGORIES,
+  CONTACT_PREFERENCES,
+  PAYMENT_METHODS,
+  PRICING_STYLES,
+  SALE_TYPES,
+  labelFor,
+} from "@/lib/listing/options";
+import { displayDate, displayTime, todayIn } from "@/lib/time";
+import { sellerCopy } from "@/lib/seller/copy";
+import type { StepSlug } from "@/lib/listing/steps";
+import type { StepProps } from "./types";
+
+function Section({
+  title,
+  step,
+  saleId,
+  children,
+}: {
+  title: string;
+  step: StepSlug;
+  saleId: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-2 border-b pb-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-semibold">{title}</h2>
+        <Link
+          href={`/seller/sales/${saleId}/edit/${step}`}
+          className="inline-flex min-h-11 items-center px-2 font-medium text-primary underline underline-offset-4"
+        >
+          Change<span className="sr-only"> {title.toLowerCase()}</span>
+        </Link>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const list = (options: readonly { value: string; label: string }[], values: string[]) =>
+  values.map((v) => labelFor(options, v)).join(", ") || "Not set";
+
+export function ReviewStep({ data: { sale, days, photos }, mode }: StepProps) {
+  const missing = missingFields(
+    { ...sale, days, hasLocation: Boolean(sale.location), photoCount: photos.length },
+    todayIn(sale.timezone),
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Section title="Basics" step="basics" saleId={sale.id}>
+        <p className="font-medium">{sale.title || "No title yet"}</p>
+        <p className="text-muted-foreground">{labelFor(SALE_TYPES, sale.sale_type)}</p>
+        {sale.description && <p className="whitespace-pre-wrap">{sale.description}</p>}
+        {sale.highlights.length > 0 && <p>Highlights: {sale.highlights.join(" · ")}</p>}
+        <p>Categories: {list(CATEGORIES, sale.categories)}</p>
+      </Section>
+      <Section title="Dates and hours" step="dates" saleId={sale.id}>
+        {days.length ? (
+          <ul>
+            {days.map((d) => (
+              <li key={d.id}>
+                {displayDate(d.day_date)}, {displayTime(d.opens_at, sale.timezone)} to{" "}
+                {displayTime(d.closes_at, sale.timezone)}
+                {d.discount_pct ? ` (${d.discount_pct}% off)` : ""}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted-foreground">Not set</p>
+        )}
+      </Section>
+      <Section title="Location" step="location" saleId={sale.id}>
+        <p>{sale.street ? `${sale.street}, ${sale.suburb} ${sale.state} ${sale.postcode}` : "Not set"}</p>
+        <p className="text-muted-foreground">Shown to members {sale.address_reveal_hours} hours before opening.</p>
+      </Section>
+      <Section title="Entry times" step="entry" saleId={sale.id}>
+        <p>Members&apos; early entry: first {sale.first_hour_minutes} minutes of day 1.</p>
+        {days.map((d) => (
+          <p key={d.id} className="text-muted-foreground">
+            {displayDate(d.day_date, { weekday: "short" })}:{" "}
+            {d.slots_enabled ? `${d.slot_minutes}-minute entry times, ${d.slot_capacity} people each` : "walk-in only"}
+          </p>
+        ))}
+      </Section>
+      <Section title="Photos" step="photos" saleId={sale.id}>
+        <p>{photos.length} photos</p>
+      </Section>
+      <Section title="Buyer information" step="buyer-info" saleId={sale.id}>
+        <p>Payment: {list(PAYMENT_METHODS, sale.payment_methods)}</p>
+        <p>Pricing: {labelFor(PRICING_STYLES, sale.pricing_style) || "Not set"}</p>
+        {sale.access_flags.length > 0 && <p>Access: {list(ACCESS_FLAGS, sale.access_flags)}</p>}
+        <p>Contact: {labelFor(CONTACT_PREFERENCES, sale.contact_preference)}</p>
+      </Section>
+
+      {sale.status === "draft" && (
+        <SubmitPanel saleId={sale.id} missing={missing.map((m) => ({ label: m.label, step: m.step }))} />
+      )}
+      {sale.status === "in_review" && <p className="rounded-lg bg-accent p-4">{sellerCopy("submitted", mode)}</p>}
+    </div>
+  );
+}

@@ -1,0 +1,22 @@
+<div
+  style="font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.5; color: #1c1917; max-width: 480px"
+>
+  <h2 style="font-size: 20px; margin: 0 0 12px">Sign in</h2>
+  <p>Tap the button below to sign in. The link works once and expires in an hour.</p>
+  <p style="margin: 24px 0">
+    <a
+      href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email&amp;next={{ .RedirectTo }}"
+      style="
+        background: #1c1917;
+        color: #ffffff;
+        padding: 12px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        display: inline-block;
+      "
+      >Sign in</a
+    >
+  </p>
+  <p>Or enter this code: <strong>{{ .Token }}</strong></p>
+  <p style="color: #57534e; font-size: 14px">If you didn't ask for this, you can ignore this email.</p>
+</div>

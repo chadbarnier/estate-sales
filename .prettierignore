@@ -1,0 +1,10 @@
+.next
+node_modules
+public/sw.js
+public/swe-worker-*.js
+supabase/.temp
+docs/SPEC.md
+package-lock.json
+playwright-report
+test-results
+src/lib/supabase/database.types.ts
