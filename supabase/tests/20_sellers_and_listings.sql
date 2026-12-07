@@ -196,8 +196,18 @@ begin
   update public.sales set sale_type = 'estate', description = 'Mid-century furniture and tools.',
     categories = '{furniture,tools_workshop}', payment_methods = '{cash,payid}', pricing_style = 'priced'
   where id = sid;
-  insert into public.sale_photos (sale_id, storage_path, width, height, sort)
-  select sid, sid || '/' || g || '.jpg', 1600, 1200, g from generate_series(1, 5) g;
+  insert into public.sale_rooms (id, sale_id, kind, name, sort) values
+    ('20000000-0000-0000-0000-00000000a001', sid, 'living', 'Lounge', 1),
+    ('20000000-0000-0000-0000-00000000a002', sid, 'kitchen', 'Kitchen', 2);
+  insert into public.sale_photos (sale_id, storage_path, width, height, sort, room_id)
+  select sid, sid || '/' || g || '.jpg', 1600, 1200, g, '20000000-0000-0000-0000-00000000a001'
+  from generate_series(1, 5) g;
+
+  -- M4: five photos in one room aren't enough; they must cover two rooms.
+  missing := public.submit_sale_for_review(sid);
+  assert missing = array['photo_rooms'], 'photos must cover two rooms: ' || missing::text;
+  update public.sale_photos set room_id = '20000000-0000-0000-0000-00000000a002'
+  where sale_id = sid and sort = 5;
 
   missing := public.submit_sale_for_review(sid);
   assert cardinality(missing) = 0, 'complete listing submits: ' || missing::text;

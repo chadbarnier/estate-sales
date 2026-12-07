@@ -18,6 +18,11 @@ insert into public.app_settings (key, value) values
   ('paid_catalogue_max_days',   '7'::jsonb),
   ('saved_sales_free_limit',    '10'::jsonb),             -- M3: free members' saved sales (paid: unlimited)
   ('public_page_days_after_end','30'::jsonb),             -- M3: finished sale pages stay up this long (no address)
+  ('catalogue_max_items',       '500'::jsonb),            -- M4: items (standout + keep) per sale
+  ('helper_invite_days',        '14'::jsonb),             -- M4: helper invites expire after this many days
+  ('helpers_max',               '10'::jsonb),             -- M4: helpers per sale
+  ('min_listing_photos',        '5'::jsonb),              -- M4: photos needed to submit a sale
+  ('min_listing_rooms',         '2'::jsonb),              -- M4: ...spread over at least this many rooms
   ('slot_defaults',             '{"slot_minutes":15,"slot_capacity":10,"max_party":2}'::jsonb),
   ('flags',                     '{}'::jsonb)
 on conflict (key) do nothing;

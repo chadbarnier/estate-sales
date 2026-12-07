@@ -101,6 +101,70 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"item_photos": {
+                  Row: {
+                    "created_at": string,"height": number,"id": string,"item_id": string,"sort": number,"storage_path": string,"thumb_path": string,"width": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"height": number,"id"?: string,"item_id": string,"sort"?: number,"storage_path": string,"thumb_path": string,"width": number
+                  }
+                  Update: {
+                    "created_at"?: string,"height"?: number,"id"?: string,"item_id"?: string,"sort"?: number,"storage_path"?: string,"thumb_path"?: string,"width"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "item_photos_item_id_fkey"
+      columns: ["item_id"]
+isOneToOne: false
+      referencedRelation: "items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "item_photos_item_id_fkey"
+      columns: ["item_id"]
+isOneToOne: false
+      referencedRelation: "public_items"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"items": {
+                  Row: {
+                    "category": string | null,"condition": string | null,"created_at": string,"created_by": string | null,"description": string | null,"dimensions": string | null,"id": string,"keep_note": string | null,"make_offer": boolean,"price_cents": number | null,"public_label": string | null,"published_at": string | null,"room_id": string | null,"sale_id": string,"search_tsv": unknown,"sort": number,"status": string,"tag": string | null,"title": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category"?: string | null,"condition"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"dimensions"?: string | null,"id"?: string,"keep_note"?: string | null,"make_offer"?: boolean,"price_cents"?: number | null,"public_label"?: string | null,"published_at"?: string | null,"room_id"?: string | null,"sale_id": string,"search_tsv"?: never,"sort"?: number,"status"?: string,"tag"?: string | null,"title"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "category"?: string | null,"condition"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"dimensions"?: string | null,"id"?: string,"keep_note"?: string | null,"make_offer"?: boolean,"price_cents"?: number | null,"public_label"?: string | null,"published_at"?: string | null,"room_id"?: string | null,"sale_id"?: string,"search_tsv"?: never,"sort"?: number,"status"?: string,"tag"?: string | null,"title"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "items_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "items_room_id_fkey"
+      columns: ["room_id"]
+isOneToOne: false
+      referencedRelation: "sale_rooms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "items_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "public_sales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "items_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "sales"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"notifications": {
                   Row: {
                     "channel": string,"created_at": string,"id": string,"payload": NonNullable<Json>,"read_at": string | null,"sent_at": string | null,"status": string,"type": string,"user_id": string
@@ -161,19 +225,63 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"sale_photos": {
+                },"sale_helpers": {
                   Row: {
-                    "alt_text": string | null,"created_at": string,"height": number,"id": string,"sale_id": string,"sort": number,"storage_path": string,"width": number
+                    "accepted_at": string | null,"created_at": string,"expires_at": string | null,"invited_by": string | null,"invited_email": string,"sale_id": string,"status": string,"token_hash": string | null,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "alt_text"?: string | null,"created_at"?: string,"height": number,"id"?: string,"sale_id": string,"sort"?: number,"storage_path": string,"width": number
+                    "accepted_at"?: string | null,"created_at"?: string,"expires_at"?: string | null,"invited_by"?: string | null,"invited_email": string,"sale_id": string,"status"?: string,"token_hash"?: string | null,"user_id"?: string | null
                   }
                   Update: {
-                    "alt_text"?: string | null,"created_at"?: string,"height"?: number,"id"?: string,"sale_id"?: string,"sort"?: number,"storage_path"?: string,"width"?: number
+                    "accepted_at"?: string | null,"created_at"?: string,"expires_at"?: string | null,"invited_by"?: string | null,"invited_email"?: string,"sale_id"?: string,"status"?: string,"token_hash"?: string | null,"user_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "sale_helpers_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sale_helpers_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "public_sales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sale_helpers_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "sales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sale_helpers_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sale_photos": {
+                  Row: {
+                    "alt_text": string | null,"created_at": string,"height": number,"id": string,"room_id": string | null,"sale_id": string,"sort": number,"storage_path": string,"width": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alt_text"?: string | null,"created_at"?: string,"height": number,"id"?: string,"room_id"?: string | null,"sale_id": string,"sort"?: number,"storage_path": string,"width": number
+                  }
+                  Update: {
+                    "alt_text"?: string | null,"created_at"?: string,"height"?: number,"id"?: string,"room_id"?: string | null,"sale_id"?: string,"sort"?: number,"storage_path"?: string,"width"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sale_photos_room_id_fkey"
+      columns: ["room_id"]
+isOneToOne: false
+      referencedRelation: "sale_rooms"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "sale_photos_sale_id_fkey"
       columns: ["sale_id"]
 isOneToOne: false
@@ -219,16 +327,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"sales": {
+                },"sale_rooms": {
                   Row: {
-                    "access_flags": (string)[],"access_notes": string | null,"address_reveal_hours": number,"categories": (string)[],"contact_preference": string,"cover_photo_id": string | null,"created_at": string,"description": string | null,"display_name": string | null,"first_hour_minutes": number,"fuzzed_center": unknown,"highlights": (string)[],"house_rules": string | null,"id": string,"large_item_pickup": string | null,"location": unknown,"owner_id": string,"parking_notes": string | null,"payment_methods": (string)[],"postcode": string | null,"pricing_style": string | null,"published_at": string | null,"review_message": string | null,"sale_type": string | null,"search_tsv": unknown,"slug": string | null,"state": string | null,"status": string,"street": string | null,"submitted_at": string | null,"suburb": string | null,"timezone": string,"title": string | null,"trailer_needed": boolean,"updated_at": string,"wet_weather": string | null
+                    "created_at": string,"id": string,"kind": string,"name": string,"sale_id": string,"sort": number,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "access_flags"?: (string)[],"access_notes"?: string | null,"address_reveal_hours"?: number,"categories"?: (string)[],"contact_preference"?: string,"cover_photo_id"?: string | null,"created_at"?: string,"description"?: string | null,"display_name"?: string | null,"first_hour_minutes"?: number,"fuzzed_center"?: unknown,"highlights"?: (string)[],"house_rules"?: string | null,"id"?: string,"large_item_pickup"?: string | null,"location"?: unknown,"owner_id": string,"parking_notes"?: string | null,"payment_methods"?: (string)[],"postcode"?: string | null,"pricing_style"?: string | null,"published_at"?: string | null,"review_message"?: string | null,"sale_type"?: string | null,"search_tsv"?: never,"slug"?: string | null,"state"?: string | null,"status"?: string,"street"?: string | null,"submitted_at"?: string | null,"suburb"?: string | null,"timezone"?: string,"title"?: string | null,"trailer_needed"?: boolean,"updated_at"?: string,"wet_weather"?: string | null
+                    "created_at"?: string,"id"?: string,"kind": string,"name": string,"sale_id": string,"sort"?: number,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "access_flags"?: (string)[],"access_notes"?: string | null,"address_reveal_hours"?: number,"categories"?: (string)[],"contact_preference"?: string,"cover_photo_id"?: string | null,"created_at"?: string,"description"?: string | null,"display_name"?: string | null,"first_hour_minutes"?: number,"fuzzed_center"?: unknown,"highlights"?: (string)[],"house_rules"?: string | null,"id"?: string,"large_item_pickup"?: string | null,"location"?: unknown,"owner_id"?: string,"parking_notes"?: string | null,"payment_methods"?: (string)[],"postcode"?: string | null,"pricing_style"?: string | null,"published_at"?: string | null,"review_message"?: string | null,"sale_type"?: string | null,"search_tsv"?: never,"slug"?: string | null,"state"?: string | null,"status"?: string,"street"?: string | null,"submitted_at"?: string | null,"suburb"?: string | null,"timezone"?: string,"title"?: string | null,"trailer_needed"?: boolean,"updated_at"?: string,"wet_weather"?: string | null
+                    "created_at"?: string,"id"?: string,"kind"?: string,"name"?: string,"sale_id"?: string,"sort"?: number,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sale_rooms_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "public_sales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sale_rooms_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "sales"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sales": {
+                  Row: {
+                    "access_flags": (string)[],"access_notes": string | null,"address_reveal_hours": number,"bundle_deals": boolean,"categories": (string)[],"contact_preference": string,"cover_photo_id": string | null,"created_at": string,"description": string | null,"display_name": string | null,"fill_a_bag_cents": number | null,"first_hour_minutes": number,"fuzzed_center": unknown,"highlights": (string)[],"house_rules": string | null,"id": string,"large_item_pickup": string | null,"last_hour_discount_pct": number,"location": unknown,"offers_welcome": boolean,"owner_id": string,"parking_notes": string | null,"payment_methods": (string)[],"postcode": string | null,"price_cap_cents": number | null,"pricing_style": string | null,"published_at": string | null,"review_message": string | null,"sale_type": string | null,"search_tsv": unknown,"slug": string | null,"state": string | null,"status": string,"street": string | null,"submitted_at": string | null,"suburb": string | null,"timezone": string,"title": string | null,"trailer_needed": boolean,"updated_at": string,"wet_weather": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "access_flags"?: (string)[],"access_notes"?: string | null,"address_reveal_hours"?: number,"bundle_deals"?: boolean,"categories"?: (string)[],"contact_preference"?: string,"cover_photo_id"?: string | null,"created_at"?: string,"description"?: string | null,"display_name"?: string | null,"fill_a_bag_cents"?: number | null,"first_hour_minutes"?: number,"fuzzed_center"?: unknown,"highlights"?: (string)[],"house_rules"?: string | null,"id"?: string,"large_item_pickup"?: string | null,"last_hour_discount_pct"?: number,"location"?: unknown,"offers_welcome"?: boolean,"owner_id": string,"parking_notes"?: string | null,"payment_methods"?: (string)[],"postcode"?: string | null,"price_cap_cents"?: number | null,"pricing_style"?: string | null,"published_at"?: string | null,"review_message"?: string | null,"sale_type"?: string | null,"search_tsv"?: never,"slug"?: string | null,"state"?: string | null,"status"?: string,"street"?: string | null,"submitted_at"?: string | null,"suburb"?: string | null,"timezone"?: string,"title"?: string | null,"trailer_needed"?: boolean,"updated_at"?: string,"wet_weather"?: string | null
+                  }
+                  Update: {
+                    "access_flags"?: (string)[],"access_notes"?: string | null,"address_reveal_hours"?: number,"bundle_deals"?: boolean,"categories"?: (string)[],"contact_preference"?: string,"cover_photo_id"?: string | null,"created_at"?: string,"description"?: string | null,"display_name"?: string | null,"fill_a_bag_cents"?: number | null,"first_hour_minutes"?: number,"fuzzed_center"?: unknown,"highlights"?: (string)[],"house_rules"?: string | null,"id"?: string,"large_item_pickup"?: string | null,"last_hour_discount_pct"?: number,"location"?: unknown,"offers_welcome"?: boolean,"owner_id"?: string,"parking_notes"?: string | null,"payment_methods"?: (string)[],"postcode"?: string | null,"price_cap_cents"?: number | null,"pricing_style"?: string | null,"published_at"?: string | null,"review_message"?: string | null,"sale_type"?: string | null,"search_tsv"?: never,"slug"?: string | null,"state"?: string | null,"status"?: string,"street"?: string | null,"submitted_at"?: string | null,"suburb"?: string | null,"timezone"?: string,"title"?: string | null,"trailer_needed"?: boolean,"updated_at"?: string,"wet_weather"?: string | null
                   }
                   Relationships: [
                     {
@@ -300,9 +434,35 @@ isOneToOne: true
                 }
           }
           Views: {
-            "public_sales": {
+            "public_items": {
                   Row: {
-                    "access_flags": (string)[],"access_notes": string | null,"address_reveal_hours": number,"address_revealed": boolean | null,"booked_entry": boolean | null,"categories": (string)[],"cover_path": string | null,"cover_photo_id": string | null,"days": Json | null,"description": string | null,"display_name": string | null,"first_day": string | null,"first_hour_minutes": number,"first_opens_at": string | null,"fuzzed_lat": number | null,"fuzzed_lng": number | null,"highlights": (string)[],"house_rules": string | null,"id": string,"is_owner": boolean | null,"large_item_pickup": string | null,"last_closes_at": string | null,"last_day": string | null,"lat": number | null,"lng": number | null,"members_hour": boolean | null,"parking_notes": string | null,"payment_methods": (string)[],"phase": string | null,"photo_count": number | null,"postcode": string | null,"pricing_style": string | null,"published_at": string | null,"reveal_at": string | null,"sale_type": string | null,"slug": string | null,"state": string | null,"street": string | null,"suburb": string | null,"timezone": string,"title": string | null,"trailer_needed": boolean,"walk_ins": boolean | null,"wet_weather": string | null
+                    "category": string | null,"condition": string | null,"description": string | null,"dimensions": string | null,"id": string,"listed_at": string | null,"make_offer": boolean,"photo_count": number | null,"price_cents": number | null,"room_id": string | null,"room_name": string | null,"sale_id": string,"sold": boolean | null,"sort": number,"tag": string | null,"thumb_path": string | null,"title": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "items_room_id_fkey"
+      columns: ["room_id"]
+isOneToOne: false
+      referencedRelation: "sale_rooms"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "items_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "public_sales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "items_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "sales"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"public_sales": {
+                  Row: {
+                    "access_flags": (string)[],"access_notes": string | null,"address_reveal_hours": number,"address_revealed": boolean | null,"booked_entry": boolean | null,"bundle_deals": boolean,"categories": (string)[],"cover_path": string | null,"cover_photo_id": string | null,"days": Json | null,"description": string | null,"display_name": string | null,"fill_a_bag_cents": number | null,"first_day": string | null,"first_hour_minutes": number,"first_opens_at": string | null,"fuzzed_lat": number | null,"fuzzed_lng": number | null,"highlights": (string)[],"house_rules": string | null,"id": string,"is_owner": boolean | null,"item_count": number | null,"large_item_pickup": string | null,"last_closes_at": string | null,"last_day": string | null,"last_hour_discount_pct": number,"lat": number | null,"lng": number | null,"members_hour": boolean | null,"offers_welcome": boolean,"parking_notes": string | null,"payment_methods": (string)[],"phase": string | null,"photo_count": number | null,"postcode": string | null,"price_cap_cents": number | null,"pricing_style": string | null,"published_at": string | null,"reveal_at": string | null,"sale_type": string | null,"slug": string | null,"state": string | null,"street": string | null,"suburb": string | null,"timezone": string,"title": string | null,"trailer_needed": boolean,"walk_ins": boolean | null,"wet_weather": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -317,7 +477,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "add_business_days":
+            "accept_helper_invite":
+{ Args: { "p_token": string }; Returns: string
+                           },
+"add_business_days":
 { Args: { "n": number,"start_date": string }; Returns: string
                            },
 "all_short":
@@ -329,11 +492,31 @@ isOneToOne: false
 "get_setting":
 { Args: { "setting_key": string }; Returns: Json
                            },
+"helper_invite_preview":
+{ Args: { "p_token": string }; Returns: {
+              "expired": boolean,"inviter_name": string,"masked_email": string,"sale_id": string,"sale_title": string,"status": string
+            }[]
+                           },
+"invite_helper":
+{ Args: { "p_email": string,"p_sale_id": string,"p_token": string }; Returns: undefined
+                           },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "is_public_sale":
 { Args: { "p_sale_id": string }; Returns: boolean
+                           },
+"is_sale_family":
+{ Args: { "p_sale_id": string }; Returns: boolean
+                           },
+"is_sale_helper":
+{ Args: { "p_sale_id": string }; Returns: boolean
+                           },
+"is_sale_owner":
+{ Args: { "p_sale_id": string }; Returns: boolean
+                           },
+"item_sale_id":
+{ Args: { "p_item_id": string }; Returns: string
                            },
 "local_today":
 { Args: { "tz"?: string }; Returns: string
@@ -344,33 +527,56 @@ isOneToOne: false
 "owns_editable_sale":
 { Args: { "p_sale_id": string }; Returns: boolean
                            },
+"public_catalogue_summary":
+{ Args: { "p_sale_id": string }; Returns: {
+              "category": string,"item_count": number
+            }[]
+                           },
+"public_item_photos":
+{ Args: { "p_item_id": string }; Returns: {
+              "height": number,"id": string,"storage_path": string,"thumb_path": string,"width": number
+            }[]
+                           },
+"public_rooms":
+{ Args: { "p_sale_id": string }; Returns: {
+              "id": string,"kind": string,"name": string,"not_for_sale": (string)[],"photo_count": number,"sort": number
+            }[]
+                           },
 "public_sale_photos":
 { Args: { "p_sale_id": string }; Returns: {
-              "alt_text": string,"height": number,"id": string,"is_cover": boolean,"storage_path": string,"width": number
+              "alt_text": string,"height": number,"id": string,"is_cover": boolean,"room_id": string,"storage_path": string,"width": number
             }[]
+                           },
+"remove_helper":
+{ Args: { "p_email": string,"p_sale_id": string }; Returns: undefined
                            },
 "review_sale":
 { Args: { "p_action": string,"p_checklist": Json,"p_message": string,"p_sale_id": string }; Returns: {
               "access_flags": (string)[],
 "access_notes": string | null,
 "address_reveal_hours": number,
+"bundle_deals": boolean,
 "categories": (string)[],
 "contact_preference": string,
 "cover_photo_id": string | null,
 "created_at": string,
 "description": string | null,
 "display_name": string | null,
+"fill_a_bag_cents": number | null,
 "first_hour_minutes": number,
 "fuzzed_center": unknown,
 "highlights": (string)[],
 "house_rules": string | null,
 "id": string,
 "large_item_pickup": string | null,
+"last_hour_discount_pct": number,
 "location": unknown,
+"offers_welcome": boolean,
 "owner_id": string,
 "parking_notes": string | null,
 "payment_methods": (string)[],
 "postcode": string | null,
+"price_cap_cents": number | null,
 "pricing_style": string | null,
 "published_at": string | null,
 "review_message": string | null,
@@ -414,10 +620,18 @@ isOneToOne: false
 "save_sale_entry":
 { Args: { "p_days": Json,"p_first_hour_minutes": number,"p_sale_id": string }; Returns: undefined
                            },
+"search_items":
+{ Args: { "p_categories"?: (string)[],"p_lat"?: number,"p_limit"?: number,"p_lng"?: number,"p_offset"?: number,"p_q"?: string,"p_radius_km"?: number }; Returns: {
+              "distance_km": number,"item_id": string,"rank": number,"sale_id": string
+            }[]
+                           },
 "search_sales":
-{ Args: { "p_access"?: (string)[],"p_booked_entry"?: boolean,"p_categories"?: (string)[],"p_from"?: string,"p_lat"?: number,"p_limit"?: number,"p_lng"?: number,"p_offset"?: number,"p_open_now"?: boolean,"p_payment"?: (string)[],"p_q"?: string,"p_radius_km"?: number,"p_sort"?: string,"p_to"?: string,"p_types"?: (string)[],"p_walk_ins"?: boolean }; Returns: {
+{ Args: { "p_access"?: (string)[],"p_booked_entry"?: boolean,"p_categories"?: (string)[],"p_from"?: string,"p_has_items"?: boolean,"p_lat"?: number,"p_limit"?: number,"p_lng"?: number,"p_offset"?: number,"p_open_now"?: boolean,"p_payment"?: (string)[],"p_q"?: string,"p_radius_km"?: number,"p_sort"?: string,"p_to"?: string,"p_types"?: (string)[],"p_walk_ins"?: boolean }; Returns: {
               "distance_km": number,"rank": number,"sale_id": string
             }[]
+                           },
+"setting_int":
+{ Args: { "p_default": number,"p_key": string }; Returns: number
                            },
 "submit_sale_for_review":
 { Args: { "p_sale_id": string }; Returns: (string)[]
