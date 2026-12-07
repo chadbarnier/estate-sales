@@ -26,7 +26,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   return new ImageResponse(
     <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#2f5d4c" }}>
       {background && (
-         
         <img
           src={background}
           alt=""

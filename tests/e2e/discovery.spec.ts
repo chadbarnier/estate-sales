@@ -71,7 +71,6 @@ test.describe("discovery", () => {
       "/sales",
       "/sales?view=map",
       `/sales?q=Leakcheck+${t}`,
-      `/sales?q=Quokka${t}`,
       `/sales/${sale.slug}`,
       `/search?q=Leakcheck+${t}`,
       "/sitemap.xml",
@@ -87,6 +86,9 @@ test.describe("discovery", () => {
       expectNoLeak(rsc.body, `${path} (RSC)`, secrets);
     }
     expect((await guestGet(guest, `/api/calendar/${sale.id}.ics`)).status).toBe(401);
+    // Searching for the street finds nothing (the page only echoes the guest's own words back).
+    await page.goto(`/sales?q=Quokka${t}`);
+    await expect(page.getByTestId("result-count")).toHaveText(`0 sales for “Quokka${t}”`);
 
     // The sale page renders for guests with suburb and dates, and OG/Twitter/JSON-LD tags without the street.
     const salePage = (await guestGet(guest, `/sales/${sale.slug}`)).body;
@@ -141,14 +143,16 @@ test.describe("discovery", () => {
       api.get(`/storage/v1/object/sale-photos/${sale.photoPaths[0]}`),
       api.post(`/storage/v1/object/list/sale-photos`, { data: { prefix: sale.id } }),
     ];
-    const publicRow = await (await calls[0]).json();
+    const publicRow = await (await calls[0]!).json();
     expect(publicRow).toHaveLength(1);
     expect(publicRow[0]).toMatchObject({ street: null, lat: null, lng: null, fuzzed_lat: null, cover_path: null });
     for (const call of calls) {
       const res = await call;
       const body = (await res.body()).toString("latin1");
       expectNoLeak(body, res.url(), [`Quokka${t}`, "151.15523", "-33.91187", "The Fixture family"]);
-      if (res.url().includes("/storage/")) expect(res.status(), res.url()).toBeGreaterThanOrEqual(400);
+      // Storage: downloads are refused; listing the folder returns nothing.
+      if (res.url().includes("/object/list/")) expect(await res.json()).toEqual([]);
+      else if (res.url().includes("/storage/")) expect(res.status(), res.url()).toBeGreaterThanOrEqual(400);
       // JPEG magic number: no photo bytes at all.
       expect(body.startsWith("\xff\xd8"), `${res.url()} returned a photo`).toBe(false);
     }

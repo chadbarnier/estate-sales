@@ -83,6 +83,14 @@ test.describe("admin review", () => {
     await expect(sellerPage.getByTestId("seller-sale").filter({ hasText: "Sale needing changes" })).toContainText(
       "letters on the bench",
     );
+    // The approved sale links to its public page, which tells the seller it's the buyers' view.
+    await sellerPage
+      .getByTestId("seller-sale")
+      .filter({ hasText: "Sale to approve" })
+      .getByRole("link", { name: "See your public page" })
+      .click();
+    await expect(sellerPage).toHaveURL(/\/sales\/sale-to-approve-marrickville-/);
+    await expect(sellerPage.getByText("This is how buyers see your sale.")).toBeVisible();
     await sellerContext.close();
   });
 });

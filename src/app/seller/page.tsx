@@ -117,9 +117,16 @@ export default async function SellerDashboard() {
               {sale.status === "in_review" && <p>{sellerCopy("submitted", mode)}</p>}
 
               {(sale.status === "scheduled" || sale.status === "live") && (
-                <Button asChild variant="outline" className="self-start">
-                  <Link href={`/seller/sales/${sale.id}/edit/basics`}>Edit listing</Link>
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild variant="outline">
+                    <Link href={`/seller/sales/${sale.id}/edit/basics`}>Edit listing</Link>
+                  </Button>
+                  {sale.slug && (
+                    <Button asChild variant="outline">
+                      <Link href={`/sales/${sale.slug}`}>See your public page</Link>
+                    </Button>
+                  )}
+                </div>
               )}
             </CardContent>
           </Card>

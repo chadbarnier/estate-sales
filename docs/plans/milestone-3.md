@@ -4,8 +4,10 @@ Spec sections: "Membership tiers and permissions", "Discovery: map, search, filt
 
 ## Acceptance criteria
 
-- [ ] Guests never receive the street address or unblurred photos in any HTML or API response
-- [ ] Address appears for signed-in users exactly at reveal time
+- [x] Guests never receive the street address or unblurred photos in any HTML or API response
+- [x] Address appears for signed-in users exactly at reveal time
+
+Status: both pass. `tests/e2e/discovery.spec.ts` scans every guest-facing page (HTML and RSC payload), the OG/Twitter images, sitemap, .ics, and direct REST/Storage calls with the anon key, and checks every image a guest gets is the 48 px server-blurred cover. The reveal test reloads a sale page once a second across a reveal time set 20 s ahead: hidden before, shown on the first load after (within 3 s). `supabase/tests/30_discovery.sql` checks the boundary to the microsecond. Playwright runs on the Android and desktop projects here; iPhone (WebKit) in CI only.
 
 ## Scope
 
