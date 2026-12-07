@@ -1,36 +1,36 @@
-# Handoff: end of Milestone 3, start of Milestone 4
+# Handoff: end of Milestone 4, start of Milestone 5
 
 Paste this into a new chat to continue. Read in this order:
 
 1. This file.
 2. `CLAUDE.md` (working rules).
 3. `docs/SPEC.md`, the product spec and **source of truth**. Don't edit it; record choices in `DECISIONS.md`.
-4. `docs/DECISIONS.md`: 45 numbered decisions where the spec was silent or the environment forced a choice.
-5. `docs/plans/milestone-1.md` to `milestone-3.md`, the plan and status for each finished milestone.
+4. `docs/DECISIONS.md`: 58 numbered decisions where the spec was silent or the environment forced a choice.
+5. `docs/plans/milestone-1.md` to `milestone-4.md`, the plan and status for each finished milestone.
 
-Branch: `claude/cool-pasteur-a9krz3` on `chadbarnier/estate-sales`. `main` has only the create-next-app commit; nothing has been merged yet.
+Branch: `claude/zen-mendel-f1jpi3` (M1–M3 were on `claude/cool-pasteur-a9krz3`) on `chadbarnier/estate-sales`. `main` has only the create-next-app commit; nothing has been merged yet.
 
 ## Where things stand (7 Dec 2026)
 
-| Milestone                               | Status                                                                                  |
-| --------------------------------------- | --------------------------------------------------------------------------------------- |
-| 1. Foundations                          | Done. Criteria ticked in `docs/plans/milestone-1.md`.                                   |
-| 2. Seller onboarding and listing wizard | Done. Criteria ticked in `docs/plans/milestone-2.md`.                                   |
-| 3. Discovery                            | **Done.** Criteria ticked in `docs/plans/milestone-3.md`.                               |
-| 4. Catalogue and keep list              | **Next.** Write `docs/plans/milestone-4.md` first, and agree wireframes with the owner. |
-| 5. Memberships (Stripe)                 | Not started.                                                                            |
-| 6. Entry queue (booking, door mode)     | Not started.                                                                            |
-| 7. Notifications, share kit, sale day   | Not started.                                                                            |
+| Milestone                               | Status                                                                              |
+| --------------------------------------- | ----------------------------------------------------------------------------------- |
+| 1. Foundations                          | Done. Criteria ticked in `docs/plans/milestone-1.md`.                               |
+| 2. Seller onboarding and listing wizard | Done. Criteria ticked in `docs/plans/milestone-2.md`.                               |
+| 3. Discovery                            | Done. Criteria ticked in `docs/plans/milestone-3.md`.                               |
+| 4. Catalogue and keep list              | **Done** as a room walkthrough (owner's redirect). See `docs/plans/milestone-4.md`. |
+| 5. Memberships (Stripe)                 | **Next.** Plan first; Stripe is a paid service, so confirm with the owner.          |
+| 6. Entry queue (booking, door mode)     | Not started.                                                                        |
+| 7. Notifications, share kit, sale day   | Not started.                                                                        |
 
 The spec has **7 milestones**. Admin user management, sales list, reports, partners, settings and metrics pages aren't assigned to any milestone. They're listed under "Not yet built" below; decide with the owner where they go. Decision 21 says "M8" for admin take-down; read that as "admin work still to place".
 
-Verified at the end of M3:
+Verified at the end of M4:
 
 - Lint, typecheck and Prettier.
-- 103 Vitest tests.
+- 120 Vitest tests.
 - Production build.
-- SQL tests on real Supabase and on plain Postgres with `--stub`.
-- Playwright on the `android` and `desktop` projects: **36 passed, 6 skipped on purpose** (tests that run on one device only).
+- SQL tests on real Supabase (`npm run db:test`), including `40_walkthrough.sql`.
+- Playwright on the `android` and `desktop` projects: **39 passed, 9 skipped on purpose** (tests that run on one device only).
 
 The `iphone` (WebKit) project runs in CI only, because the WebKit download is blocked in the cloud sandbox.
 
@@ -40,14 +40,17 @@ The `iphone` (WebKit) project runs in CI only, because the WebKit download is bl
 - Founding period: **6 months** from launch (`founding_period_months = 6`). `founding_until` stays empty until a launch date is set.
 - Item prices: **not required** (matters for M4).
 - Happy with the M3 privacy choices: decisions 30–45, summarised in "Who sees what" below.
+- M4: **room-by-room walkthrough instead of item-by-item listing** (decision 46); 5 photos across 2+ rooms; not-for-sale things have a public label and a private family note; a pricing questionnaire at the end; the item manager is parked. Wireframes and copy approved: https://claude.ai/artifact/RB3HMntPFTcYgCPbpZtruq.
 
 ## Waiting on the owner
 
-None of these block M4.
+None of these block M5 planning.
+
+0. **Decision 56**: should standout items and room photos added after approval go live without another admin review?
 
 1. **Design direction.** The owner is collecting inspiration: sites or apps they like, brand feel, any logo, colours or fonts. Agreed process:
    - The look (colours, type, logo) lives in one theme, `src/app/globals.css` plus shadcn tokens, so restyling stays cheap at any point.
-   - Layout and flow are expensive to change later, so **show rough wireframes before building each big screen**: the M4 catalogue manager and camera quick-add, the M6 booking and ticket screens, and door mode.
+   - Layout and flow are expensive to change later, so **show rough wireframes before building each big screen**: the M5 membership and checkout screens, the M6 booking and ticket screens, and door mode.
    - The owner would also like **screenshots of every built screen** (phone and desktop), seeded with realistic sales, as one page. Not done yet. A good first task, or do it alongside the M4 wireframes.
 2. Product name. It's `NEXT_PUBLIC_APP_NAME`, placeholder "Estate Sales".
 3. Who signs the condolence cards.
@@ -173,16 +176,15 @@ E2E_AUTH=1 PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --proj
 
 ## Routes built so far
 
-- **Public**: `/`, `/sales` (list and map, filters), `/sales/[slug]` (plus `opengraph-image` and `twitter-image`), `/search` (redirects to `/sales?q=`), `/sell`, `/login`, `/signup`, `/sitemap.xml`, `/robots.txt`.
+- **Public**: `/`, `/sales` (list and map, filters; paid members also get standout item results), `/sales/[slug]/items/[itemId]` (members), `/sales/[slug]` (plus `opengraph-image` and `twitter-image`), `/search` (redirects to `/sales?q=`), `/sell`, `/login`, `/signup`, `/sitemap.xml`, `/robots.txt`.
 - **Buyer**: `/me`, `/me/weekend`.
-- **Seller**: `/seller`, `/seller/onboarding/[step]`, `/seller/sales/new`, `/seller/sales/[id]/edit/[step]`.
+- **Seller**: `/seller`, `/seller/onboarding/[step]`, `/seller/sales/new`, `/seller/sales/[id]/edit/[step]` (steps include `rooms` and `pricing`), `/seller/sales/[id]/rooms/[roomId]` (plus `/items/[itemId]` and `/not-for-sale`), `/seller/sales/[id]/helpers`, `/invite/[token]`.
 - **Admin**: `/admin`, `/admin/review`, `/admin/review/[id]`, `/admin/care`.
 - **API**: `/api/sales/[id]/cover` (guest blurred cover), `/api/calendar/[id].ics` (members only), plus the auth routes.
 
 ## Not yet built
 
 - **From M3 scope, deferred** (decision 42):
-  - Catalogue filter, "most items" sort and "Full catalogue" badge → M4.
   - Saved searches and alerts → M7.
   - Weekend planner → after M6.
   - Capacity-aware "slots available" → M6.
@@ -196,28 +198,20 @@ E2E_AUTH=1 PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --proj
 - **Buyer pages**: `/how-it-works`, `/membership` (M5).
 - **Status cron**: `sales.status` never becomes `live`/`ended` yet. Public pages compute the phase from dates (decision 37); the M7 cron should update the column.
 
-## Milestone 4 (Catalogue and keep list) starting points
+## Milestone 4 in one screen (built)
 
-- Spec sections: "Item catalogue and keep list"; seller helpers under "User roles"; routes `/seller/sales/[id]/catalogue`, `/seller/sales/[id]/helpers`, `/invite/[token]`, `/sales/[slug]/items/[id]`.
-- Acceptance criteria:
-  - Keep items never appear to anyone but the seller and helpers.
-  - Paid vs free catalogue windows are enforced server-side.
-- Data model: spec tables `items`, `item_photos`, `sale_helpers`.
-- **Follow the M3 pattern**: closed tables, plus a `public_items` view (named in the spec) that gates by `member_tier()` and the clock:
-  - Paid members see items from publish (up to 7 days before the sale).
-  - Free members see them 48 h before opening.
-  - Guests see the item count and category totals only.
-  - Keep items are never shown.
-- Settings that already exist: `catalogue_public_hours` (48) and `paid_catalogue_max_days` (7).
-- **Helpers change ownership checks**:
-  - `owns_editable_sale()` and `can_read_sale()` (M2 migration) currently check `owner_id` only.
-  - Helpers may edit the listing and catalogue but not delete the sale or change ownership.
-  - Extend those functions carefully and add SQL tests.
-- **Item photos**: same pipeline as sale photos, with guest blurring. Item photos probably shouldn't be shown to guests at all, since guests see "count and category totals only".
-- **Paid catalogue search across sales**: extend `search_sales` or add `search_items`, reading `public_items`.
-- The listing wizard has no "Catalogue" step yet. Add it to `WIZARD_STEPS` in `src/lib/listing/steps.ts` (spec order: after Photos, before Buyer information); the catalogue manager itself is its own route.
-- `seller_profiles.helpers_expected` records the onboarding answer (decision 23).
-- **Before coding**: write `docs/plans/milestone-4.md` and show the owner wireframes of the catalogue manager (camera quick-add, swipe-through drafts, bulk actions, keep-list checklist).
+- **Seller flow**: Basics → Dates → Location → Entry → **Rooms and photos** → **Pricing** → Buyer information → Review. Rooms step: "which rooms?" → photo tips → checklist → each room (wide photos, optional standout items named by tag, "anything not for sale?"). Code: `src/components/wizard/steps/rooms-step.tsx`, `src/app/seller/sales/[id]/rooms/`, `src/app/seller/sales/walkthrough-actions.ts`, `src/lib/walkthrough/` (rooms, tags).
+- **Pricing**: `src/lib/listing/pricing.ts` (styles, suggested discounts, buyer sentences), `pricingSchema`, `savePricing`.
+- **Helpers**: `src/app/seller/sales/helper-actions.ts`; invite tokens are random, emailed, stored only as a sha256 hash. Helpers edit; only the owner submits, withdraws, invites or deletes.
+- **Database**: `supabase/migrations/20261208000000_walkthrough.sql` (`sale_rooms`, `items`, `item_photos`, `sale_helpers`, `public_items`, `public_rooms`, `public_item_photos`, `public_catalogue_summary`, `search_items`, pricing columns). Keep items: only `public_label` is ever exposed.
+- **Buyer side**: "Room by room" on the sale page (`src/components/discovery/room-by-room.tsx`), item pages, "Full catalogue" badge (20+), "Standout items listed" filter, "Most standout items" sort.
+- **Parked**: the item-by-item catalogue manager (swipe editor, bulk actions). Sale-day "mark sold" screen is M7 (a button exists on each item page).
+
+## Milestone 5 (Memberships) starting points
+
+- `member_tier()` decides paid from the global `founding_until` setting. M5 needs a per-user paid status (Stripe subscription) alongside the founding period; update `member_tier()` and keep every tier rule in SQL.
+- Everything gated on tier already reads `member_tier()`: address reveal, catalogue windows, item search, saved-sales limit.
+- Stripe is a paid service: confirm with the owner and plan before coding.
 
 ## Gotchas learned the hard way
 
@@ -237,3 +231,9 @@ E2E_AUTH=1 PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --proj
   - `en-AU` date formats put a comma after the weekday ("Sat, 12 Dec").
   - When checking responses for leaks, also check the **RSC payload** (request with header `RSC: 1`). Don't search for the secret itself in the page, because the results line echoes the query back.
   - A cloud container may come up without Docker or PostGIS running; see "Running it locally".
+- **New in M4:**
+  - Server components can't pass functions to client components (e.g. a `goTo` callback); pass strings.
+  - A `<form>` inside a `<p>` breaks hydration; use a `<div>`.
+  - PostgREST `insert().select().order()` fails ("column does not exist"); sort in JS.
+  - Test fixtures' sale highlights ("Teak sideboard") show on the sale page; don't reuse them as item names in leak checks.
+  - When scanning for a keep item, its id is in the URL you request, so it echoes back; scan for the note and photo path.

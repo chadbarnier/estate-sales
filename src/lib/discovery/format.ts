@@ -86,8 +86,15 @@ export function distanceLabel(km: number | null | undefined): string {
   return `About ${km} km away`;
 }
 
-export function badges(sale: Pick<PublicSale, "members_hour" | "trailer_needed" | "first_hour_minutes">): string[] {
+/** Sales with this many listed standout items get the "Full catalogue" badge. */
+export const FULL_CATALOGUE_ITEMS = 20;
+
+export function badges(
+  sale: Pick<PublicSale, "members_hour" | "trailer_needed" | "first_hour_minutes"> &
+    Partial<Pick<PublicSale, "item_count">>,
+): string[] {
   const out: string[] = [];
+  if ((sale.item_count ?? 0) >= FULL_CATALOGUE_ITEMS) out.push("Full catalogue");
   if (sale.members_hour) out.push("Members' hour");
   if (sale.trailer_needed) out.push("Trailer needed");
   return out;

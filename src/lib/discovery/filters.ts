@@ -20,6 +20,7 @@ export const SORT_OPTIONS = [
   { value: "soonest", label: "Soonest" },
   { value: "nearest", label: "Nearest" },
   { value: "newest", label: "Newest listed" },
+  { value: "most_items", label: "Most standout items" },
 ] as const;
 export type Sort = (typeof SORT_OPTIONS)[number]["value"];
 
@@ -36,6 +37,8 @@ export const ACCESS_FILTERS = [
   { value: "wheelchair", label: "Wheelchair access" },
 ] as const;
 
+export const ITEM_FILTERS = [{ value: "listed", label: "Standout items listed" }] as const;
+
 export interface SaleFilters {
   q: string;
   when: When;
@@ -50,6 +53,7 @@ export interface SaleFilters {
   payment: string[];
   entry: string[];
   access: string[];
+  items: string[];
   sort: Sort;
   view: "list" | "map";
 }
@@ -68,6 +72,7 @@ export const EMPTY_FILTERS: SaleFilters = {
   payment: [],
   entry: [],
   access: [],
+  items: [],
   sort: "soonest",
   view: "list",
 };
@@ -117,6 +122,7 @@ export function parseFilters(params: Params): SaleFilters {
     payment: pick(PAYMENT_FILTERS, all(params, "payment")),
     entry: pick(ENTRY_FILTERS, all(params, "entry")),
     access: pick(ACCESS_FILTERS, all(params, "access")),
+    items: pick(ITEM_FILTERS, all(params, "items")),
     sort: (SORT_OPTIONS.find((o) => o.value === one(params, "sort"))?.value ?? "soonest") as Sort,
     view: one(params, "view") === "map" ? "map" : "list",
   };
@@ -141,6 +147,7 @@ export function toSearchParams(f: Partial<SaleFilters>): URLSearchParams {
   for (const x of full.payment) p.append("payment", x);
   for (const x of full.entry) p.append("entry", x);
   for (const x of full.access) p.append("access", x);
+  for (const x of full.items) p.append("items", x);
   if (full.sort !== "soonest") p.set("sort", full.sort);
   if (full.view !== "list") p.set("view", full.view);
   return p;
@@ -194,6 +201,7 @@ export function activeFilterCount(f: SaleFilters): number {
     f.categories.length +
     f.payment.length +
     f.entry.length +
-    f.access.length
+    f.access.length +
+    f.items.length
   );
 }

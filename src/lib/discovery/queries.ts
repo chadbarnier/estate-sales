@@ -44,6 +44,7 @@ export async function searchSales(f: SaleFilters, opts: { limit?: number; now?: 
     p_booked_entry: f.entry.includes("booked"),
     p_walk_ins: f.entry.includes("walk_ins"),
     p_access: f.access.length ? f.access : undefined,
+    p_has_items: f.items.includes("listed"),
     p_sort: f.sort === "nearest" && !origin ? "soonest" : f.sort,
     p_limit: opts.limit ?? 60,
   });
@@ -113,6 +114,7 @@ export interface SalePhotoView {
   width: number;
   height: number;
   alt: string | null;
+  roomId: string | null;
 }
 
 /** All photos for signed-in viewers; the database returns none to guests. */
@@ -123,7 +125,7 @@ export async function salePhotos(saleId: string): Promise<SalePhotoView[]> {
   const urls = await signedPhotoUrls(data.map((p) => p.storage_path));
   return data.flatMap((p) => {
     const url = urls.get(p.storage_path);
-    return url ? [{ id: p.id, url, width: p.width, height: p.height, alt: p.alt_text }] : [];
+    return url ? [{ id: p.id, url, width: p.width, height: p.height, alt: p.alt_text, roomId: p.room_id }] : [];
   });
 }
 

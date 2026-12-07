@@ -4,12 +4,14 @@ Spec sections: "Item catalogue and keep list", "Listing creation" (Photos step, 
 
 ## Acceptance criteria (from the spec, unchanged)
 
-- [ ] Keep items never appear to anyone but the seller and helpers
-- [ ] Paid vs free catalogue windows are enforced server-side
+- [x] Keep items never appear to anyone but the seller and helpers (SQL test 40, Playwright `walkthrough.spec.ts`)
+- [x] Paid vs free catalogue windows are enforced server-side (SQL test 40 to the microsecond; Playwright for the free 48 h window)
 
 ## Status
 
-7 Dec 2026: the first plan (an item-by-item catalogue manager) was reviewed with the owner, who redirected it. This plan replaces it. Wireframes: https://claude.ai/artifact/RB3HMntPFTcYgCPbpZtruq, page "Room walkthrough (current)". The first set is kept on the page "Item manager (parked)". **Waiting on the owner's OK on the new wireframes** before building.
+7 Dec 2026: the owner approved the wireframes and copy ("fantastic, continue"). **Built.** The defaults for the room list and the discount plan (pre-filled, editable) were kept as designed. Wireframes: https://claude.ai/artifact/RB3HMntPFTcYgCPbpZtruq.
+
+Changes from this plan while building (see DECISIONS 52–58): not-for-sale labels live on `keep` items (`public_label`), not in a `sale_rooms.not_for_sale` column; dashboard room progress ("6 of 11 rooms") was not added (the checklist shows it); paid-tier Playwright checks are covered by SQL tests instead.
 
 ## Owner direction (7 Dec 2026)
 
@@ -58,12 +60,12 @@ Discount plan, suggested from the sale's days (day 1 full price, later days 25% 
 | Standout items (for sale or sold) and photos | Count and categories only   | From `opens − 48 h` | From publish, at most `opens − 7 days` | Always            |
 | Keep items, family notes, keep photos        | Never                       | Never               | Never                                  | Always            |
 
-- A "not for sale" entry is stored as two things: a public label on the room (`sale_rooms.not_for_sale`) and, if it has a photo or a family note, a private `items` row with status `keep`. The keep row is never exposed; only the label the seller typed as public is shown.
+- A "not for sale" entry is an `items` row with status `keep`: `public_label` (shown to buyers in one sentence per room), an optional private `keep_note` and optional private photos. Only the label is ever exposed.
 - Standout items are visible only once the sale is public (approved) and, for each tier, from the time in the table. `published_at` = when the item was created or the sale was approved, whichever is later.
 
 ## Database (`…_walkthrough.sql`)
 
-- **`sale_rooms`**: `id`, `sale_id`, `kind` (bedroom, living, dining, kitchen, laundry, study, garage, shed, outdoor, granny_flat, storage, other), `name` ("Bedroom 2"), `sort`, `status` (`todo` · `done` · `nothing_for_sale`), `not_for_sale text[]` (public labels, up to 10 × 60 chars). RLS: family reads and writes while the sale is editable; others read rooms of public sales through `public_rooms()`.
+- **`sale_rooms`**: `id`, `sale_id`, `kind` (bedroom, living, dining, kitchen, laundry, study, garage, shed, outdoor, granny_flat, storage, other), `name` ("Bedroom 2"), `sort`, `status` (`todo` · `done` · `nothing_for_sale`). RLS: family reads and writes while the sale is editable; others read rooms of public sales through `public_rooms()`.
 - **`sale_photos.room_id`** (nullable, `on delete set null`). Submit check becomes "5 or more photos across 2 or more rooms". Photos uploaded before M4 (no room) still count toward the 5.
 - **`items`** (spec columns, plus `room_id`, `tag`, `created_by`, `created_at`, `updated_at`); statuses `draft` · `keep` · `for_sale` · `sold`. Walkthrough items are created `for_sale` when named (else `draft`); not-for-sale entries with a photo or note are `keep`. Triggers protect `sale_id`, `published_at` and `created_at`; cap at `catalogue_max_items` (500).
 - **`item_photos`**: same as sale photos plus a 480 px `thumb_path`; up to 6 per item.

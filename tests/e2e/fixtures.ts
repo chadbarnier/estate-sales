@@ -179,6 +179,102 @@ export async function deleteSales(ids: string[]) {
   for (const id of ids) {
     const { data } = await db.storage.from("sale-photos").list(id);
     if (data?.length) await db.storage.from("sale-photos").remove(data.map((f) => `${id}/${f.name}`));
+    const { data: items } = await db
+      .from("item_photos")
+      .select("storage_path, thumb_path, items!inner(sale_id)")
+      .eq("items.sale_id", id);
+    if (items?.length)
+      await db.storage.from("sale-photos").remove(items.flatMap((p) => [p.storage_path, p.thumb_path]));
     await db.from("sales").delete().eq("id", id);
   }
+}
+
+export interface WalkthroughFixture {
+  roomIds: string[];
+  itemId: string;
+  keepId: string;
+  keepPhotoPath: string;
+}
+
+/**
+ * Two rooms over a published sale's photos, a standout item ("Rosewood bureau") in the lounge, and a
+ * not-for-sale entry with a public label, a private family note and a private photo.
+ */
+export async function addWalkthrough(
+  saleId: string,
+  keep: { label: string; note: string },
+): Promise<WalkthroughFixture> {
+  const db = adminClient();
+  const { data: rooms, error } = await db
+    .from("sale_rooms")
+    .insert([
+      { sale_id: saleId, kind: "living", name: "Lounge", sort: 10, status: "done" },
+      { sale_id: saleId, kind: "garage", name: "Garage", sort: 20, status: "done" },
+    ])
+    .select("id, sort");
+  if (error) throw error;
+  const roomIds = rooms.sort((a, b) => a.sort - b.sort).map((r) => r.id as string);
+  const { data: photos } = await db.from("sale_photos").select("id").eq("sale_id", saleId).order("sort");
+  for (const [i, p] of (photos ?? []).entries()) {
+    await db
+      .from("sale_photos")
+      .update({ room_id: roomIds[i < 3 ? 0 : 1] })
+      .eq("id", p.id);
+  }
+
+  const upload = async (path: string, seed: number) => {
+    const { error: e } = await db.storage
+      .from("sale-photos")
+      .upload(path, await phonePhoto(seed), { contentType: "image/jpeg", upsert: true });
+    if (e) throw e;
+  };
+
+  const { data: item, error: itemError } = await db
+    .from("items")
+    .insert({
+      sale_id: saleId,
+      room_id: roomIds[0],
+      title: "Rosewood bureau",
+      category: "furniture",
+      status: "for_sale",
+      price_cents: 25000,
+    })
+    .select("id")
+    .single();
+  if (itemError) throw itemError;
+  const itemPath = `${saleId}/items/${item.id}/fixture`;
+  await upload(`${itemPath}.jpg`, 7);
+  await upload(`${itemPath}-t.jpg`, 7);
+  await db.from("item_photos").insert({
+    item_id: item.id,
+    storage_path: `${itemPath}.jpg`,
+    thumb_path: `${itemPath}-t.jpg`,
+    width: 1200,
+    height: 900,
+  });
+
+  const { data: kept, error: keepError } = await db
+    .from("items")
+    .insert({
+      sale_id: saleId,
+      room_id: roomIds[0],
+      title: keep.label,
+      public_label: keep.label,
+      keep_note: keep.note,
+      status: "keep",
+    })
+    .select("id")
+    .single();
+  if (keepError) throw keepError;
+  const keepPath = `${saleId}/items/${kept.id}/fixture`;
+  await upload(`${keepPath}.jpg`, 8);
+  await upload(`${keepPath}-t.jpg`, 8);
+  await db.from("item_photos").insert({
+    item_id: kept.id,
+    storage_path: `${keepPath}.jpg`,
+    thumb_path: `${keepPath}-t.jpg`,
+    width: 1200,
+    height: 900,
+  });
+  return { roomIds, itemId: item.id, keepId: kept.id, keepPhotoPath: keepPath };
 }

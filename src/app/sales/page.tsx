@@ -9,6 +9,8 @@ import { SalesMap, type MapPin } from "@/components/discovery/sales-map";
 import { getCurrentUser } from "@/lib/auth";
 import { filtersHref, parseFilters } from "@/lib/discovery/filters";
 import { coverImages, savedSaleIds, searchSales } from "@/lib/discovery/queries";
+import { memberTier, searchItems } from "@/lib/discovery/catalogue";
+import { itemPrice } from "@/lib/discovery/catalogue-window";
 import type { PublicSale } from "@/lib/discovery/format";
 import { cn } from "@/lib/utils";
 
@@ -35,7 +37,14 @@ export default async function SalesPage({ searchParams }: PageProps<"/sales">) {
     searchSales(filters),
     savedSaleIds(user?.id ?? null),
   ]);
-  const images = await coverImages(sales, signedIn);
+  const tier = signedIn ? await memberTier() : "guest";
+  const wantsItems = Boolean(filters.q) || filters.categories.length > 0;
+  const [images, itemHits] = await Promise.all([
+    coverImages(sales, signedIn),
+    tier === "paid" && wantsItems
+      ? searchItems({ q: filters.q, categories: filters.categories, origin, radius: filters.radius })
+      : Promise.resolve([]),
+  ]);
   const mapsKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
   const showMap = filters.view === "map";
   const here = filtersHref(filters);
@@ -67,6 +76,38 @@ export default async function SalesPage({ searchParams }: PageProps<"/sales">) {
           </Button>
         </nav>
       </div>
+      {itemHits.length > 0 && (
+        <section aria-labelledby="items-heading" className="flex flex-col gap-2">
+          <h2 id="items-heading" className="font-semibold">
+            Standout items
+          </h2>
+          <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2" data-testid="item-results">
+            {itemHits.map((item) => (
+              <li key={item.id} className="w-40 shrink-0 snap-start">
+                <Link
+                  href={`/sales/${item.saleSlug}/items/${item.id}`}
+                  className="flex flex-col gap-1 rounded-lg border p-2 hover:bg-accent"
+                >
+                  {item.thumbUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
+                    <img src={item.thumbUrl} alt="" className="aspect-square w-full rounded-md object-cover" />
+                  ) : (
+                    <span className="aspect-square w-full rounded-md bg-muted" />
+                  )}
+                  <span className="font-medium">{item.title}</span>
+                  <span className="text-muted-foreground">{itemPrice(item)}</span>
+                  <span className="truncate text-sm text-muted-foreground">{item.saleTitle}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {tier === "free" && wantsItems && (
+        <p className="text-muted-foreground" data-testid="item-search-upsell">
+          Founding members can also search standout items across every sale.
+        </p>
+      )}
       {placeNotFound && (
         <p className="rounded-lg border p-3">
           We couldn&apos;t find “{filters.near}”, so distance isn&apos;t applied. Try a suburb name or postcode.

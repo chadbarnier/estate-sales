@@ -22,7 +22,12 @@ import {
   type PublicSale,
 } from "@/lib/discovery/format";
 import { directionsUrls, googleCalendarUrl, type CalendarSale } from "@/lib/discovery/calendar";
-import { ACCESS_FLAGS, CATEGORIES, PAYMENT_METHODS, PRICING_STYLES, SALE_TYPES, labelFor } from "@/lib/listing/options";
+import { ACCESS_FLAGS, CATEGORIES, PAYMENT_METHODS, SALE_TYPES, labelFor } from "@/lib/listing/options";
+import { pricingSummary } from "@/lib/listing/pricing";
+import { RoomByRoom } from "@/components/discovery/room-by-room";
+import { catalogueSummary, memberTier, publicItems, publicRooms } from "@/lib/discovery/catalogue";
+import { catalogueNotice } from "@/lib/discovery/catalogue-window";
+import { getSettings } from "@/lib/settings";
 import { displayDate } from "@/lib/time";
 
 type Props = PageProps<"/sales/[slug]">;
@@ -96,10 +101,40 @@ export default async function SalePage({ params }: Props) {
 
   const user = await getCurrentUser();
   const signedIn = Boolean(user);
-  const [photos, saved] = await Promise.all([
+  const [photos, saved, rooms, items, summary, tier, settings] = await Promise.all([
     signedIn ? salePhotos(sale.id!) : Promise.resolve([]),
     savedSaleIds(user?.id ?? null),
+    publicRooms(sale.id!),
+    signedIn ? publicItems(sale.id!) : Promise.resolve([]),
+    catalogueSummary(sale.id!),
+    memberTier(),
+    getSettings(),
   ]);
+  // With rooms, room photos appear in "Room by room"; the top gallery keeps the cover and any loose photos.
+  const roomIds = new Set(rooms.map((r) => r.id));
+  const gallery = rooms.length
+    ? photos.filter((p) => !p.roomId || !roomIds.has(p.roomId) || p.id === sale.cover_photo_id)
+    : photos;
+  const notice =
+    items.length === 0 && sale.first_opens_at
+      ? catalogueNotice({
+          tier,
+          firstOpensAt: sale.first_opens_at,
+          publicHours: settings.cataloguePublicHours,
+          paidDays: settings.paidCatalogueMaxDays,
+          timezone: sale.timezone,
+        })
+      : null;
+  const pricing = pricingSummary({
+    pricing_style: sale.pricing_style,
+    offers_welcome: Boolean(sale.offers_welcome),
+    price_cap_cents: sale.price_cap_cents,
+    bundle_deals: Boolean(sale.bundle_deals),
+    last_hour_discount_pct: sale.last_hour_discount_pct ?? 0,
+    fill_a_bag_cents: sale.fill_a_bag_cents,
+    timezone: sale.timezone,
+    days: saleDays(sale).map((d) => ({ date: d.date, closes_at: d.closes_at, discount_pct: d.discount_pct })),
+  });
   const tz = sale.timezone;
   const days = saleDays(sale);
   const address = addressState(sale, signedIn);
@@ -138,14 +173,14 @@ export default async function SalePage({ params }: Props) {
       {/* Gallery */}
       <section aria-label="Photos">
         {signedIn ? (
-          photos.length > 0 && (
+          gallery.length > 0 && (
             <ul className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-2" data-testid="gallery">
-              {photos.map((p, i) => (
+              {gallery.map((p, i) => (
                 <li key={p.id} className="w-[85%] shrink-0 snap-start sm:w-[45%] lg:w-[32%]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={p.url}
-                    alt={p.alt ?? `Photo ${i + 1} of ${photos.length}`}
+                    alt={p.alt ?? `Photo ${i + 1} of ${gallery.length}`}
                     width={p.width}
                     height={p.height}
                     loading={i < 2 ? "eager" : "lazy"}
@@ -264,6 +299,34 @@ export default async function SalePage({ params }: Props) {
             </p>
           </section>
 
+          {(rooms.length > 0 || summary.length > 0) && (
+            <RoomByRoom
+              slug={slug}
+              rooms={rooms}
+              photos={photos}
+              items={items}
+              summary={summary}
+              notice={
+                notice && (
+                  <>
+                    {notice}
+                    {tier === "guest" && (
+                      <>
+                        {" "}
+                        <Link
+                          href={`/signup?next=${encodeURIComponent(path)}`}
+                          className="font-medium text-primary underline underline-offset-4"
+                        >
+                          Create a free account
+                        </Link>
+                      </>
+                    )}
+                  </>
+                )
+              }
+            />
+          )}
+
           <section aria-labelledby="info-heading" className="flex flex-col gap-2">
             <h2 id="info-heading" className="text-lg font-semibold">
               Buyer information
@@ -272,7 +335,7 @@ export default async function SalePage({ params }: Props) {
               <Row label="Payment">
                 {(sale.payment_methods ?? []).map((p) => labelFor(PAYMENT_METHODS, p)).join(", ")}
               </Row>
-              <Row label="Pricing">{labelFor(PRICING_STYLES, sale.pricing_style)}</Row>
+              <Row label="Pricing">{pricing.join(" ")}</Row>
               <Row label="Access">{(sale.access_flags ?? []).map((a) => labelFor(ACCESS_FLAGS, a)).join(", ")}</Row>
               <Row label="Trailer">{sale.trailer_needed ? "Bring a trailer for large items" : null}</Row>
               <Row label="House rules">{sale.house_rules}</Row>

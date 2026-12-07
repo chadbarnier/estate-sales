@@ -58,7 +58,10 @@ export function PricingFields({ saved, days }: { saved: PricingSaved; days: Pric
               <span className="font-medium">
                 {s.label}
                 {"badge" in s && s.badge && (
-                  <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-sm font-normal">{s.badge}</span>
+                  <>
+                    {" "}
+                    <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-sm font-normal">{s.badge}</span>
+                  </>
                 )}
               </span>
               <span className="text-muted-foreground">{s.hint}</span>

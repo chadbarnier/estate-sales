@@ -63,7 +63,7 @@ export default async function ItemPage({ params }: PageProps<"/seller/sales/[id]
             roomId={roomId}
             itemId={itemId}
             label="Another photo of it"
-            goTo={() => `${roomPath}/items/${itemId}`}
+            goTo={`${roomPath}/items/${itemId}`}
           />
         )}
       </div>

@@ -11,6 +11,8 @@ export interface AppSettings {
   foundingUntil: string | null;
   helperInviteDays: number;
   helpersMax: number;
+  cataloguePublicHours: number;
+  paidCatalogueMaxDays: number;
 }
 
 const DEFAULTS: AppSettings = {
@@ -22,6 +24,8 @@ const DEFAULTS: AppSettings = {
   foundingUntil: null,
   helperInviteDays: 14,
   helpersMax: 10,
+  cataloguePublicHours: 48,
+  paidCatalogueMaxDays: 7,
 };
 
 /** app_settings, read once per request. */
@@ -48,6 +52,10 @@ export function parseSettings(map: Map<string, unknown>): AppSettings {
     foundingUntil: (map.get("founding_until") as string | null) ?? null,
     helperInviteDays: Number(map.get("helper_invite_days") ?? DEFAULTS.helperInviteDays) || DEFAULTS.helperInviteDays,
     helpersMax: Number(map.get("helpers_max") ?? DEFAULTS.helpersMax) || DEFAULTS.helpersMax,
+    cataloguePublicHours:
+      Number(map.get("catalogue_public_hours") ?? DEFAULTS.cataloguePublicHours) || DEFAULTS.cataloguePublicHours,
+    paidCatalogueMaxDays:
+      Number(map.get("paid_catalogue_max_days") ?? DEFAULTS.paidCatalogueMaxDays) || DEFAULTS.paidCatalogueMaxDays,
   };
 }
 

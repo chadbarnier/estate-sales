@@ -6,6 +6,7 @@ import { LocationButton } from "@/components/discovery/location-button";
 import { CATEGORIES, SALE_TYPES } from "@/lib/listing/options";
 import {
   ACCESS_FILTERS,
+  ITEM_FILTERS,
   ENTRY_FILTERS,
   PAYMENT_FILTERS,
   RADIUS_OPTIONS,
@@ -159,6 +160,7 @@ export function FiltersForm({ filters, signedIn }: { filters: SaleFilters; signe
           />
           <Options legend="Entry" name="entry" type="checkbox" options={ENTRY_FILTERS} selected={filters.entry} />
           <Options legend="Access" name="access" type="checkbox" options={ACCESS_FILTERS} selected={filters.access} />
+          <Options legend="Items" name="items" type="checkbox" options={ITEM_FILTERS} selected={filters.items} />
 
           <div className="flex flex-col gap-1">
             <label htmlFor="sales-sort" className="font-medium">

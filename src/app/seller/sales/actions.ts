@@ -241,16 +241,14 @@ export async function uploadSalePhoto(saleId: string, formData: FormData): Promi
     .from("sale_photos")
     .select("id", { count: "exact", head: true })
     .eq("sale_id", saleId);
-  const { error } = await supabase
-    .from("sale_photos")
-    .insert({
-      sale_id: saleId,
-      storage_path: path,
-      width: photo.width,
-      height: photo.height,
-      sort: count ?? 0,
-      room_id,
-    });
+  const { error } = await supabase.from("sale_photos").insert({
+    sale_id: saleId,
+    storage_path: path,
+    width: photo.width,
+    height: photo.height,
+    sort: count ?? 0,
+    room_id,
+  });
   if (error) {
     await storage.remove([path]);
     return {

@@ -26,7 +26,7 @@ export function ItemPhotoButton({
   label?: string;
   variant?: "default" | "outline" | "secondary";
   /** Where to go after the upload; defaults to the item's naming screen. */
-  goTo?: (itemId: string) => string;
+  goTo?: string;
 }) {
   const router = useRouter();
   const id = useId();
@@ -43,7 +43,7 @@ export function ItemPhotoButton({
       toast.error(result.message);
       return;
     }
-    const target = goTo ? goTo(result.itemId) : `/seller/sales/${saleId}/rooms/${roomId}/items/${result.itemId}`;
+    const target = goTo ?? `/seller/sales/${saleId}/rooms/${roomId}/items/${result.itemId}`;
     router.push(target);
     router.refresh();
   };

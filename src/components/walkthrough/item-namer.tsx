@@ -34,7 +34,10 @@ export function ItemNamer({ saleId, roomId, roomKind, roomName, itemId, saved, e
   const [showOther, setShowOther] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const { common, other } = tagsForRoom(roomKind);
+  const all = tagsForRoom(roomKind);
+  // Keep the first screen short: a dozen of the room's usual things, the rest behind "Show more".
+  const common = all.common.slice(0, 12);
+  const other = [...all.common.slice(12), ...all.other];
   const roomPath = `/seller/sales/${saleId}/rooms/${roomId}`;
 
   const choose = (t: Tag) => {
@@ -110,7 +113,7 @@ export function ItemNamer({ saleId, roomId, roomKind, roomName, itemId, saved, e
 
       <div className="flex flex-col gap-2">
         <p className="text-muted-foreground">Often found in a {roomName.toLowerCase()}</p>
-        <div className="flex flex-wrap gap-2">{(common.length ? common : other.slice(0, 12)).map(chip)}</div>
+        <div className="flex flex-wrap gap-2">{(common.length ? common : all.other.slice(0, 12)).map(chip)}</div>
         {common.length > 0 && (
           <>
             <button
@@ -119,7 +122,7 @@ export function ItemNamer({ saleId, roomId, roomKind, roomName, itemId, saved, e
               aria-expanded={showOther}
               onClick={() => setShowOther(!showOther)}
             >
-              {showOther ? "Hide things from other rooms" : "Show things from other rooms"}
+              {showOther ? "Show fewer" : "Show more things"}
             </button>
             {showOther && <div className="flex flex-wrap gap-2">{other.map(chip)}</div>}
           </>
