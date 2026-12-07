@@ -39,6 +39,10 @@ So M5 builds everything **except a Stripe account**:
   - Raw body only (signature check needs it); returns 2xx fast; failures are logged to Sentry and retried by the sender.
 - **Failed payments**: status `past_due`, `grace_until` = failure + 7 days, an in-app banner ("We couldn't take your payment…") with a link to update the card. Stripe Smart Retries do the retrying once live.
 - **Cancelling**: from `/me`, "Manage membership" opens the portal, where "Cancel" is one click (2 clicks total, the acceptance criterion). Cancellation takes effect at the end of the paid period. Lapsed members keep slots already booked (M6 rule).
+- **Changing plan** (owner, 7 Dec 2026; decision 64): only **monthly → yearly**, never yearly → monthly.
+  - Monthly → yearly: a "Switch to yearly" button on Manage membership. Stripe credits the unused part of the month and charges the rest of A$79 straight away; the year starts that day. Nothing is calculated by hand: the fake provider copies Stripe's sum (unused days × monthly price ÷ days in the month).
+  - Yearly → monthly isn't offered. This is common practice: most services either don't offer it or only switch at the end of the year, with no part refund. A yearly member who wants monthly turns off renewal and joins monthly when the year ends. In their first 14 days the normal annual refund covers a mistake.
+  - With Stripe: plan switching in Stripe's Customer Portal is **turned off** (it would let yearly members pick monthly); our own button calls Stripe's subscription update with prorations on. Cancel, update card and receipts stay in the Stripe portal.
 - **Promo codes**: see "Promo codes: recommendation" below.
 - **Server routes** (spec): `POST /api/stripe/checkout`, `POST /api/stripe/portal`, `POST /api/stripe/webhook`. With the fake provider, checkout and portal redirect to `/billing/test/checkout` and `/billing/test/portal`.
 
@@ -50,7 +54,7 @@ So M5 builds everything **except a Stripe account**:
 - **Paywall states across the app**, each with one plain upsell line (no urgency, kind tone):
   - standout items before the free window (M4 notice gets an "upgrade" link);
   - item search across sales (M4 "Founding members can also search…" line);
-  - saved sales past 10;
+  - saved sales past 3 (was 10; decision 63);
   - later milestones: members' hour booking (M6), saved searches and keyword alerts (M7), weekend planner (after M6).
 - Admin: a member's billing status on the user page (when admin users exist) and a fake-provider "advance the clock" tool for test environments only.
 
@@ -78,7 +82,7 @@ So M5 builds everything **except a Stripe account**:
 
 1. Create the Stripe account (Australia), add the ABN, register for GST in Stripe Tax.
 2. Create the product and two AUD prices (monthly A$8, annual A$79, tax-inclusive), turn on the 14-day trial setting.
-3. Configure the Customer Portal (cancel, switch plan, update card, invoices) and Smart Retries.
+3. Configure the Customer Portal (cancel at period end, update card, invoices; **plan switching off**) and Smart Retries.
 4. Add the webhook endpoint `https://<site>/api/stripe/webhook` with the events listed above.
 5. Put the keys and price ids into the hosting env vars (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_ANNUAL`), set `BILLING_PROVIDER=stripe`.
 6. Re-run the membership tests against Stripe test mode, then switch to live keys.

@@ -26,7 +26,7 @@ export default async function MyWeekendPage() {
   const sales = rows ?? [];
   const images = await coverImages(sales, true);
   const groups = groupByDay(sales, (s) => saleDays(s).map((d) => d.date));
-  const limit = typeof limitSetting?.value === "number" ? limitSetting.value : 10;
+  const limit = typeof limitSetting?.value === "number" ? limitSetting.value : 3;
 
   return (
     <PageShell className="flex flex-col gap-6">

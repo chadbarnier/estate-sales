@@ -35,7 +35,7 @@ Deferred, because the data doesn't exist yet:
 - **`public_sale_photos(sale_id)`**: photo paths for signed-in callers on a public sale; empty for guests.
 - **`search_sales(...)`**: keyword, date range, open now, distance (5/10/25/50 km), type, categories, payment, booked entry, walk-ins, access; sort soonest / nearest / newest. Reads `public_sales` for gating. Distance always uses the **fuzzed** point, rounded to whole km. Returns ids, distance and rank; the app then reads the rows from `public_sales`.
 - `sales.search_tsv`: generated column (English stemming; title A, highlights + categories B, description C) with a GIN index, plus trigram index on title for typos.
-- **`saved_sales`**: owner-only RLS; only public sales can be saved; free members up to `saved_sales_free_limit` (10, app setting), paid unlimited (trigger).
+- **`saved_sales`**: owner-only RLS; only public sales can be saved; free members up to `saved_sales_free_limit` (10, app setting; 3 from decision 63), paid unlimited (trigger).
 - `member_tier()` as above.
 
 ## App

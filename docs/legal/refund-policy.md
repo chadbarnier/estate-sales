@@ -38,6 +38,11 @@ If you joined during our founding period, you have paid features for free until 
 - **Monthly plan**: we don't refund part-months. When you cancel, you keep access until the end of the month you've paid for.
 - After the 14 days, annual payments aren't refunded if you simply change your mind, but you keep access until the end of your year.
 
+**Changing plan**
+
+- **Monthly to yearly**: you can switch any time in **Manage membership**. We take off the unused part of your current month and you pay the rest of the yearly price that day. Your year starts from the day you switch. The 14-day refund below applies to that payment.
+- **Yearly to monthly**: you can't switch part-way through a year. Turn off renewal in **Manage membership** and join monthly when your year ends, or, within 14 days of a yearly payment, ask for it to be refunded.
+
 **Reminders before renewals**
 
 - **Annual plan**: we'll email you **14 days** before your membership renews, with the date and the amount.
@@ -90,17 +95,18 @@ _Last updated: [date]_
 
 ### Choices made in this draft (change any of them)
 
-| Choice                                                                | Why                                                                                                                                       |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 14-day free trial, card required, reminder 3 days before it ends      | Spec. The reminder avoids surprise charges, the main complaint about trials.                                                              |
-| Monthly: no refunds for part-months                                   | Standard, simple, and the amount is small. Cancelling stops the next charge straight away.                                                |
-| Annual: full refund within 14 days of each charge, including renewals | Renewals are the charge people most often forget. A 14-day window, plus a reminder 14 days before, removes most disputes and chargebacks. |
-| No partial refunds of annual plans after 14 days (change of mind)     | Simple and common. The ACL still requires refunds where we're at fault.                                                                   |
-| Refund the unused part of an annual plan when a member dies           | Fits the product's bereavement care. Costs very little.                                                                                   |
-| Hardship case by case                                                 | Gives support staff room to be kind without promising a rule.                                                                             |
-| 30 days' notice of price changes, applying at the next renewal        | Avoids unfair contract terms problems.                                                                                                    |
-| Sale purchases are excluded                                           | We never take payment for items, so we can't refund them. This must also be clear in the terms.                                           |
-| Promo free months have no cash value                                  | Standard.                                                                                                                                 |
+| Choice                                                                              | Why                                                                                                                                       |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 14-day free trial, card required, reminder 3 days before it ends                    | Spec. The reminder avoids surprise charges, the main complaint about trials.                                                              |
+| Monthly: no refunds for part-months                                                 | Standard, simple, and the amount is small. Cancelling stops the next charge straight away.                                                |
+| Annual: full refund within 14 days of each charge, including renewals               | Renewals are the charge people most often forget. A 14-day window, plus a reminder 14 days before, removes most disputes and chargebacks. |
+| No partial refunds of annual plans after 14 days (change of mind)                   | Simple and common. The ACL still requires refunds where we're at fault.                                                                   |
+| Refund the unused part of an annual plan when a member dies                         | Fits the product's bereavement care. Costs very little.                                                                                   |
+| Hardship case by case                                                               | Gives support staff room to be kind without promising a rule.                                                                             |
+| 30 days' notice of price changes, applying at the next renewal                      | Avoids unfair contract terms problems.                                                                                                    |
+| Sale purchases are excluded                                                         | We never take payment for items, so we can't refund them. This must also be clear in the terms.                                           |
+| Promo free months have no cash value                                                | Standard.                                                                                                                                 |
+| Monthly → yearly only, with Stripe's automatic credit; no yearly → monthly mid-year | Owner (7 Dec). No hand-worked part refunds. Common practice, and the 14-day window covers people who picked yearly by mistake.            |
 
 ### Still to decide
 
