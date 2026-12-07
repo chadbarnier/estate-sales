@@ -9,7 +9,7 @@ Spec sections: "Membership tiers and permissions", "Payments and subscriptions",
 
 ## Status
 
-7 Dec 2026: plan written. **Not started.** Next: wireframes of the membership, checkout, `/me` billing and paywall screens for the owner, then build.
+7 Dec 2026: plan written; wireframes (11 screens) on the design canvas, page "Memberships (M5)": https://claude.ai/artifact/RB3HMntPFTcYgCPbpZtruq. **Waiting for the owner's approval of the wireframes and the refund policy draft before building.**
 
 ## Owner direction (7 Dec 2026)
 
@@ -26,7 +26,7 @@ So M5 builds everything **except a Stripe account**:
 
 ## How membership will work
 
-- **Plans** (config, not code; `app_settings`): monthly A$8, annual A$79, GST-inclusive, 14-day free trial with a card required. One trial per person, tracked by user id and card fingerprint (the fake provider makes a fingerprint from the test card number).
+- **Plans** (config, not code; `app_settings`): monthly A$8, annual A$79 ("incl. GST" only once `gst_registered` is on), 14-day free trial with a card required. One trial per person, tracked by user id and card fingerprint (the fake provider makes a fingerprint from the test card number).
 - **Founding members**: while `founding_until` is today or later, every signed-in user is paid (unchanged). After it passes, a one-time offer screen (`founding_offer_seen_at` on the profile).
 - **Who is paid** stays decided in one place, `member_tier()`, in SQL:
   - `paid` if founding period, or a subscription that is `trialing` or `active`, or `past_due` with `grace_until` in the future (7 days, `payment_grace_days`);
@@ -39,7 +39,7 @@ So M5 builds everything **except a Stripe account**:
   - Raw body only (signature check needs it); returns 2xx fast; failures are logged to Sentry and retried by the sender.
 - **Failed payments**: status `past_due`, `grace_until` = failure + 7 days, an in-app banner ("We couldn't take your payment…") with a link to update the card. Stripe Smart Retries do the retrying once live.
 - **Cancelling**: from `/me`, "Manage membership" opens the portal, where "Cancel" is one click (2 clicks total, the acceptance criterion). Cancellation takes effect at the end of the paid period. Lapsed members keep slots already booked (M6 rule).
-- **Promo codes**: Stripe coupons once live; the fake checkout accepts a configurable test code (e.g. `TEST3MONTHS`).
+- **Promo codes**: see "Promo codes: recommendation" below.
 - **Server routes** (spec): `POST /api/stripe/checkout`, `POST /api/stripe/portal`, `POST /api/stripe/webhook`. With the fake provider, checkout and portal redirect to `/billing/test/checkout` and `/billing/test/portal`.
 
 ## Screens (wireframes first)
@@ -67,7 +67,7 @@ So M5 builds everything **except a Stripe account**:
 | Failed payments                             | 7-day grace, banner, Smart Retries when live.                                                                                                                                                                                                                                                  |
 | GST and tax invoices                        | Prices GST-inclusive; Stripe Tax and tax invoices once live. **Needs an ABN and GST registration** (owner).                                                                                                                                                                                    |
 | Australian Consumer Law                     | Clear price, period, auto-renewal and cancel wording before paying; cancel as easy as sign-up; trial-ending reminder email 3 days before (`customer.subscription.trial_will_end`).                                                                                                             |
-| Refunds                                     | Policy needed for the terms page (owner/legal). Default: no partial refunds; cancel stops the next renewal.                                                                                                                                                                                    |
+| Refunds                                     | Drafted in `docs/legal/refund-policy.md`: monthly no part-months; annual full refund within 14 days of each charge; ACL remedies; bereavement refunds. Needs legal review.                                                                                                                     |
 | Account deletion                            | Cancels any subscription first; billing records kept as required for tax.                                                                                                                                                                                                                      |
 | Privacy                                     | No card data ever touches our servers (Stripe Checkout hosts it; the fake takes a test number only). Card fingerprint stored hashed.                                                                                                                                                           |
 | Founding period ends                        | One-time offer screen; nobody loses booked slots.                                                                                                                                                                                                                                              |
@@ -83,8 +83,32 @@ So M5 builds everything **except a Stripe account**:
 5. Put the keys and price ids into the hosting env vars (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_ANNUAL`), set `BILLING_PROVIDER=stripe`.
 6. Re-run the membership tests against Stripe test mode, then switch to live keys.
 
+## GST, ABN and refunds (owner, 7 Dec 2026)
+
+- **No ABN or GST registration yet.** Built for both states with one setting, `gst_registered` (false now):
+  - false: prices read "A$8 a month" with no GST wording; emails are receipts, not tax invoices.
+  - true: "incl. GST" wording, tax invoices through Stripe Tax.
+  - GST registration is required at A$75,000 a year turnover and needs an ABN; voluntary before that. Stripe will also ask for business details at sign-up, so the ABN is worth getting before the Stripe step.
+- **Refund policy**: drafted in `docs/legal/refund-policy.md` (for legal review). Its numbers are settings: `trial_days`, `trial_reminder_days`, `annual_refund_window_days`, `renewal_reminder_days`, `price_change_notice_days`. M5 adds the `/refunds` page, the reminder emails and an admin refund action that goes through the provider.
+
+## Promo codes: recommendation
+
+None exist yet. Suggested approach:
+
+- **At launch, no codes are needed**: the founding-member period gives everyone paid features free.
+- **After the founding period, three kinds:**
+  1. **Partner codes** (funeral homes, aged care, removalists, real estate agents): "3 months free" for people they refer. Each code links to a `referral_partners` row (spec table) so we can see which partners bring members.
+  2. **Sale codes**: printed on a sale's signage and share kit (M7), e.g. "first month free". Shows which sales bring in members.
+  3. **One-off goodwill codes** made by an admin for a single person (complaints, win-backs).
+- **Rules**, to keep them simple and clear under consumer law:
+  - free months only at first (no percentage discounts);
+  - one code per account, and a code **replaces** the free trial rather than adding to it; a card is still required, and the trial-ending style reminder is sent before the first charge;
+  - every code has an expiry date and an optional cap on uses;
+  - no cash value.
+- **Built in M5**: a `promo_codes` table (code, free months, expiry, max uses, partner, active) that mirrors Stripe promotion codes, support in the checkout (fake provider honours it now; Stripe coupons later), and a small admin page to create and pause codes. Test codes are seeded in development only.
+
 ## Open questions for the owner
 
-- Refund policy wording for the terms page.
-- Is there an ABN / GST registration yet (needed before live payments, not before building)?
-- Test codes: which promo codes to mimic (e.g. a funeral-home partner's "3 months free").
+- Review the refund policy draft and its "still to decide" list (`docs/legal/refund-policy.md`).
+- Confirm the promo code approach above.
+- ABN and GST registration: not set up yet (7 Dec); not needed to build.

@@ -47,7 +47,10 @@ The `iphone` (WebKit) project runs in CI only, because the WebKit download is bl
 None of these block M5 planning.
 
 0. **Decision 59**: tell us when to stop reviewing new listings (the owner suggested after the first 30 to 50 sales); a settings switch will be added then.
-1. Stripe: account, ABN and GST registration, refund policy (decision 60, M5 plan). Not needed to build M5.
+1. **M5 wireframes** (canvas page "Memberships (M5)", same link as M4): approve before building.
+   - **Refund policy draft** `docs/legal/refund-policy.md`: review its "Still to decide" list; needs a lawyer before launch.
+   - **Promo codes**: confirm the approach in the M5 plan (none at launch; partner, sale and goodwill codes later, free months only).
+   - Stripe account, ABN and GST registration: not set up (7 Dec). Not needed to build M5 (decisions 60, 61).
 
 2. **Design direction.** The owner is collecting inspiration: sites or apps they like, brand feel, any logo, colours or fonts. Agreed process:
    - The look (colours, type, logo) lives in one theme, `src/app/globals.css` plus shadcn tokens, so restyling stays cheap at any point.
