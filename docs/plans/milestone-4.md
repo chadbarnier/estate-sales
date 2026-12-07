@@ -1,77 +1,92 @@
-# Milestone 4 — Catalogue and keep list
+# Milestone 4 — Room walkthrough, standout items and keep list
 
-Spec sections: "Item catalogue and keep list", "User roles" (seller helper), "Membership tiers and permissions" (catalogue rows), "Data model" (`items`, `item_photos`, `sale_helpers`, `public_items`), "Routes" (`/seller/sales/[id]/catalogue`, `/seller/sales/[id]/helpers`, `/invite/[token]`, `/sales/[slug]/items/[id]`, `/search` items for paid members).
+Spec sections: "Item catalogue and keep list", "Listing creation" (Photos step, pricing_style, day discounts), "User roles" (seller helper), "Membership tiers and permissions" (catalogue rows), "Data model" (`items`, `item_photos`, `sale_helpers`, `public_items`), "Routes" (`/seller/sales/[id]/helpers`, `/invite/[token]`, `/sales/[slug]/items/[id]`, `/search` items for paid members).
 
-## Acceptance criteria
+## Acceptance criteria (from the spec, unchanged)
 
 - [ ] Keep items never appear to anyone but the seller and helpers
 - [ ] Paid vs free catalogue windows are enforced server-side
 
 ## Status
 
-Plan written 7 Dec 2026. **Wireframes waiting on the owner** (https://claude.ai/artifact/RB3HMntPFTcYgCPbpZtruq) before the catalogue manager, quick-add and buyer catalogue screens are built. The database layer doesn't depend on layout, so it can start first.
+7 Dec 2026: the first plan (an item-by-item catalogue manager) was reviewed with the owner, who redirected it. This plan replaces it. Wireframes: https://claude.ai/artifact/RB3HMntPFTcYgCPbpZtruq, page "Room walkthrough (current)". The first set is kept on the page "Item manager (parked)". **Waiting on the owner's OK on the new wireframes** before building.
 
-## Scope
+## Owner direction (7 Dec 2026)
 
-In: item CRUD with 1–6 photos, camera quick-add, swipe-through draft editor, bulk actions (room, category, keep, publish, delete), keep list with notes and the pre-publish checklist (with "email helpers a link to review"), mark sold, helpers (invite by email, accept, remove, leave), catalogue visibility windows, buyer catalogue on the sale page, item detail page, paid catalogue search, and the M3 deferrals: "Has catalogue" filter, "Most items" sort, "Full catalogue" badge (20+ items).
+Most families won't list items one by one. The listing is built from a **room-by-room walkthrough** that scales with effort:
 
-Not in M4: SMS invites (SMS is off until Twilio is approved; email only), sale-day mode page (M7; one-tap "Sold" is in the catalogue manager now), keyword item alerts (M7), reports button on items (admin work still to place).
+1. **Minimum viable listing**: wide photos of each room, plus dates, location and a pricing style. At least **5 photos across 2 or more rooms** (owner chose this; same minimum as the spec, now spread over rooms).
+2. **Standout items (optional)**: in each room, photos of anything special. Each one is tagged with the room it was taken in, and named in one tap from a list of common items sorted for that room.
+3. **Not for sale**: an estate sale assumes everything is for sale. Each room asks "Is anything in here not for sale?" Buyers see a **public note** ("Everything in the lounge is for sale except the sewing machine and the piano"); the family's reason ("Sarah wants this") stays private.
+4. **Pricing questionnaire** at the end, with a suggested discount plan.
 
-## Item lifecycle
+The item-by-item manager (swipe editor, bulk actions, Sold/Keep tabs) is **parked**, not built in M4 (owner: "walkthrough only for now").
 
-`draft` → `for_sale` (published) → `sold`, and `keep` from any state except `sold`.
+## Walkthrough flow (replaces the wizard's Photos step)
 
-- **Draft**: created by quick-add (one per photo) or "Add item". Seen only by the family.
-- **For sale**: the seller publishes drafts, one at a time or "Publish all ready" (ready = title, category and a photo). `published_at` is set the first time an item becomes for sale and doesn't move after that.
-- **Keep**: with an optional note ("Sarah wants this"). Never public, never counted, never searchable outside the family.
-- **Sold**: one tap, reversible. Stays visible to buyers with a "Sold" overlay, sorted to the bottom.
-- The first time a sale's items are published, the seller sees the keep checklist: "X items are marked Keep, Y are for sale. Has everyone had a chance to look?", with "Email helpers a link to review" and "Publish now".
+Wizard steps become: Basics → Dates and hours → Location → Entry times → **Rooms and photos** → **Pricing** → Buyer information → Review and submit. The Pricing step moves out of Buyer information; day discounts move out of Dates and hours.
 
-## Who sees which items (server-side, in `public_items`)
+1. **Which rooms?** Counts for bedrooms, living areas and dining areas; checkboxes for kitchen, laundry, study, garage, shed, garden or patio, granny flat, attic or storage, other. This creates the room checklist, which can be renamed, added to and reordered later.
+2. **Photo tips**, once: daylight and lights on, phone sideways, from the doorway, one or two wide shots per room, then anything special up close.
+3. **Room checklist** with progress and "Finish later". Each room is not started, done, or "nothing for sale here".
+4. **In a room**: (1) wide photos, (2) standout items (optional), (3) not for sale? "All for sale" or "Yes, some things".
+5. **Name a standout item**: the photo, a text box, and common-item tags for that room first ("Show things from other rooms" for the rest), plus an optional price. A tag gives the item its name and category. "Save, take another" keeps the camera going.
+6. **Not for sale**: each entry has a public label ("Sewing machine"), an optional photo, and an optional private family note.
 
-Only items with status `for_sale` or `sold`, on a sale that's in `public_sales` (approved, and the page still up). Let `opens` = first day's opening.
+## Pricing (research summary)
 
-| Caller            | Sees for-sale and sold items from                                                       |
-| ----------------- | --------------------------------------------------------------------------------------- |
-| Paid member       | `published_at`, but not earlier than `opens − paid_catalogue_max_days` (7)              |
-| Free member       | `opens − catalogue_public_hours` (48), and only once published                          |
-| Guest             | Never. Gets the item count and category totals only, from `public_catalogue_summary()`. |
-| Family and admins | Everything, including drafts and keep, through the tables (RLS)                         |
+Common estate sale practice ([estatesales.org](https://estatesales.org/university/estate-sale-discounts/), [estatesales.net](https://www.estatesales.net/help/estate-sale-pricing)): full price on day 1, around 25% off on day 2 and 50% on the last day. Bundle deals on the last day are common. Discounts are often decided on what's left. Garage-sale extras like "fill a bag" suit the final hours.
 
-- Guest counts include published items only (for sale + sold), from the start of the paid window. Keep and draft items are never counted.
-- Item photos: none for guests. Members get signed URLs only for items `public_items` returns them, through `public_item_photos(item_id)`.
-- After the sale ends, items stay visible as long as the sale page is up (30 days), like the sale itself.
+The questionnaire offers four styles (`sales.pricing_style`):
 
-## Database (`…_catalogue.sql`)
+| Style                   | Buyers see                                                   | Extra field               |
+| ----------------------- | ------------------------------------------------------------ | ------------------------- |
+| Priced, getting cheaper | "Priced. Sunday 25% off, half price from 1 pm."              | per-day discount (exists) |
+| Everything must go      | "Everything must go: low prices, happy to deal."             |                           |
+| Nothing over $X         | "Nothing over $50 (a few special things priced separately)." | `price_cap_cents`         |
+| Make an offer           | "No price tags: make an offer."                              |                           |
 
-- **`sale_helpers`**: `sale_id`, `invited_email` (primary key together, as in the spec), `user_id` (set on accept), `invited_by`, `token_hash` (sha256; the raw token only goes in the email), `expires_at` (14 days), `status` (`invited` · `active` · `removed`), `created_at`, `accepted_at`. RLS: family reads; owner invites and removes; a helper can remove themself. Accepting goes through `accept_helper_invite(token)` (security definer).
-- **Invite acceptance**: the signed-in account's email must match the invited email. If it doesn't, the page says which address the invite was sent to (masked) and asks them to sign in with it or ask the seller to re-invite. Protects the keep list if a link is forwarded.
-- **Ownership functions** (M2): `owns_editable_sale()` and `can_read_sale()` also accept active helpers. Add `is_sale_family(sale_id)` (owner or active helper). Add a helpers' update policy on `sales`. Owner-only: deleting the sale, submit / withdraw review, inviting and removing helpers, and `seller_profiles` (bereavement details stay with the owner). `protect_sale_columns` already blocks changing `owner_id`. SQL tests for every one of these.
-- **`items`**: spec columns plus `created_by`, `created_at`, `updated_at`, `thumb_photo_id`. `search_tsv` generated (title A, category B, description C), GIN and trigram indexes. RLS: family reads and writes while the sale is editable (draft, in review, scheduled, live); admins read. Triggers protect `sale_id`, `published_at`, `created_at`; set `published_at` on first publish; refuse `for_sale` without title, category and a photo; cap items per sale at `catalogue_max_items` (500).
-- **`item_photos`**: `id`, `item_id`, `storage_path`, `thumb_path` (480 px), `width`, `height`, `sort`. Max 6 per item (trigger). Same rules as sale photos: private bucket, only the server writes, sharp strips EXIF and GPS.
-- **`public_items` view**: select-only, owner's rights, gated as in the table above. Columns: id, sale_id, title, description, category, room, price_cents, make_offer, condition, dimensions, sold flag, published_at, sort.
-- **`public_catalogue_summary(sale_id)`**: item count and per-category totals, for everyone.
-- **`search_items(q, …)`**: paid members only (returns nothing for others). Reads `public_items`; keyword, category, distance to the fuzzed sale point, upcoming sales only.
-- `search_sales()`: add `has_catalogue` filter and `most_items` sort; `public_sales` gets `item_count`.
-- Settings: `catalogue_max_items` (500), `helper_invite_days` (14). `catalogue_public_hours` and `paid_catalogue_max_days` already exist.
+Discount plan, suggested from the sale's days (day 1 full price, later days 25% off, the last day 50% off if there are 3+ days), all editable. Optional extras: **half price in the last hour** of the last day (`last_hour_discount_pct`), **bundle deals welcome** (`bundle_deals`), **fill a bag** at the end (`fill_a_bag_cents`). Existing `priced` / `offers_welcome` values map to "Priced, getting cheaper", with `offers_welcome` kept as a flag.
 
-## App
+## Who sees what (server-side)
 
-- **Wizard**: new "Catalogue" step after Photos. Optional; shows item counts and links to the catalogue manager.
-- **`/seller/sales/[id]/catalogue`**: tabs All · Drafts · For sale · Keep · Sold; big "Add items with camera" button; list of items with thumbnail, title, price, status; select mode with a bottom bar for bulk actions.
-- **Quick-add**: `<input type="file" accept="image/*" capture="environment" multiple>`. Each photo uploads in order (with retry) and becomes a draft. Then "Add details" opens the swipe-through editor.
-- **Swipe-through editor**: one draft per screen, big photo, title, price or "make an offer", category and room (both remember the last value), Keep toggle and note. Swipe or "Next" saves. Items with no price show "Price on the day" to buyers (prices are optional).
-- **Item edit page**: all fields, up to 6 photos, reorder, delete.
-- **`/seller/sales/[id]/helpers`**: invite by email, list with status, resend, remove. Copy follows the seller mode (bereavement wording).
-- **`/invite/[token]`**: explains what helpers can do, sign in or sign up, accept.
-- **Seller dashboard**: sales where you're a helper appear alongside your own, marked "Helping".
-- **Sale page**: catalogue section. Guests: count and category totals with a sign-up prompt. Free members before their window: same, plus "Catalogue opens to members on Thu 10 Dec at 9 am. Paid members can see it now." Paid / in window: grid with photos, filter by category and room, sold at the bottom.
-- **`/sales/[slug]/items/[id]`**: photos, title, price, condition, dimensions, room, sale link. Not found (404) if `public_items` doesn't return it; guests are sent to sign in. Not indexed.
-- **Search**: `/sales?q=` shows matching items above sales for paid members; free members see a one-line upsell.
-- **Browse**: "Has catalogue" filter, "Most items" sort, "Full catalogue" badge.
+| Data                                         | Guest                       | Free member         | Paid member                            | Family and admins |
+| -------------------------------------------- | --------------------------- | ------------------- | -------------------------------------- | ----------------- |
+| Rooms (names, order)                         | Yes                         | Yes                 | Yes                                    | Yes               |
+| Room (wide) photos                           | As today: one blurred cover | All                 | All                                    | All               |
+| Public "not for sale" labels                 | Yes                         | Yes                 | Yes                                    | Yes               |
+| Standout items (for sale or sold) and photos | Count and categories only   | From `opens − 48 h` | From publish, at most `opens − 7 days` | Always            |
+| Keep items, family notes, keep photos        | Never                       | Never               | Never                                  | Always            |
+
+- A "not for sale" entry is stored as two things: a public label on the room (`sale_rooms.not_for_sale`) and, if it has a photo or a family note, a private `items` row with status `keep`. The keep row is never exposed; only the label the seller typed as public is shown.
+- Standout items are visible only once the sale is public (approved) and, for each tier, from the time in the table. `published_at` = when the item was created or the sale was approved, whichever is later.
+
+## Database (`…_walkthrough.sql`)
+
+- **`sale_rooms`**: `id`, `sale_id`, `kind` (bedroom, living, dining, kitchen, laundry, study, garage, shed, outdoor, granny_flat, storage, other), `name` ("Bedroom 2"), `sort`, `status` (`todo` · `done` · `nothing_for_sale`), `not_for_sale text[]` (public labels, up to 10 × 60 chars). RLS: family reads and writes while the sale is editable; others read rooms of public sales through `public_rooms()`.
+- **`sale_photos.room_id`** (nullable, `on delete set null`). Submit check becomes "5 or more photos across 2 or more rooms". Photos uploaded before M4 (no room) still count toward the 5.
+- **`items`** (spec columns, plus `room_id`, `tag`, `created_by`, `created_at`, `updated_at`); statuses `draft` · `keep` · `for_sale` · `sold`. Walkthrough items are created `for_sale` when named (else `draft`); not-for-sale entries with a photo or note are `keep`. Triggers protect `sale_id`, `published_at` and `created_at`; cap at `catalogue_max_items` (500).
+- **`item_photos`**: same as sale photos plus a 480 px `thumb_path`; up to 6 per item.
+- **`public_items` view** and **`public_item_photos(item_id)`**: gated as above. **`public_catalogue_summary(sale_id)`**: count and per-category totals.
+- **`search_items(...)`**: paid members only; keyword over standout items.
+- **Pricing columns on `sales`**: `pricing_style` gains `everything_must_go` and `price_cap`; new `price_cap_cents`, `offers_welcome`, `bundle_deals`, `last_hour_discount_pct`, `fill_a_bag_cents`. Exposed through `public_sales`.
+- **Helpers** (`sale_helpers`, invite by email, accept, remove) and the ownership changes to `owns_editable_sale()` / `can_read_sale()`: helpers can do the walkthrough and edit the listing; only the owner deletes, submits, invites, or sees `seller_profiles`. An invite must be accepted by an account with the invited email; invites last 14 days.
+- **Tag library**: `src/lib/walkthrough/tags.ts`, a list of about 150 common items, each with a category and the room kinds it's common in. It's in code, not `app_settings`, because it's content rather than a setting.
+- Settings: `catalogue_max_items` (500), `helper_invite_days` (14), `min_listing_photos` (5), `min_listing_rooms` (2).
+
+## Other app changes
+
+- **Review and submit**: the keep check from the spec. "3 things are marked not for sale. Has everyone in the family had a chance to look?", with "Email helpers a link to review".
+- **Sale page**: pricing summary; "Room by room" (wide photos, the public not-for-sale line, standout items or the locked notice); `/sales/[slug]/items/[id]` for standout items.
+- **Browse**: "Full catalogue" badge at 20+ standout items, "Has standout items" filter, "Most items" sort. Paid search shows matching standout items.
+- **Seller dashboard**: walkthrough progress ("6 of 11 rooms"); sales you help with, marked "Helping".
+
+## Not in M4
+
+The item-by-item manager (parked by the owner), SMS invites, sale-day "mark sold" screen (M7; the status exists), keyword item alerts (M7).
 
 ## Tests
 
-- SQL: keep and draft items invisible through `public_items`, `public_catalogue_summary`, `search_items` and `public_item_photos` for guest, free, paid and other sellers; window boundaries to the microsecond for paid (7 days, and `published_at`) and free (48 h); helpers can edit listing and items but not delete the sale, submit, invite or read `seller_profiles`; removed helpers lose access; invite email must match; expired tokens fail; item and photo limits; `published_at` fixed after first publish.
-- Vitest: catalogue window helper and wording, ready-to-publish rules, invite token hashing, copy rules for bereavement mode.
-- Playwright: the two acceptance criteria (scanning HTML, RSC payloads and direct REST calls for a keep item's title and photo path as guest, free, paid and another seller; free member before and after the 48 h mark with a fake clock), quick-add on the Android viewport, bulk actions, keep checklist, helper invite → accept → edit.
+- SQL: keep rows and family notes invisible to guest, free, paid and other sellers through every view and function; public not-for-sale labels visible; standout items' window boundaries for paid (publish, 7 days) and free (48 h) to the microsecond; helpers' rights and limits; invite email match and expiry; "5 photos across 2 rooms" submit rule; pricing column checks.
+- Vitest: room checklist generation, tag sorting by room, suggested discount plan, buyer pricing wording (and bereavement copy rules), catalogue window wording.
+- Playwright (Android first): walkthrough from rooms to submit with pause and resume; not-for-sale entry with a private note, then scan HTML, RSC payload and direct REST calls as guest, free and paid for the note and keep photo path; free member before and after the 48 h mark with a fake clock; helper invite → accept → add a room photo.
