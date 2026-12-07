@@ -9,6 +9,8 @@ export interface AppSettings {
   conciergeEnabled: boolean;
   supportContact: { phone: string | null; email: string | null; hours: string | null };
   foundingUntil: string | null;
+  helperInviteDays: number;
+  helpersMax: number;
 }
 
 const DEFAULTS: AppSettings = {
@@ -18,6 +20,8 @@ const DEFAULTS: AppSettings = {
   conciergeEnabled: false,
   supportContact: { phone: null, email: null, hours: null },
   foundingUntil: null,
+  helperInviteDays: 14,
+  helpersMax: 10,
 };
 
 /** app_settings, read once per request. */
@@ -42,6 +46,8 @@ export function parseSettings(map: Map<string, unknown>): AppSettings {
       hours: contact.hours ?? null,
     },
     foundingUntil: (map.get("founding_until") as string | null) ?? null,
+    helperInviteDays: Number(map.get("helper_invite_days") ?? DEFAULTS.helperInviteDays) || DEFAULTS.helperInviteDays,
+    helpersMax: Number(map.get("helpers_max") ?? DEFAULTS.helpersMax) || DEFAULTS.helpersMax,
   };
 }
 

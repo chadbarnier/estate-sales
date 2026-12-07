@@ -997,3 +997,79 @@ revoke all on function public.search_sales(text, date, date, boolean, double pre
   text[], text[], text[], boolean, boolean, text[], text, int, int, boolean) from public;
 grant execute on function public.search_sales(text, date, date, boolean, double precision, double precision, int,
   text[], text[], text[], boolean, boolean, text[], text, int, int, boolean) to anon, authenticated, service_role;
+
+-- ---------------------------------------------------------------------------
+-- Day discounts now live in the Pricing step: saving dates keeps them unless given
+-- ---------------------------------------------------------------------------
+create or replace function public.save_sale_days(p_sale_id uuid, p_days jsonb)
+returns void
+language plpgsql
+set search_path = ''
+as $$
+declare
+  tz text;
+  first_date date;
+  d jsonb;
+  v_date date;
+  v_open timestamptz;
+  v_close timestamptz;
+begin
+  if not public.owns_editable_sale(p_sale_id) then
+    raise exception 'You can''t change this sale right now.' using errcode = '42501';
+  end if;
+  if jsonb_typeof(p_days) <> 'array' or jsonb_array_length(p_days) not between 1 and 4 then
+    raise exception 'A sale has one to four days.' using errcode = '22023';
+  end if;
+
+  select timezone into tz from public.sales where id = p_sale_id;
+  select min((x ->> 'date')::date) into first_date from jsonb_array_elements(p_days) x;
+
+  delete from public.sale_days
+  where sale_id = p_sale_id
+    and day_date not in (select (x ->> 'date')::date from jsonb_array_elements(p_days) x);
+
+  for d in select * from jsonb_array_elements(p_days) loop
+    v_date := (d ->> 'date')::date;
+    v_open := (v_date + (d ->> 'open')::time) at time zone tz;
+    v_close := (v_date + (d ->> 'close')::time) at time zone tz;
+
+    insert into public.sale_days (sale_id, day_date, opens_at, closes_at, discount_pct, slots_enabled, booked_entry_until)
+    values (
+      p_sale_id, v_date, v_open, v_close, coalesce((d ->> 'discount_pct')::int, 0),
+      v_date = first_date,
+      least(v_open + interval '2 hours', v_close)
+    )
+    on conflict (sale_id, day_date) do update set
+      opens_at = excluded.opens_at,
+      closes_at = excluded.closes_at,
+      discount_pct = case when d ? 'discount_pct' then excluded.discount_pct else public.sale_days.discount_pct end,
+      booked_entry_until = case
+        when public.sale_days.booked_entry_until is null then null
+        else least(greatest(public.sale_days.booked_entry_until - public.sale_days.opens_at, interval '30 minutes') + excluded.opens_at, excluded.closes_at)
+      end;
+  end loop;
+end;
+$$;
+
+-- ---------------------------------------------------------------------------
+-- What a family member needs to know about the sale they're working on, without reading the
+-- owner's private onboarding answers: the tone of copy to use and who runs the sale.
+-- ---------------------------------------------------------------------------
+create or replace function public.sale_family_info(p_sale_id uuid)
+returns table (is_owner boolean, seller_mode text, owner_name text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select s.owner_id = (select auth.uid()),
+    coalesce(sp.seller_mode, 'standard'),
+    coalesce(nullif(trim(p.display_name), ''), 'The person running the sale')
+  from public.sales s
+  left join public.seller_profiles sp on sp.user_id = s.owner_id
+  left join public.profiles p on p.id = s.owner_id
+  where s.id = p_sale_id and public.can_read_sale(p_sale_id);
+$$;
+
+revoke all on function public.sale_family_info(uuid) from public;
+grant execute on function public.sale_family_info(uuid) to authenticated;

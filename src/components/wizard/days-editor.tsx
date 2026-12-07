@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/select";
 import { indexedRows } from "@/lib/forms";
 import { addDays } from "@/lib/seller/dates";
 import { useFormContext } from "@/components/forms/step-form";
@@ -13,10 +12,7 @@ export interface DayRow {
   date: string;
   open: string;
   close: string;
-  discount_pct: string;
 }
-
-const DISCOUNTS = ["0", "10", "20", "25", "30", "40", "50"];
 
 function nextSaturday(after: string) {
   let d = addDays(after, 1);
@@ -27,8 +23,7 @@ function nextSaturday(after: string) {
 export function DaysEditor({ saved, min, suggestion }: { saved: DayRow[]; min: string; suggestion: string[] | null }) {
   const { values, errors } = useFormContext();
   const submitted = values ? (indexedRows(values, "days") as unknown as DayRow[]) : null;
-  const initial: DayRow[] =
-    submitted ?? (saved.length ? saved : [{ date: "", open: "08:00", close: "15:00", discount_pct: "0" }]);
+  const initial: DayRow[] = submitted ?? (saved.length ? saved : [{ date: "", open: "08:00", close: "15:00" }]);
   // Rows get stable keys so removing one doesn't shuffle the others' inputs.
   const [rows, setRows] = useState(() => initial.map((r, i) => ({ ...r, key: i })));
   const [nextKey, setNextKey] = useState(initial.length);
@@ -42,7 +37,6 @@ export function DaysEditor({ saved, min, suggestion }: { saved: DayRow[]; min: s
         date: row?.date ?? (last?.date ? addDays(last.date, 1) : nextSaturday(min)),
         open: row?.open ?? last?.open ?? "08:00",
         close: row?.close ?? last?.close ?? "15:00",
-        discount_pct: row?.discount_pct ?? "0",
         key: nextKey,
       },
     ]);
@@ -56,7 +50,6 @@ export function DaysEditor({ saved, min, suggestion }: { saved: DayRow[]; min: s
         date,
         open: "08:00",
         close: i === 0 ? "15:00" : "14:00",
-        discount_pct: i === 0 ? "0" : "25",
         key: nextKey + i,
       })),
     );
@@ -78,7 +71,7 @@ export function DaysEditor({ saved, min, suggestion }: { saved: DayRow[]; min: s
       {rows.map((row, i) => (
         <fieldset key={row.key} className="flex flex-col gap-3 rounded-lg border p-4">
           <legend className="px-1 font-medium">Day {i + 1}</legend>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <label className="col-span-2 flex flex-col gap-1 sm:col-span-1">
               <span>Date</span>
               <Input
@@ -106,16 +99,6 @@ export function DaysEditor({ saved, min, suggestion }: { saved: DayRow[]; min: s
                 step={900}
                 aria-invalid={errors[`days.${i}.close`] ? true : undefined}
               />
-            </label>
-            <label className="col-span-2 flex flex-col gap-1 sm:col-span-1">
-              <span>Discount</span>
-              <NativeSelect name={`days.${i}.discount_pct`} defaultValue={row.discount_pct}>
-                {DISCOUNTS.map((d) => (
-                  <option key={d} value={d}>
-                    {d === "0" ? "No discount" : `${d}% off`}
-                  </option>
-                ))}
-              </NativeSelect>
             </label>
           </div>
           {(errors[`days.${i}.date`] || errors[`days.${i}.close`] || errors[`days.${i}.open`]) && (

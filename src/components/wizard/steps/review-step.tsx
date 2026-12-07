@@ -6,12 +6,14 @@ import {
   CATEGORIES,
   CONTACT_PREFERENCES,
   PAYMENT_METHODS,
-  PRICING_STYLES,
   SALE_TYPES,
   labelFor,
 } from "@/lib/listing/options";
 import { displayDate, displayTime, todayIn } from "@/lib/time";
 import { sellerCopy } from "@/lib/seller/copy";
+import { photoRoomCount } from "@/lib/seller/data";
+import { pricingSummary } from "@/lib/listing/pricing";
+import { notForSaleSentence } from "@/lib/walkthrough/rooms";
 import type { StepSlug } from "@/lib/listing/steps";
 import type { StepProps } from "./types";
 
@@ -45,11 +47,24 @@ function Section({
 const list = (options: readonly { value: string; label: string }[], values: string[]) =>
   values.map((v) => labelFor(options, v)).join(", ") || "Not set";
 
-export function ReviewStep({ data: { sale, days, photos }, mode }: StepProps) {
+export function ReviewStep({ data: { sale, days, photos, rooms, items, family }, mode }: StepProps) {
   const missing = missingFields(
-    { ...sale, days, hasLocation: Boolean(sale.location), photoCount: photos.length },
+    {
+      ...sale,
+      days,
+      hasLocation: Boolean(sale.location),
+      photoCount: photos.length,
+      photoRoomCount: photoRoomCount(photos),
+    },
     todayIn(sale.timezone),
   );
+  const pricing = pricingSummary({
+    ...sale,
+    days: days.map((d) => ({ date: d.day_date, closes_at: d.closes_at, discount_pct: d.discount_pct })),
+  });
+  const keeps = items.filter((i) => i.status === "keep");
+  const standouts = items.filter((i) => i.status === "for_sale" || i.status === "sold").length;
+  const unnamed = items.filter((i) => i.status === "draft").length;
 
   return (
     <div className="flex flex-col gap-4">
@@ -67,7 +82,6 @@ export function ReviewStep({ data: { sale, days, photos }, mode }: StepProps) {
               <li key={d.id}>
                 {displayDate(d.day_date)}, {displayTime(d.opens_at, sale.timezone)} to{" "}
                 {displayTime(d.closes_at, sale.timezone)}
-                {d.discount_pct ? ` (${d.discount_pct}% off)` : ""}
               </li>
             ))}
           </ul>
@@ -88,18 +102,64 @@ export function ReviewStep({ data: { sale, days, photos }, mode }: StepProps) {
           </p>
         ))}
       </Section>
-      <Section title="Photos" step="photos" saleId={sale.id}>
-        <p>{photos.length} photos</p>
+      <Section title="Rooms and photos" step="rooms" saleId={sale.id}>
+        <p>
+          {photos.length} {photos.length === 1 ? "photo" : "photos"} across {photoRoomCount(photos)}{" "}
+          {photoRoomCount(photos) === 1 ? "room" : "rooms"}
+          {standouts ? `, ${standouts} standout ${standouts === 1 ? "item" : "items"}` : ""}.
+        </p>
+        {unnamed > 0 && (
+          <p className="text-muted-foreground">
+            {unnamed} item {unnamed === 1 ? "photo hasn't" : "photos haven't"} been named yet, so{" "}
+            {unnamed === 1 ? "it won't" : "they won't"} show on the listing.
+          </p>
+        )}
+        {rooms.map((r) => {
+          const sentence = notForSaleSentence(
+            r.name,
+            keeps.filter((k) => k.room_id === r.id).map((k) => k.public_label ?? ""),
+          );
+          return sentence ? (
+            <p key={r.id} className="text-muted-foreground">
+              {sentence}
+            </p>
+          ) : null;
+        })}
+      </Section>
+      <Section title="Pricing" step="pricing" saleId={sale.id}>
+        {pricing.length ? pricing.map((line) => <p key={line}>{line}</p>) : <p>Not set</p>}
       </Section>
       <Section title="Buyer information" step="buyer-info" saleId={sale.id}>
         <p>Payment: {list(PAYMENT_METHODS, sale.payment_methods)}</p>
-        <p>Pricing: {labelFor(PRICING_STYLES, sale.pricing_style) || "Not set"}</p>
         {sale.access_flags.length > 0 && <p>Access: {list(ACCESS_FLAGS, sale.access_flags)}</p>}
         <p>Contact: {labelFor(CONTACT_PREFERENCES, sale.contact_preference)}</p>
       </Section>
 
-      {sale.status === "draft" && (
+      {keeps.length > 0 && sale.status === "draft" && (
+        <div className="flex flex-col gap-2 rounded-lg border p-4">
+          <p>
+            {keeps.length} {keeps.length === 1 ? "thing is" : "things are"} marked not for sale. Has everyone in the
+            family had a chance to say what they&apos;d like to keep?
+          </p>
+          <Link
+            href={`/seller/sales/${sale.id}/helpers?purpose=review`}
+            className="inline-flex min-h-11 items-center self-start text-primary underline underline-offset-4"
+          >
+            Ask family to look it over
+          </Link>
+        </div>
+      )}
+
+      {sale.status === "draft" && family.isOwner && (
         <SubmitPanel saleId={sale.id} missing={missing.map((m) => ({ label: m.label, step: m.step }))} />
+      )}
+      {sale.status === "draft" && !family.isOwner && (
+        <p className="rounded-lg bg-muted p-4">
+          {missing.length
+            ? `Still to do: ${missing.map((m) => m.label.toLowerCase()).join(", ")}.`
+            : "Everything's ready."}{" "}
+          {family.ownerName || "The person who started the sale"} sends it for review when they&apos;re happy with it.
+        </p>
       )}
       {sale.status === "in_review" && <p className="rounded-lg bg-accent p-4">{sellerCopy("submitted", mode)}</p>}
     </div>

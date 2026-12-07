@@ -605,6 +605,11 @@ isOneToOne: false
               "fuzzed_lat": number,"fuzzed_lng": number,"lat": number,"lng": number
             }[]
                            },
+"sale_family_info":
+{ Args: { "p_sale_id": string }; Returns: {
+              "is_owner": boolean,"owner_name": string,"seller_mode": string
+            }[]
+                           },
 "sale_is_editable":
 { Args: { "sale_status": string }; Returns: boolean
                            },

@@ -129,6 +129,12 @@ begin
   end;
   update public.sales set pricing_style = 'price_cap', price_cap_cents = null where id = '40000000-0000-0000-0000-000000000005';
   assert 'price_cap' = any (public.sale_missing_fields('40000000-0000-0000-0000-000000000005')), 'price cap needs an amount';
+  update public.sale_days set discount_pct = 25 where sale_id = '40000000-0000-0000-0000-000000000005';
+  perform public.save_sale_days('40000000-0000-0000-0000-000000000005', jsonb_build_array(jsonb_build_object(
+    'date', (select day_date from public.sale_days where sale_id = '40000000-0000-0000-0000-000000000005'),
+    'open', '09:00', 'close', '15:00')));
+  assert (select discount_pct from public.sale_days where sale_id = '40000000-0000-0000-0000-000000000005') = 25,
+    'saving dates keeps the discount set in the pricing step';
   raise notice 'ok - item rules and pricing';
 end $$;
 reset role;
@@ -304,6 +310,8 @@ begin
   exception when insufficient_privilege then null;
   end;
   assert (select count(*) from public.seller_profiles) = 0, 'helpers cannot read the owner''s onboarding answers';
+  assert (select seller_mode = 'bereavement' and not is_owner from public.sale_family_info('40000000-0000-0000-0000-000000000001')),
+    'helpers get the tone to use, not the answers';
   raise notice 'ok - helpers edit the listing and items, nothing more';
 end $$;
 reset role;
@@ -334,6 +342,7 @@ set local request.jwt.claims = '{"sub":"40000000-0000-0000-0000-000000000bad","r
 do $$ begin
   assert (select count(*) from public.items) = 0 and (select count(*) from public.sale_rooms) = 0
     and (select count(*) from public.item_photos) = 0 and (select count(*) from public.sale_helpers) = 0, 'closed';
+  assert (select count(*) from public.sale_family_info('40000000-0000-0000-0000-000000000001')) = 0, 'no family info';
   insert into public.items (sale_id, title) values ('40000000-0000-0000-0000-000000000001', 'Sneaky');
   raise exception 'expected failure';
 exception when insufficient_privilege then

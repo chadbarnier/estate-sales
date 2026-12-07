@@ -36,11 +36,7 @@ export const PAYMENT_METHODS = [
   { value: "card", label: "Card (tap)" },
 ] as const;
 
-export const PRICING_STYLES = [
-  { value: "priced", label: "Items are priced" },
-  { value: "offers_welcome", label: "Priced, offers welcome" },
-  { value: "make_offer", label: "Make an offer" },
-] as const;
+export { PRICING_STYLES } from "./pricing";
 
 export const ACCESS_FLAGS = [
   { value: "single_level", label: "Single level" },

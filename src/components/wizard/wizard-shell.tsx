@@ -13,10 +13,12 @@ interface WizardShellProps {
   title: string | null;
   status: string;
   step: StepSlug;
+  /** Helpers can edit but not withdraw, submit or invite. */
+  isOwner?: boolean;
   children: React.ReactNode;
 }
 
-export function WizardShell({ saleId, title, status, step, children }: WizardShellProps) {
+export function WizardShell({ saleId, title, status, step, isOwner = true, children }: WizardShellProps) {
   const index = stepIndex(step);
   const label = WIZARD_STEPS[index]!.label;
   const prev = previousStep(step);
@@ -34,6 +36,12 @@ export function WizardShell({ saleId, title, status, step, children }: WizardShe
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-muted-foreground">{title || "New sale"}</span>
           <SaleStatusBadge status={status} />
+          <Link
+            href={`/seller/sales/${saleId}/helpers`}
+            className="ml-auto inline-flex min-h-11 items-center px-1 text-primary underline underline-offset-4"
+          >
+            {isOwner ? "Family helpers" : "Helping"}
+          </Link>
         </div>
         <p className="text-muted-foreground">
           Step {index + 1} of {WIZARD_STEPS.length}
@@ -73,14 +81,18 @@ export function WizardShell({ saleId, title, status, step, children }: WizardShe
       {status === "in_review" && (
         <div role="status" className="flex flex-col gap-3 rounded-lg border bg-muted p-4">
           <p>
-            We&apos;re reviewing this listing, usually within a day. It&apos;s locked while we look at it. If you need
-            to change something, you can take it back, make the change and send it again.
+            We&apos;re reviewing this listing, usually within a day. It&apos;s locked while we look at it.
+            {isOwner
+              ? " If you need to change something, you can take it back, make the change and send it again."
+              : " The person who started the sale can take it back if something needs changing."}
           </p>
-          <form action={withdrawSale.bind(null, saleId)}>
-            <Button type="submit" variant="outline">
-              Take it back to make changes
-            </Button>
-          </form>
+          {isOwner && (
+            <form action={withdrawSale.bind(null, saleId)}>
+              <Button type="submit" variant="outline">
+                Take it back to make changes
+              </Button>
+            </form>
+          )}
         </div>
       )}
       {!editable && status !== "in_review" && (

@@ -16,6 +16,7 @@ import {
   entrySchema,
   fieldErrors,
   locationSchema,
+  pricingSchema,
 } from "@/lib/listing/schemas";
 import { nextStep, type StepSlug } from "@/lib/listing/steps";
 import { labelMissing } from "@/lib/listing/completeness";
@@ -177,6 +178,34 @@ export async function saveBuyerInfo(saleId: string, _prev: FormState, formData: 
   afterSave(saleId, "buyer-info", values);
 }
 
+export async function savePricing(saleId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const { supabase } = await context(saleId);
+  const values = formValues(formData);
+  const parsed = pricingSchema.safeParse({
+    pricing_style: getOne(values, "pricing_style"),
+    offers_welcome: getOne(values, "offers_welcome") === "on",
+    price_cap: getOne(values, "price_cap"),
+    bundle_deals: getOne(values, "bundle_deals") === "on",
+    last_hour: getOne(values, "last_hour") === "on",
+    fill_a_bag: getOne(values, "fill_a_bag") === "on",
+    fill_a_bag_amount: getOne(values, "fill_a_bag_amount"),
+    discounts: indexedRows(values, "day"),
+  });
+  if (!parsed.success) return errorState(fieldErrors(parsed.error), values);
+
+  const { data, error } = await supabase.from("sales").update(parsed.data.sale).eq("id", saleId).select("id");
+  if (error) return errorState({}, values, SAVE_FAILED);
+  if (!data?.length) return errorState({}, values, NOT_EDITABLE);
+  for (const d of parsed.data.discounts) {
+    await supabase
+      .from("sale_days")
+      .update({ discount_pct: d.discount_pct })
+      .eq("sale_id", saleId)
+      .eq("day_date", d.date);
+  }
+  afterSave(saleId, "pricing", values);
+}
+
 // --- Photos -----------------------------------------------------------------
 
 export type PhotoResult = { ok: true } | { ok: false; message: string };
@@ -198,6 +227,8 @@ export async function uploadSalePhoto(saleId: string, formData: FormData): Promi
     return { ok: false, message: "We couldn't read that file. Please choose a JPEG or PNG photo." };
   }
 
+  const roomId = String(formData.get("room_id") ?? "");
+  const room_id = /^[0-9a-f-]{36}$/i.test(roomId) ? roomId : null;
   const path = `${saleId}/${randomUUID()}.jpg`;
   const storage = createAdminClient().storage.from(SALE_PHOTOS_BUCKET);
   const { error: uploadError } = await storage.upload(path, photo.data, {
@@ -212,7 +243,14 @@ export async function uploadSalePhoto(saleId: string, formData: FormData): Promi
     .eq("sale_id", saleId);
   const { error } = await supabase
     .from("sale_photos")
-    .insert({ sale_id: saleId, storage_path: path, width: photo.width, height: photo.height, sort: count ?? 0 });
+    .insert({
+      sale_id: saleId,
+      storage_path: path,
+      width: photo.width,
+      height: photo.height,
+      sort: count ?? 0,
+      room_id,
+    });
   if (error) {
     await storage.remove([path]);
     return {
@@ -223,7 +261,7 @@ export async function uploadSalePhoto(saleId: string, formData: FormData): Promi
     };
   }
 
-  revalidatePath(`/seller/sales/${saleId}/edit/photos`);
+  revalidatePath(`/seller/sales/${saleId}`, "layout");
   return { ok: true };
 }
 
@@ -239,7 +277,7 @@ export async function updatePhotoAlt(saleId: string, photoId: string, formData: 
     .eq("id", photoId)
     .eq("sale_id", saleId);
   if (error) return { ok: false, message: SAVE_FAILED };
-  revalidatePath(`/seller/sales/${saleId}/edit/photos`);
+  revalidatePath(`/seller/sales/${saleId}`, "layout");
   return { ok: true };
 }
 
@@ -260,7 +298,7 @@ export async function movePhoto(saleId: string, photoId: string, direction: "up"
   for (const [index, p] of photos.entries()) {
     if (p.sort !== index) await supabase.from("sale_photos").update({ sort: index }).eq("id", p.id);
   }
-  revalidatePath(`/seller/sales/${saleId}/edit/photos`);
+  revalidatePath(`/seller/sales/${saleId}`, "layout");
   return { ok: true };
 }
 
@@ -272,7 +310,7 @@ export async function setCoverPhoto(saleId: string, photoId: string): Promise<Ph
     .eq("id", saleId)
     .select("id");
   if (error || !data?.length) return { ok: false, message: error ? SAVE_FAILED : NOT_EDITABLE };
-  revalidatePath(`/seller/sales/${saleId}/edit/photos`);
+  revalidatePath(`/seller/sales/${saleId}`, "layout");
   return { ok: true };
 }
 
@@ -288,7 +326,7 @@ export async function deleteSalePhoto(saleId: string, photoId: string): Promise<
   await createAdminClient()
     .storage.from(SALE_PHOTOS_BUCKET)
     .remove(data.map((d) => d.storage_path));
-  revalidatePath(`/seller/sales/${saleId}/edit/photos`);
+  revalidatePath(`/seller/sales/${saleId}`, "layout");
   return { ok: true };
 }
 

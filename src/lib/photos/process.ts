@@ -40,3 +40,14 @@ export async function blurPhoto(input: Buffer | Uint8Array): Promise<Buffer> {
     .jpeg({ quality: 50 })
     .toBuffer();
 }
+
+/** Edge of the small copy used in grids (decision 43's follow-up, done for items in M4). */
+export const THUMB_EDGE = 480;
+
+export async function thumbPhoto(input: Buffer | Uint8Array): Promise<Buffer> {
+  return sharp(input, { failOn: "error" })
+    .rotate()
+    .resize({ width: THUMB_EDGE, height: THUMB_EDGE, fit: "inside", withoutEnlargement: true })
+    .jpeg({ quality: 78, mozjpeg: true })
+    .toBuffer();
+}

@@ -108,7 +108,7 @@ describe("entrySchema", () => {
 });
 
 describe("buyerInfoSchema", () => {
-  it("requires a payment method and pricing style", () => {
+  it("requires a payment method", () => {
     const r = buyerInfoSchema.safeParse({
       payment_methods: [],
       access_flags: [],
@@ -116,7 +116,7 @@ describe("buyerInfoSchema", () => {
       contact_preference: "in_app",
     });
     expect(r.success).toBe(false);
-    expect(Object.keys(fieldErrors(r.error!))).toEqual(expect.arrayContaining(["payment_methods", "pricing_style"]));
+    expect(Object.keys(fieldErrors(r.error!))).toEqual(expect.arrayContaining(["payment_methods"]));
   });
 });
 
@@ -133,8 +133,10 @@ describe("missingFields", () => {
     postcode: "2204",
     hasLocation: true,
     photoCount: 5,
+    photoRoomCount: 2,
     payment_methods: ["cash"],
     pricing_style: "priced",
+    price_cap_cents: null,
   };
 
   it("is empty for a complete listing", () => {
@@ -149,7 +151,15 @@ describe("missingFields", () => {
     expect(missing.map((m) => [m.key, m.step])).toEqual([
       ["days_in_past", "dates"],
       ["address", "location"],
-      ["photos", "photos"],
+      ["photos", "rooms"],
+    ]);
+  });
+
+  it("needs photos across two rooms and a cap for the price-cap style", () => {
+    const missing = missingFields({ ...complete, photoRoomCount: 1, pricing_style: "price_cap" }, TODAY);
+    expect(missing.map((m) => [m.key, m.step])).toEqual([
+      ["photo_rooms", "rooms"],
+      ["price_cap", "pricing"],
     ]);
   });
 });
@@ -160,6 +170,7 @@ describe("wizard steps", () => {
     expect(nextStep("basics")).toBe("dates");
     expect(nextStep("review")).toBeNull();
     expect(previousStep("basics")).toBeNull();
-    expect(previousStep("photos")).toBe("entry");
+    expect(previousStep("rooms")).toBe("entry");
+    expect(nextStep("rooms")).toBe("pricing");
   });
 });
