@@ -5,7 +5,7 @@ Paste this into a new chat to continue. Read in this order:
 1. This file.
 2. `CLAUDE.md` (working rules).
 3. `docs/SPEC.md`, the product spec and **source of truth**. Don't edit it; record choices in `DECISIONS.md`.
-4. `docs/DECISIONS.md`: 58 numbered decisions where the spec was silent or the environment forced a choice.
+4. `docs/DECISIONS.md`: 60 numbered decisions where the spec was silent or the environment forced a choice.
 5. `docs/plans/milestone-1.md` to `milestone-4.md`, the plan and status for each finished milestone.
 
 Branch: `claude/zen-mendel-f1jpi3` (M1–M3 were on `claude/cool-pasteur-a9krz3`) on `chadbarnier/estate-sales`. `main` has only the create-next-app commit; nothing has been merged yet.
@@ -46,23 +46,24 @@ The `iphone` (WebKit) project runs in CI only, because the WebKit download is bl
 
 None of these block M5 planning.
 
-0. **Decision 56**: should standout items and room photos added after approval go live without another admin review?
+0. **Decision 59**: tell us when to stop reviewing new listings (the owner suggested after the first 30 to 50 sales); a settings switch will be added then.
+1. Stripe: account, ABN and GST registration, refund policy (decision 60, M5 plan). Not needed to build M5.
 
-1. **Design direction.** The owner is collecting inspiration: sites or apps they like, brand feel, any logo, colours or fonts. Agreed process:
+2. **Design direction.** The owner is collecting inspiration: sites or apps they like, brand feel, any logo, colours or fonts. Agreed process:
    - The look (colours, type, logo) lives in one theme, `src/app/globals.css` plus shadcn tokens, so restyling stays cheap at any point.
    - Layout and flow are expensive to change later, so **show rough wireframes before building each big screen**: the M5 membership and checkout screens, the M6 booking and ticket screens, and door mode.
    - The owner would also like **screenshots of every built screen** (phone and desktop), seeded with realistic sales, as one page. Not done yet. A good first task, or do it alongside the M4 wireframes.
-2. Product name. It's `NEXT_PUBLIC_APP_NAME`, placeholder "Estate Sales".
-3. Who signs the condolence cards.
-4. Go-ahead for Twilio (paid) as the Supabase Auth SMS provider. Until then `NEXT_PUBLIC_SMS_VERIFY=false`.
-5. Google Maps keys: a browser key (**Maps JavaScript API + Places API (New)**) and a server key (Geocoding). Without them:
+3. Product name. It's `NEXT_PUBLIC_APP_NAME`, placeholder "Estate Sales".
+4. Who signs the condolence cards.
+5. Go-ahead for Twilio (paid) as the Supabase Auth SMS provider. Until then `NEXT_PUBLIC_SMS_VERIFY=false`.
+6. Google Maps keys: a browser key (**Maps JavaScript API + Places API (New)**) and a server key (Geocoding). Without them:
    - Address entry is manual.
    - `/sales` shows no map; the list works.
    - "Near a suburb" distance is off; "use my location" still works.
    - **The map code is written but has never run against real Google Maps.** Test it as soon as there's a key.
-6. Resend API key and a verified sending domain. Without a key, emails are logged to `notifications`, not sent.
-7. Launch date.
-8. Rate limiting for auth, booking and search (spec NFR) needs a service such as Upstash. Ask before adding it, because it's another service.
+7. Resend API key and a verified sending domain. Without a key, emails are logged to `notifications`, not sent.
+8. Launch date.
+9. Rate limiting for auth, booking and search (spec NFR) needs a service such as Upstash. Ask before adding it, because it's another service.
 
 ## Who sees what (M3 privacy model)
 
@@ -209,9 +210,9 @@ E2E_AUTH=1 PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --proj
 
 ## Milestone 5 (Memberships) starting points
 
-- `member_tier()` decides paid from the global `founding_until` setting. M5 needs a per-user paid status (Stripe subscription) alongside the founding period; update `member_tier()` and keep every tier rule in SQL.
-- Everything gated on tier already reads `member_tier()`: address reveal, catalogue windows, item search, saved-sales limit.
-- Stripe is a paid service: confirm with the owner and plan before coding.
+- **Plan: `docs/plans/milestone-5.md`** (written, not started). Next step: wireframes of `/membership`, the test checkout and portal, `/me` billing and the paywall states, then build.
+- **Owner: build the Stripe framework but don't sign up for Stripe yet** (decision 60). A `fake` billing provider is the default and sends Stripe-shaped events to the real webhook; the `stripe` provider is switched on at the end with keys. The switch-over checklist is in the plan.
+- `member_tier()` decides paid from the global `founding_until` setting today; M5 adds the subscription check inside that one function, so every tier rule (address reveal, catalogue windows, item search, saved-sales limit) picks it up.
 
 ## Gotchas learned the hard way
 
