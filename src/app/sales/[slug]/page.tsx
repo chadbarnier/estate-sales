@@ -29,6 +29,11 @@ import { catalogueSummary, memberTier, publicItems, publicRooms } from "@/lib/di
 import { catalogueNotice } from "@/lib/discovery/catalogue-window";
 import { getSettings } from "@/lib/settings";
 import { displayDate } from "@/lib/time";
+import { PickTime } from "@/components/entry/pick-time";
+import { OfferDialog } from "@/components/entry/offer-dialog";
+import { LiveBanner } from "@/components/entry/live-banner";
+import { liveStatus, myBookings, myWaitlist, publicSlots } from "@/lib/entry/queries";
+import { isLive } from "@/lib/entry/format";
 
 type Props = PageProps<"/sales/[slug]">;
 
@@ -101,7 +106,7 @@ export default async function SalePage({ params }: Props) {
 
   const user = await getCurrentUser();
   const signedIn = Boolean(user);
-  const [photos, saved, rooms, items, summary, tier, settings] = await Promise.all([
+  const [photos, saved, rooms, items, summary, tier, settings, slots, bookings, lines, live] = await Promise.all([
     signedIn ? salePhotos(sale.id!) : Promise.resolve([]),
     savedSaleIds(user?.id ?? null),
     publicRooms(sale.id!),
@@ -109,7 +114,14 @@ export default async function SalePage({ params }: Props) {
     catalogueSummary(sale.id!),
     memberTier(),
     getSettings(),
+    sale.booked_entry ? publicSlots(sale.id!) : Promise.resolve([]),
+    signedIn ? myBookings() : Promise.resolve([]),
+    signedIn ? myWaitlist() : Promise.resolve([]),
+    liveStatus(sale.id!),
   ]);
+  const myBooking = bookings.find((b) => b.sale_id === sale.id && isLive(b) && b.status !== "tentative") ?? null;
+  const myLines = lines.filter((w) => w.sale_id === sale.id);
+  const offer = myLines.find((w) => w.status === "offered");
   // With rooms, room photos appear in "Room by room"; the top gallery keeps the cover and any loose photos.
   const roomIds = new Set(rooms.map((r) => r.id));
   const gallery = rooms.length
@@ -214,6 +226,8 @@ export default async function SalePage({ params }: Props) {
         )}
       </section>
 
+      {live && <LiveBanner live={live} tz={tz} />}
+
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary">{labelFor(SALE_TYPES, sale.sale_type)}</Badge>
@@ -259,26 +273,46 @@ export default async function SalePage({ params }: Props) {
             </ul>
           </section>
 
-          <section aria-labelledby="entry-heading" className="flex flex-col gap-2">
-            <h2 id="entry-heading" className="text-lg font-semibold">
-              Getting in
-            </h2>
-            {sale.booked_entry ? (
-              <p>
-                This sale uses booked entry times, so there&apos;s no need to line up.
-                {sale.members_hour && firstDay && (
-                  <>
-                    {" "}
-                    The first {sale.first_hour_minutes} minutes on {displayDate(firstDay.date)} are for members.
-                  </>
-                )}{" "}
-                Booking opens here before the sale.
-              </p>
-            ) : (
-              <p>Walk in during opening hours.</p>
-            )}
-            {sale.booked_entry && sale.walk_ins && <p>Walk-ins are welcome once booked entry ends.</p>}
-          </section>
+          {slots.length > 0 && sale.phase !== "ended" ? (
+            <PickTime
+              slots={slots}
+              tz={tz}
+              signedIn={signedIn}
+              path={path}
+              booking={myBooking && { id: myBooking.id, slot_id: myBooking.slot_id, party_size: myBooking.party_size }}
+              waitlist={myLines}
+              addressNote={address.kind === "later" ? addressMessage(address, tz) : null}
+              walkInsFrom={Object.fromEntries(
+                days
+                  .map((d) => [
+                    slots.find((s) => s.day_date === d.date)?.sale_day_id,
+                    d.walk_ins ? d.booked_entry_until : null,
+                  ])
+                  .filter(([id]) => id),
+              )}
+            />
+          ) : (
+            <section aria-labelledby="entry-heading" className="flex flex-col gap-2">
+              <h2 id="entry-heading" className="text-lg font-semibold">
+                Getting in
+              </h2>
+              {sale.booked_entry ? (
+                <p>
+                  This sale uses booked entry times, so there&apos;s no need to line up.
+                  {sale.members_hour && firstDay && (
+                    <>
+                      {" "}
+                      The first {sale.first_hour_minutes} minutes on {displayDate(firstDay.date)} are for members.
+                    </>
+                  )}
+                </p>
+              ) : (
+                <p>Walk in during opening hours.</p>
+              )}
+              {sale.booked_entry && sale.walk_ins && <p>Walk-ins are welcome once booked entry ends.</p>}
+            </section>
+          )}
+          {offer && <OfferDialog offer={offer} />}
 
           <section aria-labelledby="about-heading" className="flex flex-col gap-3">
             <h2 id="about-heading" className="text-lg font-semibold">

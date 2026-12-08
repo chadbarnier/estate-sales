@@ -72,9 +72,14 @@ export default async function AccountPage({ searchParams }: PageProps<"/me">) {
           <CardTitle>Buying</CardTitle>
         </CardHeader>
         <CardContent>
-          <Button asChild variant="outline">
-            <Link href="/me/weekend">My weekend: saved sales</Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <Link href="/me/bookings">Your bookings</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/me/weekend">My weekend: saved sales</Link>
+            </Button>
+          </div>
         </CardContent>
       </Card>
 

@@ -44,3 +44,10 @@ export function displayDateTime(iso: string, tz = DEFAULT_TZ): string {
     minute: "2-digit",
   }).format(new Date(iso));
 }
+
+/** "Sat 13 Dec" for an ISO calendar date. */
+export function shortDate(isoDate: string): string {
+  return new Intl.DateTimeFormat("en-AU", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" })
+    .format(new Date(`${isoDate}T00:00:00Z`))
+    .replace(",", "");
+}

@@ -53,9 +53,16 @@ export default async function SellerDashboard() {
               <CardDescription>You&apos;re helping with this sale{h.suburb ? ` in ${h.suburb}` : ""}.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button asChild className="self-start">
-                <Link href={`/seller/sales/${h.id}/edit/rooms`}>Open the rooms</Link>
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button asChild className="self-start">
+                  <Link href={`/seller/sales/${h.id}/edit/rooms`}>Open the rooms</Link>
+                </Button>
+                {(h.status === "scheduled" || h.status === "live") && (
+                  <Button asChild variant="outline">
+                    <Link href={`/seller/sales/${h.id}/entry`}>Bookings</Link>
+                  </Button>
+                )}
+              </div>
             </CardContent>
           </Card>
         ) : null,
@@ -144,6 +151,9 @@ export default async function SellerDashboard() {
 
               {(sale.status === "scheduled" || sale.status === "live") && (
                 <div className="flex flex-wrap gap-2">
+                  <Button asChild>
+                    <Link href={`/seller/sales/${sale.id}/entry`}>Bookings</Link>
+                  </Button>
                   <Button asChild variant="outline">
                     <Link href={`/seller/sales/${sale.id}/edit/basics`}>Edit listing</Link>
                   </Button>
