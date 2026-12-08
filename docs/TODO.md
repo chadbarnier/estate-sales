@@ -53,7 +53,7 @@ Parked or changed on purpose (not gaps, listed so nobody re-opens them by accide
 
 **M7, Notifications, share kit and sale-day mode**:
 
-- Cron jobs (Vercel Pro for every 5 minutes), including moving `sales.status` to `live`/`ended` (decision 37).
+- Scheduled jobs on Supabase `pg_cron` (decision 80; not Vercel Cron), including moving `sales.status` to `live`/`ended` (decision 37).
 - Email, SMS and web push; notification settings in `/me`; quiet hours; Spam Act consent and unsubscribe; no marketing in bereavement mode.
 - Saved searches and keyword alerts, `/me/searches`, digests.
 - Share kit (PNGs and PDFs, step 8 of the wizard), share stats (`share_events`, `page_views`), seller stats.
@@ -75,7 +75,7 @@ Parked or changed on purpose (not gaps, listed so nobody re-opens them by accide
 - Accessibility check (WCAG 2.1 AA) and the OWASP top-10 review.
 - "Stop reviewing new listings" switch when the owner says (decision 59).
 
-**Launch checklist** (spec): legal review done; privacy policy and terms live; 10+ sales lined up; founding period set (`founding_until`); Playwright green on iPhone and Android; Vercel Pro and Supabase Pro; Stripe live.
+**Launch checklist** (spec): legal review done; privacy policy and terms live; 10+ sales lined up; founding period set (`founding_until`); Playwright green on iPhone and Android; Supabase Pro; a Vercel plan that allows commercial use (Pro is no longer needed for scheduled jobs, decision 80); Stripe live.
 
 ## Waiting on the owner
 

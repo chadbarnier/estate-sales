@@ -10,7 +10,7 @@ Paste this into a new chat to continue the project. It's written so a fresh sess
 2. `CLAUDE.md`: the working rules (plan before code, migrations with RLS, server-side rules, settings not constants, 390 px first, tests per criterion, fake clock, kind copy, stop after the milestone).
 3. `docs/SPEC.md`: the product spec and **source of truth**. Don't edit it; record choices in `docs/DECISIONS.md`. For M6 read **"Entry queue and timed entry"** in full, plus "Membership tiers and permissions" (first-hour rules), "Data model" (`slots`, `bookings`, `waitlist`, `walk_in_counts`, `strikes`), "Routes, screens and API" and "Non-functional requirements" (booking integrity, offline).
 4. **`docs/TODO.md`**: the working to-do list and the review of M1–M5 (gaps, what's parked on purpose, work for M6, M7 and M8, what waits on the owner).
-5. `docs/DECISIONS.md`: 79 numbered decisions. The ones that matter most for M6 are listed below.
+5. `docs/DECISIONS.md`: 80 numbered decisions. The ones that matter most for M6 are listed below.
 6. `docs/plans/milestone-1.md` to `milestone-5.md`: how earlier milestones were planned and what changed while building.
 
 ## Where things stand (8 Dec 2026)
@@ -80,7 +80,7 @@ All acceptance criteria for M1–M5 pass locally. Last full verification (8 Dec,
 - Address can't be edited once any slot is booked; changing dates after bookings exist **notifies attendees and frees their slots** ("Editing after publish").
 - A paid member whose subscription lapses **keeps slots already booked** (the M5 "cancelled" and "ended" emails already promise this).
 - `/me` shows strikes; `/me/bookings/[id]` is the ticket; `/seller/sales/[id]/entry` is slot settings and bookings by slot.
-- API: `GET /api/door/[saleDayId]/manifest`, `POST /api/door/[saleDayId]/sync` (seller and helpers only). `GET /api/cron/no-shows` every 15 min (`CRON_SECRET` header).
+- API: `GET /api/door/[saleDayId]/manifest`, `POST /api/door/[saleDayId]/sync` (seller and helpers only). No-shows every 15 min: the spec says `GET /api/cron/no-shows` on Vercel Cron; we run it on Supabase `pg_cron` instead (decision 80).
 - Booking confirmation email (QR, code, slot). Reminders, address-revealed and waitlist push/SMS belong to M7's notification system.
 - Search filter "Slots available" becomes capacity-aware (today it means "booked entry offered", decision 42). Weekend planner (paid) comes after M6 (needs bookings; travel time needs a Google Distance Matrix key).
 - Booking rate limits are a spec NFR, now planned for M8 (Postgres-based, no new service).
@@ -100,7 +100,7 @@ All acceptance criteria for M1–M5 pass locally. Last full verification (8 Dec,
 
 ## Suggested design (to confirm in `docs/plans/milestone-6.md`)
 
-These are recommendations, not decisions yet. Put them in the plan, confirm with the owner where marked, and record what you choose in `DECISIONS.md` (next number: **80**).
+These are recommendations, not decisions yet. Put them in the plan, confirm with the owner where marked, and record what you choose in `DECISIONS.md` (next number: **81**).
 
 **Data (one migration, RLS and policies in the same file):**
 
@@ -128,7 +128,7 @@ These are recommendations, not decisions yet. Put them in the plan, confirm with
 
 **Concurrency test (acceptance criterion 1):** a test that opens many separate database connections (e.g. a Node script or Vitest integration test with `pg`, each connection with its own JWT claims) and calls `book_slot` 50 times at once on a 10-person slot with party size 1; assert exactly 10 bookings and 40 clean "full" refusals. Also a plain SQL test file `supabase/tests/60_entry_queue.sql` for every rule with a fixed `now()`. Playwright covers the booking flow and the ticket at 390 px.
 
-**Time-based jobs:** no-shows, strikes and expiring waitlist offers need something to run on a clock. Build them as SQL functions that take `now` (easy to test with a fake clock) plus the protected `GET /api/cron/no-shows` route. Where possible also apply them lazily (e.g. treat an expired offer as expired when read). Scheduling every 15 minutes needs **Vercel Pro** (planned for launch anyway); until then the route can be called by hand or by a daily cron.
+**Time-based jobs (decision 80: Supabase, not Vercel Cron):** no-shows, strikes and expiring waitlist offers run on Supabase's `pg_cron`, every 15 minutes (waitlist expiry every minute or so is fine too). Write each job as a SQL function that takes `now` (tested with a fixed clock) and is safe to run twice, and schedule it with `cron.schedule(...)`. Jobs that must send email (e.g. "a spot opened up for you") call a protected app route, `/api/cron/*`, through `pg_net`, with `CRON_SECRET` read from Supabase Vault, never written in a migration. Where it's cheap, also apply rules lazily (treat an expired offer as expired when read). Two things to check early: that local Supabase has `pg_cron` and `pg_net` enabled (`supabase/config.jsonc` / `create extension`), and that `npm run db:test:stub` (plain Postgres) still works, e.g. by creating the schedules in a separate migration that skips itself when `pg_cron` isn't installed.
 
 **Emails in M6:** booking confirmation (code, QR image or link, slot, address or reveal time), booking cancelled, waitlist spot offered. Push and SMS come with M7 (SMS also needs the Twilio go-ahead).
 
@@ -180,6 +180,7 @@ These are recommendations, not decisions yet. Put them in the plan, confirm with
 - **59**: every listing is reviewed by an admin for now.
 - **60–75**: memberships with a test billing provider (see the M5 section).
 - **77, 78**: M8 holds admin pages and account deletion; until then deletion requests are handled by hand (steps in `TODO.md`).
+- **80**: scheduled jobs run in Supabase (`pg_cron`, plus `pg_net` for jobs that send messages), not Vercel Cron.
 
 ## Waiting on the owner (none of these block M6)
 
@@ -229,13 +230,13 @@ E2E_AUTH=1 PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --proj
 
 ## Hosted setup still to do
 
-- **Supabase (hosted)**: project in Sydney (`ap-southeast-2`); `npx supabase link`, then `npx supabase db push`; run `supabase/seed.sql` once; Auth settings (site URL and redirect URLs incl. `https://*.vercel.app/**`, email templates from `supabase/templates/*.html`, phone confirmations on if SMS is enabled, Google provider when ready); make yourself admin with `npm run make-admin -- you@example.com` against the hosted project.
-- **Vercel**: import the repo (Next.js preset); env vars from `.env.example` for Production and Preview; never set `GEOCODER_FAKE` or `BILLING_FAKE_ALLOWED` on Production; **Vercel Pro** for 5- and 15-minute crons (M6 no-shows, M7).
+- **Supabase (hosted)**: project in Sydney (`ap-southeast-2`); enable `pg_cron` and `pg_net`, and put `CRON_SECRET` and the site URL in Vault for jobs that call the app; `npx supabase link`, then `npx supabase db push`; run `supabase/seed.sql` once; Auth settings (site URL and redirect URLs incl. `https://*.vercel.app/**`, email templates from `supabase/templates/*.html`, phone confirmations on if SMS is enabled, Google provider when ready); make yourself admin with `npm run make-admin -- you@example.com` against the hosted project.
+- **Vercel**: import the repo (Next.js preset); env vars from `.env.example` for Production and Preview; never set `GEOCODER_FAKE` or `BILLING_FAKE_ALLOWED` on Production; scheduled jobs run in Supabase (`pg_cron`, decision 80), so Vercel Pro isn't needed for crons. Check Vercel's terms on commercial use of the free plan before launch.
 - **Stripe**: switch-over checklist in `docs/plans/milestone-5.md`.
 
 ## Architecture in one screen
 
-- **Next.js 15 App Router**: Server Components and server actions; route handlers only for webhooks, cron and door-mode sync. Tailwind v4 and shadcn/ui (`src/components/ui`). Serwist PWA. Sentry with no personal data (decision 12).
+- **Next.js 15 App Router**: Server Components and server actions; route handlers only for webhooks, door-mode sync and the `/api/cron/*` routes that Supabase `pg_cron` calls through `pg_net`. Tailwind v4 and shadcn/ui (`src/components/ui`). Serwist PWA. Sentry with no personal data (decision 12).
 - **Supabase**: Postgres 17 with PostGIS and pg_trgm (in the `extensions` schema); RLS on every table, policies in the same migration; security definer functions for every status change; triggers protect system columns; `supabase/tests/00_rls_enabled.sql` fails if any table has RLS off.
 - **Migrations** (`supabase/migrations/`): `…_foundations` (profiles, roles, `app_settings`, `admin_audit`); `…_sellers_and_listings` (seller profiles, sales, sale days, photos, care tasks, reviews, notifications, submit/review functions, `save_sale_days`, `save_sale_entry`); `…_discovery` (`member_tier`, `public_sales`, search, saved sales); `…_walkthrough` (rooms, items, helpers, catalogue windows, pricing); `…_saved_sales_free_limit`; `…_memberships` (billing tables, new `member_tier`); `…_remove_keep_list`.
 - **Auth**: `src/lib/auth.ts` (`getCurrentUser`, `requireUser`, `requireAdmin`; admin pages 404 rather than 403). Call them in every protected page **and** action.
@@ -285,4 +286,4 @@ E2E_AUTH=1 PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --proj
 
 - Commit and push only to the session's branch; never open a PR without the owner's yes.
 - Commit messages end with the session's attribution lines. Don't put model names in commits or files.
-- Never commit `.env.local` or keys. Keep `.env.example` current (M6 will likely add `CRON_SECRET`).
+- Never commit `.env.local` or keys. Keep `.env.example` current (M6 will likely add `CRON_SECRET`; the same value goes in Supabase Vault).
