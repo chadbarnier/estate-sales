@@ -4,6 +4,8 @@ Paste this into a new chat to continue the project. It's written so a fresh sess
 
 **Repo:** `chadbarnier/estate-sales`. **Branch with all the work:** `claude/amazing-mayer-v2ti3w` (M5, the M1–M5 review and the keep-list removal; it contains everything before it). `main` still only has the create-next-app commit: nothing has been merged yet. Develop on the branch the session gives you, starting from `claude/amazing-mayer-v2ti3w`.
 
+> **Update (8 Dec, later session):** the brand branch `claude/loving-allen-8cwatl` has been merged into the work branch. It changed the spec for M6 (buyer "I'm here" check-in, Running late, roll call with early birds, "missed bookings" instead of strikes in copy, address reveal by tier) and added `docs/brand/` and `docs/DISCUSSION.md`. Its decisions are now **81–89** in `DECISIONS.md`. Where this file disagrees with `docs/SPEC.md`, the spec wins; the M6 plan (`docs/plans/milestone-6.md`) is the up-to-date reading.
+
 ## Read first, in this order
 
 1. **This file.**

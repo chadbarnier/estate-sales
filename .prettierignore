@@ -8,3 +8,4 @@ package-lock.json
 playwright-report
 test-results
 src/lib/supabase/database.types.ts
+docs/brand/*.html

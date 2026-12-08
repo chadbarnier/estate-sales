@@ -63,7 +63,7 @@ Paid membership costs **A$8/month or A$79/year** (GST inclusive), with a 14-day 
 | --- | --- | --- | --- |
 | Browse map and list of sales | Yes (suburb only) | Yes | Yes |
 | See photos | First photo blurred, rest hidden | Yes | Yes |
-| See street address | No | From address reveal time | From address reveal time |
+| See street address | No | Morning of Day 1 (free reveal time) | From address reveal time (default 48 h before) |
 | See full item catalogue | No | From catalogue public time (48 h before sale) | From publish (up to 7 days before), plus 48 h head start |
 | Book entry slot | No | Second hour onward | First hour onward |
 | Saved sales (favourites) | No | Up to 10 | Unlimited |
@@ -77,7 +77,8 @@ Paid membership costs **A$8/month or A$79/year** (GST inclusive), with a 14-day 
 
 - The **first-hour window** is the first 60 minutes of Day 1. The seller can extend it to 90 minutes but cannot remove it.
 - If first-hour slots are not fully booked 24 h before opening, the remainder opens to free members.
-- **Address reveal** defaults to 48 h before opening. Sellers may choose 24 h or 72 h. Nobody (paid or free) sees the address earlier, for safety.
+- **Address reveal** for paid members defaults to 48 h before opening. Sellers may choose 24 h or 72 h. Nobody sees the address earlier, for safety.
+- **Free reveal**: free members see the address on the morning of Day 1, `free_address_reveal_hours` before opening (app setting, default 2 h, so 5am for a 7am start). This gives members time to plan their weekend, and means fewer people know an empty home's address in advance.
 - A paid member whose subscription lapses keeps any slots already booked.
 
 ## Seller onboarding and care
@@ -204,21 +205,28 @@ Buyers book a free timed entry slot instead of lining up; paid members book the 
 
 **Booking rules**
 
-1. Booking opens 72 h before the sale (paid members) and 48 h before (free members), or at address reveal, whichever is later for that user.
+1. Booking opens 72 h before the sale (paid members) and 48 h before (free members). Booking does not wait for the address; until the user's reveal time the booking shows the suburb and when the address will appear.
 2. One booking per user per sale (covers the whole party). A user may switch to another slot if capacity allows.
 3. Paid members may book any slot; free members may book slots outside the first-hour window.
 4. 24 h before opening, unbooked first-hour capacity opens to free members.
-5. Cancellation is free up to 2 h before the slot. Later cancellations and no-shows count as a **strike**.
-6. Three strikes in 90 days blocks booking for 30 days (walk-in still allowed). Strikes are shown on the user's profile to them only.
+5. Buyers manage their own booking: they can change to a later slot with room, switch to walking in, or cancel ("I can't make it") at any time before their slot ends. None of these count against them. See **Arrival and roll call** below.
+6. **Keeping your booking.** A booking that ends with no check-in, no change and no cancellation is a **missed booking**. Three missed bookings in 90 days pause booking for 30 days (walk-in still allowed). Both numbers live in `app_settings`. Buyers see this on `/me` as "Keeping your bookings", in positive words: never "strike" or "penalty" in any copy. (Internally the table and column keep the name `strikes`; see DECISIONS #86.)
 7. When a slot is full, the user can join a **waitlist** for it; if a spot frees, the first person on the waitlist is offered it by push and SMS and has 15 minutes to accept.
 8. Booking reveals the full address immediately if reveal time has passed; otherwise it shows the reveal time.
 
-**Check-in**
+**Arrival and roll call**
+
+Buyers manage their own arrival in the app, so the family never has to decide anything at the door. Designs: `docs/brand/app-brand.html` (Your entry, Checked in, Running late, Sale day: the line, Roll call).
 
 - Each booking has a QR code and a 4-character code (in the app, in the confirmation email, and in Apple/Google Wallet if time allows).
-- The seller's **door mode** screen scans QR codes or accepts typed codes, shows the current slot ("Now admitting 9:15 – 9:30"), how many have checked in, and a large "Admit walk-in" counter.
-- Buyers can check in up to 10 minutes before their slot and up to 15 minutes late; after that they're marked as a no-show and can enter as a walk-in.
-- Door mode works offline: it downloads the booking list when opened and syncs check-ins when back online.
+- **I'm here.** Buyers tap "I'm here" when they reach the gate, from 30 minutes before their slot (`checkin_open_minutes`, app setting) until their slot ends. The family sees them as checked in.
+- **Running late.** Buyers choose a later slot with room, "Join the walk-ins", or "I can't make it". The door list updates straight away. A cancellation frees the space and releases the waitlist.
+- **Roll call.** At the start of each slot the door screen shows **Roll call**: the names checked in for that slot, then, if there are spaces, **early birds**. The family reads the names out and taps anyone who isn't there. Taps are the only door action needed.
+- **Early birds.** A buyer checked in for a later slot can be offered a space in the current roll call only if it has room after its own checked-in bookings (spaces left by changes, cancellations or people not yet here). Early birds are ordered by their booked slot time, then check-in time. In members' hour, only members can fill spaces as early birds. An early bird who is called and goes in completes their booking.
+- People who don't check in by the end of their slot become a missed booking (rule 6). The family can still let anyone in at any time.
+- The seller's **door mode** also scans QR codes or accepts typed codes (for buyers without a phone), shows "Now letting in 9:15 to 9:30", counts (checked in, not here yet, changed plans) and a large "Admit walk-in" counter.
+- Door mode works offline: it downloads the booking list when opened and syncs check-ins and roll-call taps when back online. Buyer self check-ins made while the door is offline appear when it reconnects; the roll call list shows when it last synced.
+- The door list shows each buyer's first name and last initial, party size, code and status. Never phone numbers or emails.
 
 **Live status for buyers**
 
@@ -288,6 +296,8 @@ Every listing comes with a free share kit so families can promote their sale in 
 
 Graphics use 3 templates (choose in step 8). Never show the street address on any shared graphic; QR codes and links go to the sale page, which handles reveal timing.
 
+**Ready-made captions.** The share screen offers six captions with a copy button, filled in with the sale's suburb, dates, highlights, walk-in time, payment methods and link: a local Facebook group, the seller's own page or Instagram, Marketplace, "early access, in your words", a group that doesn't allow links (no link, points to the QR code), and a gentle "friends and neighbours" version (the default in bereavement mode). Approved wording: `docs/brand/share-captions.md`. Captions never include the street address or prices.
+
 **Share buttons on every sale page**
 
 - Native share sheet on mobile (Web Share API); fallback buttons for Facebook, WhatsApp, Messenger, SMS, email and copy link.
@@ -339,7 +349,9 @@ Notifications go by web push (PWA), email and SMS; users control each type in se
 
 **Sale-day mode (seller)**
 
-On sale days the seller dashboard switches to a big-button mobile view: Door mode (check-in), Mark items sold, and **Post an update** with presets ("Day 2: everything 25% off", "Last hour: 50% off", "Large furniture still available", "We're closing early") or custom text (140 chars). Updates show on the listing and push to booked and saved buyers, limited to 4 per day.
+On sale days the seller dashboard switches to a big-button mobile view: Door mode (the line and roll call), **Getting paid**, Mark items sold, and **Post an update** with presets ("Day 2: everything 25% off", "Last hour: 50% off", "Large furniture still available", "We're closing early") or custom text (140 chars). Updates show on the listing and push to booked and saved buyers, limited to 4 per day.
+
+**Getting paid.** The seller can enter a PayID name and number (and optionally bank transfer details) once. Sale-day mode shows them on a large "Pay by PayID" card to show at the pay table, with a full-screen option and a reminder to check the money has arrived before things leave the house. These details are visible only to the seller and helpers, never on the listing or to buyers in the app. The listing shows payment methods only.
 
 Quiet hours: no push or SMS between 9pm and 7am local time, except waitlist offers in the 2 h before a slot.
 
@@ -495,7 +507,7 @@ The app has about 30 screens across public, buyer, seller and admin areas. Mutat
 | `/sell` | For sellers: landing page, "List your sale free" |
 | `/guide/*` | Seller guide pages (MDX) |
 | `/login`, `/signup` | Auth |
-| `/me` | Account, tier, notification settings, strikes |
+| `/me` | Account, tier, notification settings, keeping your bookings |
 | `/me/weekend` | Saved sales, bookings, weekend planner |
 | `/me/bookings/[id]` | Booking ticket: QR, code, slot, address, directions |
 | `/me/searches` | Saved searches and keyword alerts |
@@ -526,7 +538,7 @@ The app has about 30 screens across public, buyer, seller and admin areas. Mutat
 | `GET /api/cron/reveal` | Every 5 min: notify on address reveal and catalogue windows |
 | `GET /api/cron/alerts` | Every 5 min: match new sales/items to saved searches |
 | `GET /api/cron/reminders` | Every 5 min: seller and slot reminders |
-| `GET /api/cron/no-shows` | Every 15 min: mark no-shows, add strikes, release waitlist |
+| `GET /api/cron/no-shows` | Every 15 min: mark missed bookings (no check-in by slot end), release waitlist |
 | `GET /api/cron/digests` | Daily 7am AEST: free-tier digests, seller booking digests |
 | `GET /api/door/[saleDayId]/manifest` | Door mode: bookings for offline cache (seller/helper only) |
 | `POST /api/door/[saleDayId]/sync` | Door mode: upload queued check-ins and walk-in counts |
@@ -603,12 +615,25 @@ Build in seven milestones of roughly 1–2 weeks each (about 10–12 weeks total
 5. **Memberships.** Stripe Checkout, webhooks, Customer Portal, trial, grace period, founding-member setting, paywall states across the app.
    - [ ] Tier changes in Stripe reflect in the app within 1 minute
    - [ ] Cancellation takes no more than 2 clicks from `/me`
-6. **Entry queue.** Slot generation, `book_slot` function, members' hour, waitlist, cancellations, strikes, booking tickets with QR, door mode with offline sync, walk-in counter.
+6. **Entry queue.** Slot generation, `book_slot` function, members' hour, waitlist, buyer self-service changes (later slot, walk in, cancel), missed bookings, booking tickets with QR, "I'm here" check-in, roll call with early birds, door mode with offline sync, walk-in counter.
    - [ ] 50 concurrent bookings on a 10-person slot produce exactly 10 bookings
    - [ ] Door mode checks in 20 bookings offline and syncs with no duplicates
-7. **Notifications, share kit and sale-day mode.** Email, SMS, web push, cron jobs, alerts and digests, share-kit PNG/PDFs, sale-day updates, seller stats, post-sale survey, seller guide pages.
+   - [ ] A buyer can check in, change to a later slot with room, switch to walk-in or cancel, and the door list updates within 10 seconds
+   - [ ] Roll call offers early birds only when the slot has room, in slot order, and only members during members' hour
+   - [ ] No buyer-facing copy contains "strike" or "penalty"
+7. **Notifications, share kit and sale-day mode.** Email, SMS, web push, cron jobs, alerts and digests, share-kit PNG/PDFs, ready-made captions, sale-day updates, Getting paid card, seller stats, post-sale survey, seller guide pages.
    - [ ] Each notification in the Notifications table fires once, at the right time, in tests with a mocked clock
    - [ ] Share-kit assets never include the street address
+
+**Design references for each milestone.** Screens are in `docs/brand/app-brand.html` (app) and `docs/brand/homepage-mock.html` (marketing site). Visual rules: `docs/brand/ephemera-kit.html` (locked). Read the matching screens before writing a milestone plan, and list them in `docs/plans/milestone-N.md`.
+
+| Milestone | Screens and references |
+| --- | --- |
+| 2 follow-up | "Just the basics" listing (app brand 05). Waiting on the owner: minimum photos (DISCUSSION #6). |
+| 3. Discovery | Homepage mock (hero, sale cards, How Saturday works, members, hauls). Sale page: pick a time (app brand 04). Buyer colour and type (app brand 01 to 03). |
+| 5. Memberships | Homepage members section and "A member's week" tracker. |
+| 6. Entry queue | Your entry, Checked in, Running late, Walk-in number (pending, DISCUSSION #9) (app brand 04). Sale day: the line, Roll call (app brand 05). Arriving rules (app brand 06). |
+| 7. Notifications, share kit, sale-day mode | Share your sale and the six captions (app brand 05 and 07, `docs/brand/share-captions.md`). Getting paid card. Home after going live, with the gentle checklist (app brand 05). Seller colour and type (app brand 01 to 03). Website content: guides and family stories (app brand 08). |
 
 **Launch checklist:** legal review done, privacy policy and terms live, 10+ sales lined up via concierge onboarding, founding-member period set, Playwright suite green on iPhone and Android viewports.
 
