@@ -31,12 +31,14 @@ export async function completeTestCheckout(_prev: TestActionState, formData: For
   const scenario = String(formData.get("scenario") ?? "none");
   const fake = await fakeStripe();
   const session = await fake.getCheckoutSession(sessionId);
-  if (!session || session.client_reference_id !== user.id) return { error: "This checkout isn't yours, or it has ended." };
+  if (!session || session.client_reference_id !== user.id)
+    return { error: "This checkout isn't yours, or it has ended." };
 
   if (scenario === "card_declined") return { error: "Your card was declined. Try another card." };
   if (scenario === "slow") await sleep(3000);
   if (scenario === "needs_check" && formData.get("approved") !== "1") return { needsCheck: true };
-  if (formData.get("approved") === "0") return { error: "Your bank didn't approve the payment. Try again or use another card." };
+  if (formData.get("approved") === "0")
+    return { error: "Your bank didn't approve the payment. Try again or use another card." };
 
   const result = await fake.completeCheckout(sessionId, card);
   if (!result.ok) return { error: result.error };
@@ -50,7 +52,11 @@ export async function cancelTestCheckout(formData: FormData) {
   const fake = await fakeStripe();
   const session = await fake.getCheckoutSession(sessionId);
   await fake.expireCheckout(sessionId);
-  redirect(session ? new URL(String(session.cancel_url), siteConfig().url).pathname + new URL(String(session.cancel_url)).search : "/membership");
+  redirect(
+    session
+      ? new URL(String(session.cancel_url), siteConfig().url).pathname + new URL(String(session.cancel_url)).search
+      : "/membership",
+  );
 }
 
 export async function updateTestCard(_prev: TestActionState, formData: FormData): Promise<TestActionState> {
@@ -86,7 +92,9 @@ export async function runTestTool(formData: FormData) {
   const id = sub.subscriptionId;
   if (tool === "refund_last") {
     // As if support had approved a refund of the latest payment (the real thing is on the admin billing page).
-    const { data: last } = await (await createClient())
+    const { data: last } = await (
+      await createClient()
+    )
       .from("billing_payments")
       .select("id, amount_cents, refunded_cents")
       .eq("user_id", user.id)
@@ -95,9 +103,16 @@ export async function runTestTool(formData: FormData) {
       .limit(1)
       .maybeSingle();
     const left = last ? last.amount_cents - last.refunded_cents : 0;
-    const r = last && left > 0
-      ? await refundPayment({ paymentId: last.id, amountCents: left, reason: "annual_change_of_mind", endMembership: true, adminId: null })
-      : { ok: false as const, error: "There's no payment to refund." };
+    const r =
+      last && left > 0
+        ? await refundPayment({
+            paymentId: last.id,
+            amountCents: left,
+            reason: "annual_change_of_mind",
+            endMembership: true,
+            adminId: null,
+          })
+        : { ok: false as const, error: "There's no payment to refund." };
     revalidatePath("/me");
     redirect(`/billing/test/portal?${r.ok ? "done=refund_last" : `error=${encodeURIComponent(r.error)}`}`);
   }

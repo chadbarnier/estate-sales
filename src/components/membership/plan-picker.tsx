@@ -58,7 +58,9 @@ export function PlanPicker({
             <span className="flex flex-1 flex-col">
               <span className="flex flex-wrap items-center gap-2 font-semibold">
                 {o.title}
-                {o.badge && <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{o.badge}</span>}
+                {o.badge && (
+                  <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{o.badge}</span>
+                )}
               </span>
               <span>{o.price}</span>
               {o.note && <span className="text-sm text-muted-foreground">{o.note}</span>}
@@ -80,9 +82,7 @@ export function PlanPicker({
         {cta}
       </Button>
       <p className="text-sm text-muted-foreground" data-testid="membership-terms">
-        {trialDays
-          ? `Free for ${trialDays} days, then ${chosen.priceText}. `
-          : `${chosen.priceText}, starting today. `}
+        {trialDays ? `Free for ${trialDays} days, then ${chosen.priceText}. ` : `${chosen.priceText}, starting today. `}
         Renews each {chosen.period} until you cancel. Cancel any time in Your account.
         {reminders(Boolean(trialDays), chosen.period === "year")}
       </p>

@@ -81,7 +81,12 @@ export function MembershipCard({ state, prices, tz }: { state: MembershipState; 
             {state.kind !== "cancelling" && (
               <form action="/api/stripe/portal" method="post">
                 <input type="hidden" name="flow" value="cancel" />
-                <Button type="submit" variant="link" className="h-auto min-h-11 px-0" data-testid="cancel-membership-link">
+                <Button
+                  type="submit"
+                  variant="link"
+                  className="h-auto min-h-11 px-0"
+                  data-testid="cancel-membership-link"
+                >
                   Cancel membership
                 </Button>
               </form>
@@ -109,7 +114,11 @@ export function PaymentProblem({
 }) {
   if (compact) {
     return (
-      <div role="status" className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-center text-sm text-amber-950" data-testid="payment-banner">
+      <div
+        role="status"
+        className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-center text-sm text-amber-950"
+        data-testid="payment-banner"
+      >
         We couldn&apos;t take your membership payment. You keep member features until {until}.{" "}
         <Link href="/me" className="font-medium underline underline-offset-4">
           Update your card
@@ -118,7 +127,11 @@ export function PaymentProblem({
     );
   }
   return (
-    <div role="alert" className="flex flex-col gap-3 rounded-xl border border-amber-400 bg-amber-50 p-4 text-amber-950" data-testid="payment-problem">
+    <div
+      role="alert"
+      className="flex flex-col gap-3 rounded-xl border border-amber-400 bg-amber-50 p-4 text-amber-950"
+      data-testid="payment-problem"
+    >
       <p className="font-semibold">We couldn&apos;t take your payment</p>
       <p>
         {amount ? `Your payment of ${amount} didn't go through. ` : ""}You keep member features until{" "}

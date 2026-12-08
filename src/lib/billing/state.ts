@@ -28,7 +28,8 @@ export function membershipState(input: {
     if (sub.cancelAtPeriodEnd) return { kind: "cancelling", sub };
     return sub.status === "trialing" ? { kind: "trialing", sub } : { kind: "active", sub };
   }
-  if (input.foundingUntil && input.foundingUntil >= input.today) return { kind: "founding", until: input.foundingUntil };
+  if (input.foundingUntil && input.foundingUntil >= input.today)
+    return { kind: "founding", until: input.foundingUntil };
   return sub ? { kind: "ended", sub } : { kind: "none" };
 }
 

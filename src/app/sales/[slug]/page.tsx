@@ -321,6 +321,18 @@ export default async function SalePage({ params }: Props) {
                         </Link>
                       </>
                     )}
+                    {tier === "free" && (
+                      <>
+                        {" "}
+                        <Link
+                          href="/membership"
+                          className="font-medium text-primary underline underline-offset-4"
+                          data-testid="catalogue-upsell"
+                        >
+                          About membership
+                        </Link>
+                      </>
+                    )}
                   </>
                 )
               }

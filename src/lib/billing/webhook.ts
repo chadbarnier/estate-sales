@@ -19,7 +19,10 @@ import type { BillingEvent } from "./types";
  * mode, by the fake provider's in-process delivery, so both go through the same checks.
  * 2xx: done (or a repeat, or a type we don't use). 400: bad signature. 500: failed; the sender retries.
  */
-export async function processWebhook(rawBody: string, signature: string | null): Promise<{ status: number; body: string }> {
+export async function processWebhook(
+  rawBody: string,
+  signature: string | null,
+): Promise<{ status: number; body: string }> {
   let event: BillingEvent;
   try {
     if (!signature) return { status: 400, body: "Missing signature" };
@@ -48,11 +51,18 @@ export async function processWebhook(rawBody: string, signature: string | null):
 /** Formats a date for emails in the launch city. */
 function day(d: Date | null, tz: string): string | null {
   if (!d) return null;
-  const local = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const local = new Intl.DateTimeFormat("en-CA", {
+    timeZone: tz,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
   return displayDate(local, { weekday: "long", year: true });
 }
 
-export async function sendMembershipNotice(n: MembershipNotice | { type: "refund_issued"; userId: string; amountCents: number }) {
+export async function sendMembershipNotice(
+  n: MembershipNotice | { type: "refund_issued"; userId: string; amountCents: number },
+) {
   const { data } = await createAdminClient().auth.admin.getUserById(n.userId);
   const to = data.user?.email;
   if (!to) return;

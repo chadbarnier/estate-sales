@@ -10,6 +10,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { filtersHref, parseFilters } from "@/lib/discovery/filters";
 import { coverImages, savedSaleIds, searchSales } from "@/lib/discovery/queries";
 import { memberTier, searchItems } from "@/lib/discovery/catalogue";
+import { Upsell } from "@/components/membership/parts";
+import { redirect } from "next/navigation";
+import { shouldShowFoundingOffer } from "@/lib/billing/account";
 import { itemPrice } from "@/lib/discovery/catalogue-window";
 import type { PublicSale } from "@/lib/discovery/format";
 import { cn } from "@/lib/utils";
@@ -32,6 +35,7 @@ function mapPins(sales: PublicSale[]): MapPin[] {
 export default async function SalesPage({ searchParams }: PageProps<"/sales">) {
   const filters = parseFilters(await searchParams);
   const user = await getCurrentUser();
+  if (user && (await shouldShowFoundingOffer(user))) redirect("/membership/founding?next=/sales");
   const signedIn = Boolean(user);
   const [{ sales, placeNotFound, origin }, saved] = await Promise.all([
     searchSales(filters),
@@ -104,9 +108,7 @@ export default async function SalesPage({ searchParams }: PageProps<"/sales">) {
         </section>
       )}
       {tier === "free" && wantsItems && (
-        <p className="text-muted-foreground" data-testid="item-search-upsell">
-          Founding members can also search standout items across every sale.
-        </p>
+        <Upsell testId="item-search-upsell">Members can also search standout items across every sale.</Upsell>
       )}
       {placeNotFound && (
         <p className="rounded-lg border p-3">

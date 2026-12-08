@@ -16,7 +16,10 @@ export async function POST(request: Request) {
 
   const user = await getCurrentUser();
   if (!user) {
-    return NextResponse.redirect(new URL(`/signup?next=${encodeURIComponent(`/membership?plan=${plan}`)}`, request.url), 303);
+    return NextResponse.redirect(
+      new URL(`/signup?next=${encodeURIComponent(`/membership?plan=${plan}`)}`, request.url),
+      303,
+    );
   }
   const promo = form.get("promo");
   const result = await beginCheckout(user, plan, typeof promo === "string" ? promo : null);

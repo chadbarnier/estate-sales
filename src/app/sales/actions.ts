@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
-export type SaveResult = { ok: true; saved: boolean } | { ok: false; error: string; signIn?: boolean };
+export type SaveResult =
+  { ok: true; saved: boolean } | { ok: false; error: string; signIn?: boolean; upgrade?: boolean };
 
 /** Heart a sale, or un-heart it. RLS allows only public sales; a trigger applies the free-member limit. */
 export async function setSaleSaved(saleId: string, save: boolean): Promise<SaveResult> {
@@ -18,7 +19,14 @@ export async function setSaleSaved(saleId: string, save: boolean): Promise<SaveR
       .from("saved_sales")
       .upsert({ user_id: user.id, sale_id: saleId }, { onConflict: "user_id,sale_id", ignoreDuplicates: true });
     if (error) {
-      if (error.hint === "saved_sales_limit") return { ok: false, error: error.message };
+      if (error.hint === "saved_sales_limit") {
+        const limit = error.message.match(/\d+/)?.[0] ?? "3";
+        return {
+          ok: false,
+          error: `You've saved ${limit} sales, the most for a free account. Remove one, or become a member for unlimited saves.`,
+          upgrade: true,
+        };
+      }
       return { ok: false, error: "We couldn't save that sale. Please try again." };
     }
   } else {

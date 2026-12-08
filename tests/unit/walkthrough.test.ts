@@ -162,10 +162,10 @@ describe("standout item windows", () => {
   it("explains a locked catalogue, and says nothing once it's open", () => {
     expect(catalogueNotice({ ...input, tier: "guest", now: at("2026-12-12T00:00:00Z") })).toMatch(/^Members can see/);
     expect(catalogueNotice({ ...input, tier: "free", now: at("2026-12-04T00:00:00Z") })).toMatch(
-      /Founding members see them from/,
+      /Members see them from/,
     );
     expect(catalogueNotice({ ...input, tier: "free", now: at("2026-12-08T00:00:00Z") })).toMatch(
-      /Founding members can see them now/,
+      /Members can see them now/,
     );
     expect(catalogueNotice({ ...input, tier: "free", now: at("2026-12-10T21:00:00Z") })).toBeNull();
     expect(catalogueNotice({ ...input, tier: "paid", now: at("2026-12-05T20:59:59Z") })).toMatch(/You'll see/);

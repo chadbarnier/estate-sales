@@ -14,7 +14,9 @@ export function billingProviderName(env: Record<string, string | undefined> = pr
   if (chosen === "stripe") return "stripe";
   if (chosen !== "fake") throw new Error(`BILLING_PROVIDER must be "fake" or "stripe", not "${chosen}"`);
   if (env.VERCEL_ENV === "production" && env.BILLING_FAKE_ALLOWED !== "1") {
-    throw new Error("The test billing provider is off on production. Set BILLING_PROVIDER=stripe, or BILLING_FAKE_ALLOWED=1 for a test site.");
+    throw new Error(
+      "The test billing provider is off on production. Set BILLING_PROVIDER=stripe, or BILLING_FAKE_ALLOWED=1 for a test site.",
+    );
   }
   return "fake";
 }

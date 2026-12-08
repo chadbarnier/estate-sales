@@ -40,7 +40,10 @@ export interface BillingProvider {
   cancelNow(id: string): Promise<ActionResult>;
   previewSwitchToYearly(id: string): Promise<SwitchPreview | null>;
   switchToYearly(id: string): Promise<ActionResult>;
-  refundInvoice(invoiceId: string, amountCents: number): Promise<{ ok: true; refundId: string } | { ok: false; error: string }>;
+  refundInvoice(
+    invoiceId: string,
+    amountCents: number,
+  ): Promise<{ ok: true; refundId: string } | { ok: false; error: string }>;
 }
 
 /** Offline signer and verifier: the SDK needs a key to construct, but webhooks never call Stripe. */

@@ -21,7 +21,9 @@ export default async function CancelledPage() {
   const [{ state }, settings] = await Promise.all([getMembership(user.id), getSettings()]);
   if (state.kind !== "cancelling") redirect("/me");
 
-  const { data: lastPaid } = await (await createClient())
+  const { data: lastPaid } = await (
+    await createClient()
+  )
     .from("billing_payments")
     .select("paid_at, plan")
     .eq("user_id", user.id)
@@ -31,7 +33,8 @@ export default async function CancelledPage() {
     .maybeSingle();
   const windowDays = settings.billing.annualRefundWindowDays;
   const refundable =
-    lastPaid?.plan === "annual" && inAnnualRefundWindow(lastPaid.paid_at ? new Date(lastPaid.paid_at) : null, windowDays);
+    lastPaid?.plan === "annual" &&
+    inAnnualRefundWindow(lastPaid.paid_at ? new Date(lastPaid.paid_at) : null, windowDays);
   const support = settings.supportContact;
 
   return (

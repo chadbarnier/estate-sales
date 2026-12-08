@@ -41,9 +41,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/me">) {
           We couldn&apos;t open your membership settings just now. Please try again in a minute.
         </p>
       )}
-      {state.kind === "past_due" && (
-        <PaymentProblem until={dayText(state.sub.graceUntil, settings.launchTimezone)} />
-      )}
+      {state.kind === "past_due" && <PaymentProblem until={dayText(state.sub.graceUntil, settings.launchTimezone)} />}
 
       <MembershipCard state={state} prices={settings.billing} tz={settings.launchTimezone} />
 

@@ -8,6 +8,8 @@ const ITEMS = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/review", label: "Review queue" },
   { href: "/admin/care", label: "Care tasks" },
+  { href: "/admin/billing", label: "Member billing" },
+  { href: "/admin/promo-codes", label: "Promo codes" },
 ];
 
 export function AdminNav({ counts }: { counts: { review: number; care: number } }) {

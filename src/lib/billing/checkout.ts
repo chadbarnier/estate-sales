@@ -30,7 +30,11 @@ export function normalizePromoCode(input: string | null | undefined): string | n
  * Starts a checkout. Everything that matters is decided here, on the server: the plan's price lives with
  * the provider, the trial is only offered once per person, and a promo code replaces the trial.
  */
-export async function beginCheckout(user: CurrentUser, plan: Plan, promoInput: string | null): Promise<{ url: string } | { error: CheckoutError }> {
+export async function beginCheckout(
+  user: CurrentUser,
+  plan: Plan,
+  promoInput: string | null,
+): Promise<{ url: string } | { error: CheckoutError }> {
   const settings = await getSettings();
   const today = todayIn(settings.launchTimezone);
   const sub = await getCurrentSubscription(user.id);
@@ -45,7 +49,11 @@ export async function beginCheckout(user: CurrentUser, plan: Plan, promoInput: s
 
   const code = normalizePromoCode(promoInput);
   if (code) {
-    const { data: redeemed } = await supabase.from("promo_redemptions").select("id").eq("user_id", user.id).maybeSingle();
+    const { data: redeemed } = await supabase
+      .from("promo_redemptions")
+      .select("id")
+      .eq("user_id", user.id)
+      .maybeSingle();
     if (redeemed) return { error: "code_used" };
     // Promo codes aren't readable by members (RLS), so look the code up with the service role.
     const { data: promo } = await createAdminClient()
@@ -53,17 +61,27 @@ export async function beginCheckout(user: CurrentUser, plan: Plan, promoInput: s
       .select("id, free_months, expires_on, max_uses, uses, active")
       .eq("code", code)
       .maybeSingle();
-    if (!promo || !promo.active || promo.expires_on < today || (promo.max_uses != null && promo.uses >= promo.max_uses)) {
+    if (
+      !promo ||
+      !promo.active ||
+      promo.expires_on < today ||
+      (promo.max_uses != null && promo.uses >= promo.max_uses)
+    ) {
       return { error: "bad_code" };
     }
     promoCodeId = promo.id;
     trialEnd = addMonths(now, promo.free_months);
   } else {
     const { data: claim } = await supabase.from("trial_claims").select("id").eq("user_id", user.id).maybeSingle();
-    if (!claim && settings.billing.trialDays > 0) trialEnd = new Date(now.getTime() + settings.billing.trialDays * 86_400_000);
+    if (!claim && settings.billing.trialDays > 0)
+      trialEnd = new Date(now.getTime() + settings.billing.trialDays * 86_400_000);
   }
 
-  const { data: customer } = await supabase.from("billing_customers").select("customer_id").eq("user_id", user.id).maybeSingle();
+  const { data: customer } = await supabase
+    .from("billing_customers")
+    .select("customer_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
   const site = siteConfig();
   try {
     const provider = await getBillingProvider();

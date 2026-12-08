@@ -66,9 +66,7 @@ export function MembershipEmail(props: MembershipEmailProps) {
       appName={appName}
       footer={`You're getting this email about your ${appName} membership.`}
     >
-      {props.testMode && (
-        <Text style={{ ...p, fontWeight: 600 }}>Test mode: no real payment was taken.</Text>
-      )}
+      {props.testMode && <Text style={{ ...p, fontWeight: 600 }}>Test mode: no real payment was taken.</Text>}
       {kind === "welcome" && (
         <>
           <Text style={p}>Thank you for joining. Member features are on now.</Text>
@@ -78,14 +76,17 @@ export function MembershipEmail(props: MembershipEmailProps) {
               Cancel before then and you won&apos;t be charged. We&apos;ll email you a few days before it ends.
             </Text>
           ) : (
-            <Text style={p}>Your plan is {planName}, {priceText}. It renews until you cancel.</Text>
+            <Text style={p}>
+              Your plan is {planName}, {priceText}. It renews until you cancel.
+            </Text>
           )}
         </>
       )}
       {kind === "trial_ending" && (
         <Text style={p}>
-          Your free trial ends on {date}. Unless you cancel before then, your first payment of {priceText.replace(/ a (year|month)/, "")}{" "}
-          will be taken that day and your {planName.toLowerCase()} membership will carry on.
+          Your free trial ends on {date}. Unless you cancel before then, your first payment of{" "}
+          {priceText.replace(/ a (year|month)/, "")} will be taken that day and your {planName.toLowerCase()} membership
+          will carry on.
         </Text>
       )}
       {kind === "trial_not_available" && (
@@ -115,8 +116,8 @@ export function MembershipEmail(props: MembershipEmailProps) {
       )}
       {kind === "cancelled" && (
         <Text style={p}>
-          Your membership is cancelled and you won&apos;t be charged again. You keep member features until {date}.
-          Entry times you&apos;ve already booked stay booked. Changed your mind? You can keep your membership from your
+          Your membership is cancelled and you won&apos;t be charged again. You keep member features until {date}. Entry
+          times you&apos;ve already booked stay booked. Changed your mind? You can keep your membership from your
           account any time before then.
         </Text>
       )}

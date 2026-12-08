@@ -27,13 +27,24 @@ export default async function MembershipPage({ searchParams }: PageProps<"/membe
 
   let trialUsed = false;
   if (user) {
-    const { data } = await (await createClient()).from("trial_claims").select("id").eq("user_id", user.id).maybeSingle();
+    const { data } = await (
+      await createClient()
+    )
+      .from("trial_claims")
+      .select("id")
+      .eq("user_id", user.id)
+      .maybeSingle();
     trialUsed = Boolean(data);
   }
   const trialDays = trialUsed || prices.trialDays <= 0 ? null : prices.trialDays;
 
   const error = typeof params.error === "string" ? params.error : null;
-  const errorText = error && error in CHECKOUT_ERRORS ? CHECKOUT_ERRORS[error as CheckoutError] : error ? "Please choose a plan." : null;
+  const errorText =
+    error && error in CHECKOUT_ERRORS
+      ? CHECKOUT_ERRORS[error as CheckoutError]
+      : error
+        ? "Please choose a plan."
+        : null;
   const initialPlan = params.plan === "monthly" ? "monthly" : "annual";
 
   const saving = annualSavingCents(prices);
@@ -74,8 +85,8 @@ export default async function MembershipPage({ searchParams }: PageProps<"/membe
             <p className="font-medium">You&apos;re a founding member.</p>
             <p>
               Every member feature is free for everyone until{" "}
-              {displayDate(membership.state.until, { weekday: "long", year: true })}. You won&apos;t be asked to pay, and
-              nothing renews automatically when it ends.
+              {displayDate(membership.state.until, { weekday: "long", year: true })}. You won&apos;t be asked to pay,
+              and nothing renews automatically when it ends.
             </p>
           </CardContent>
         </Card>
@@ -124,16 +135,18 @@ export default async function MembershipPage({ searchParams }: PageProps<"/membe
           the time you&apos;ve paid for, and any entry times you&apos;ve booked stay booked.
         </Faq>
         <Faq q="Can I get a refund?">
-          Yearly payments can be refunded in full within {prices.annualRefundWindowDays} days, including renewals. Monthly
-          payments aren&apos;t refunded for part-months. <Link href="/refunds" className="underline underline-offset-4">Read the refund policy</Link>.
+          Yearly payments can be refunded in full within {prices.annualRefundWindowDays} days, including renewals.
+          Monthly payments aren&apos;t refunded for part-months.{" "}
+          <Link href="/refunds" className="underline underline-offset-4">
+            Read the refund policy
+          </Link>
+          .
         </Faq>
         <Faq q="Can I switch plans?">
           Monthly members can switch to yearly any time; the unused part of the month comes off the price. Yearly plans
           can&apos;t switch to monthly part-way through a year.
         </Faq>
-        <Faq q="Do sellers pay?">
-          No. Listing a sale is free. We never take payment for anything sold at a sale.
-        </Faq>
+        <Faq q="Do sellers pay?">No. Listing a sale is free. We never take payment for anything sold at a sale.</Faq>
         {gstSuffix(prices) === "" && <p className="text-sm text-muted-foreground">Prices are in Australian dollars.</p>}
       </section>
     </PageShell>

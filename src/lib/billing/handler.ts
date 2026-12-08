@@ -49,7 +49,11 @@ export interface BillingStore {
   hasPaidPayment(subscriptionRowId: string): Promise<boolean>;
   recordPayment(p: PaymentRecord): Promise<void>;
   /** Claims the user's one trial. Says why not when the user, or someone else on this card, had one. */
-  claimTrial(userId: string, cardHash: string | null, subscriptionRowId: string): Promise<"claimed" | "user_used" | "card_used">;
+  claimTrial(
+    userId: string,
+    cardHash: string | null,
+    subscriptionRowId: string,
+  ): Promise<"claimed" | "user_used" | "card_used">;
   redeemPromo(promoCodeId: string, userId: string, subscriptionRowId: string): Promise<void>;
 }
 
@@ -58,7 +62,13 @@ export type MembershipNotice =
   | { type: "trial_ending"; userId: string; sub: StoredSubscription }
   | { type: "trial_not_available"; userId: string; sub: StoredSubscription }
   | { type: "renewal_reminder"; userId: string; sub: StoredSubscription; amountCents: number }
-  | { type: "payment_received"; userId: string; sub: StoredSubscription | null; amountCents: number; reason: PaymentReason }
+  | {
+      type: "payment_received";
+      userId: string;
+      sub: StoredSubscription | null;
+      amountCents: number;
+      reason: PaymentReason;
+    }
   | { type: "payment_failed"; userId: string; sub: StoredSubscription; amountCents: number }
   | { type: "cancelled"; userId: string; sub: StoredSubscription }
   | { type: "ended"; userId: string; sub: StoredSubscription };
@@ -151,7 +161,12 @@ async function dispatch(
       const synced = await syncSubscription(subscriptionRef, at, deps, {});
       const amount = num(object.amount_due);
       if (synced && synced.row.plan === "annual" && !synced.row.cancelAtPeriodEnd && amount > 0) {
-        await deps.notify({ type: "renewal_reminder", userId: synced.row.userId, sub: synced.row, amountCents: amount });
+        await deps.notify({
+          type: "renewal_reminder",
+          userId: synced.row.userId,
+          sub: synced.row,
+          amountCents: amount,
+        });
       }
       return synced?.row.userId ?? null;
     }
@@ -160,8 +175,7 @@ async function dispatch(
     case "invoice.payment_failed": {
       const paid = event.type === "invoice.paid";
       const synced = subscriptionRef ? await syncSubscription(subscriptionRef, at, deps, {}) : null;
-      const userId =
-        synced?.row.userId ?? (await deps.store.findUserByCustomer(idOf(object.customer) ?? "")) ?? null;
+      const userId = synced?.row.userId ?? (await deps.store.findUserByCustomer(idOf(object.customer) ?? "")) ?? null;
       if (!userId) throw new Error("Invoice for an unknown customer");
       const invoiceId = str(object.id);
       const amount = num(paid ? object.amount_paid : object.amount_due);
@@ -226,8 +240,7 @@ async function syncSubscription(
   if (!userId) throw new Error("Subscription for an unknown customer");
 
   const graceMs = deps.graceDays * 86_400_000;
-  const graceUntil =
-    sub.status === "past_due" ? (existing?.graceUntil ?? new Date(at.getTime() + graceMs)) : null;
+  const graceUntil = sub.status === "past_due" ? (existing?.graceUntil ?? new Date(at.getTime() + graceMs)) : null;
   const cardHash = sub.card?.fingerprint ? deps.hashFingerprint(sub.card.fingerprint) : null;
 
   const row: Omit<StoredSubscription, "id"> = {
@@ -285,4 +298,3 @@ async function syncSubscription(
 
   return { row: stored, id: saved.id };
 }
-

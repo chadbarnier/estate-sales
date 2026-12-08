@@ -5,14 +5,7 @@ export type ProviderName = "fake" | "stripe";
 
 /** Stripe's subscription statuses, stored as-is. */
 export type SubscriptionStatus =
-  | "trialing"
-  | "active"
-  | "past_due"
-  | "canceled"
-  | "unpaid"
-  | "incomplete"
-  | "incomplete_expired"
-  | "paused";
+  "trialing" | "active" | "past_due" | "canceled" | "unpaid" | "incomplete" | "incomplete_expired" | "paused";
 
 /** A Stripe-shaped webhook event. The fake provider produces exactly this shape. */
 export interface BillingEvent {

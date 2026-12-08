@@ -55,7 +55,10 @@ export class StripeBilling implements BillingProvider {
             flow_data: {
               type: "subscription_cancel" as const,
               subscription_cancel: { subscription: i.subscriptionId },
-              after_completion: { type: "redirect" as const, redirect: { return_url: i.afterCancelUrl ?? i.returnUrl } },
+              after_completion: {
+                type: "redirect" as const,
+                redirect: { return_url: i.afterCancelUrl ?? i.returnUrl },
+              },
             },
           }
         : {}),
@@ -90,7 +93,8 @@ export class StripeBilling implements BillingProvider {
   async previewSwitchToYearly(id: string): Promise<SwitchPreview | null> {
     const sub = await this.stripe.subscriptions.retrieve(id);
     const item = sub.items.data[0];
-    if (!item || item.price.recurring?.interval !== "month" || !["trialing", "active"].includes(sub.status)) return null;
+    if (!item || item.price.recurring?.interval !== "month" || !["trialing", "active"].includes(sub.status))
+      return null;
     if (sub.status === "trialing" && sub.trial_end) {
       const end = new Date(sub.trial_end * 1000);
       return { creditCents: 0, unusedDays: 0, dueTodayCents: 0, renewsOn: end, duringTrial: true };

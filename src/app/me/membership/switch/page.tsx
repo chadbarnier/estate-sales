@@ -37,8 +37,16 @@ export default async function SwitchPage() {
           ...(preview.duringTrial
             ? ([["You pay today", aud(0)]] as [string, string][])
             : ([
-                [`Credit for ${preview.unusedDays} unused ${preview.unusedDays === 1 ? "day" : "days"}`, `−${aud(preview.creditCents)}`],
-                ["You pay today", <strong key="due" data-testid="due-today">{aud(preview.dueTodayCents)}</strong>],
+                [
+                  `Credit for ${preview.unusedDays} unused ${preview.unusedDays === 1 ? "day" : "days"}`,
+                  `−${aud(preview.creditCents)}`,
+                ],
+                [
+                  "You pay today",
+                  <strong key="due" data-testid="due-today">
+                    {aud(preview.dueTodayCents)}
+                  </strong>,
+                ],
               ] as [string, React.ReactNode][])),
         ]}
       />

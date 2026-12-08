@@ -44,7 +44,14 @@ export function TestCheckoutForm({ sessionId, cta }: { sessionId: string; cta: s
       <input type="hidden" name="session" value={sessionId} />
       <div className="flex flex-col gap-2">
         <Label htmlFor="card">Card number</Label>
-        <Input id="card" name="card" inputMode="numeric" autoComplete="off" defaultValue="4242 4242 4242 4242" required />
+        <Input
+          id="card"
+          name="card"
+          inputMode="numeric"
+          autoComplete="off"
+          defaultValue="4242 4242 4242 4242"
+          required
+        />
         <p className="text-sm text-muted-foreground">Test cards only. 4000 0000 0000 0002 is declined.</p>
       </div>
       <fieldset className="flex flex-col gap-2 rounded-xl border border-dashed p-3">

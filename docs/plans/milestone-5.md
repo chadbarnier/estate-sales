@@ -4,12 +4,25 @@ Spec sections: "Membership tiers and permissions", "Payments and subscriptions",
 
 ## Acceptance criteria (from the spec, unchanged)
 
-- [ ] Tier changes in Stripe reflect in the app within 1 minute
-- [ ] Cancellation takes no more than 2 clicks from `/me`
+- [x] Tier changes in Stripe reflect in the app within 1 minute (fake provider; `tests/e2e/membership.spec.ts` "subscribe … within a minute". Re-check on Stripe test mode at switch-over.)
+- [x] Cancellation takes no more than 2 clicks from `/me` (both paths, `tests/e2e/membership.spec.ts`)
 
 ## Status
 
-7 Dec 2026: plan written; wireframes (11 screens) on the design canvas, page "Memberships (M5)": https://claude.ai/artifact/RB3HMntPFTcYgCPbpZtruq. **Waiting for the owner's approval of the wireframes and the refund policy draft before building.**
+7 Dec 2026: plan written; wireframes (12 screens) on the design canvas, page "Memberships (M5)": https://claude.ai/artifact/RB3HMntPFTcYgCPbpZtruq. Owner: "all look pretty good", two changes made (decisions 63, 64).
+
+**8 Dec 2026: built** with the `fake` provider, to the wireframes. Build decisions 65–75 in `DECISIONS.md`.
+
+### Build checklist
+
+- [x] Migration `20261210000000_memberships.sql`: settings, `subscriptions`, `billing_customers`, `billing_events`, `billing_payments`, `billing_refunds`, `trial_claims`, `promo_codes`, `promo_redemptions`, `referral_partners`, `fake_billing_objects`, `profiles.founding_offer_seen_at`, new `member_tier()`, `my_subscription` view. RLS and policies in the same file.
+- [x] SQL tests `supabase/tests/50_memberships.sql` (tier rules, grace boundary, cancel at period end, founding override, RLS on every billing table, promo rules, one trial).
+- [x] `src/lib/billing/`: `BillingProvider`, `fake` (Stripe-shaped objects and signed events), `stripe` (written, off), event handler (idempotent, re-reads, ignores stale), proration, refunds.
+- [x] Vitest `tests/unit/billing.test.ts` (23 tests: ordering, repeats, grace, trial once per person and card, promo codes, proration).
+- [x] Routes: `/api/stripe/{checkout,portal,webhook}`, `/billing/test/checkout/[id]`, `/billing/test/portal` (test tools), `/membership`, `/membership/welcome`, `/membership/founding`, `/me` membership card and payment banner, `/me/membership/cancelled`, `/me/membership/switch`, `/refunds`, `/admin/billing`, `/admin/billing/[userId]`, `/admin/promo-codes`.
+- [x] Upgrade prompts: standout items, item search, 3 saved sales (toast with "About membership"), locked notes say "Members".
+- [x] Emails: welcome, trial ending, trial not available, renewal reminder, receipt, payment failed, cancelled, ended, refund issued.
+- [x] Playwright `tests/e2e/membership.spec.ts` (7 tests).
 
 ## Owner direction (7 Dec 2026)
 
@@ -82,10 +95,12 @@ So M5 builds everything **except a Stripe account**:
 
 1. Create the Stripe account (Australia), add the ABN, register for GST in Stripe Tax.
 2. Create the product and two AUD prices (monthly A$8, annual A$79, tax-inclusive), turn on the 14-day trial setting.
-3. Configure the Customer Portal (cancel at period end, update card, invoices; **plan switching off**) and Smart Retries.
-4. Add the webhook endpoint `https://<site>/api/stripe/webhook` with the events listed above.
+3. Configure the Customer Portal (cancel at period end, update card, invoices; **plan switching off**; cancellation reason optional) and Smart Retries (about 7 days, to match `payment_grace_days`; then cancel the subscription).
+   - Billing → Subscriptions → "Upcoming renewal events": pick the day count closest to `renewal_reminder_days` (decision 73). Trial reminders are Stripe's fixed 3 days.
+4. Add the webhook endpoint `https://<site>/api/stripe/webhook` with these events: `checkout.session.completed`, `customer.subscription.created`, `.updated`, `.deleted`, `.trial_will_end`, `invoice.paid`, `invoice.payment_failed`, `invoice.upcoming`.
 5. Put the keys and price ids into the hosting env vars (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_ANNUAL`), set `BILLING_PROVIDER=stripe`.
-6. Re-run the membership tests against Stripe test mode, then switch to live keys.
+6. Re-run the membership tests against Stripe test mode (subscribe, cancel from `/me` through Stripe's portal, test card `4000 0000 0000 0341` for a failed renewal, refund from `/admin/billing`), then switch to live keys.
+7. Remove `BILLING_FAKE_ALLOWED` from production if it was ever set. The `fake_billing_objects` table can then be emptied.
 
 ## GST, ABN and refunds (owner, 7 Dec 2026)
 

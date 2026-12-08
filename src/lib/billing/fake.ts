@@ -61,7 +61,13 @@ export function luhnValid(digits: string): boolean {
 /** A test card as a Stripe payment method. The fingerprint is stable per card number, like Stripe's. */
 export function fakePaymentMethod(cardNumber: string): Json {
   const digits = cardDigits(cardNumber);
-  const brand = digits.startsWith("4") ? "visa" : /^5[1-5]/.test(digits) ? "mastercard" : digits.startsWith("3") ? "amex" : "unknown";
+  const brand = digits.startsWith("4")
+    ? "visa"
+    : /^5[1-5]/.test(digits)
+      ? "mastercard"
+      : digits.startsWith("3")
+        ? "amex"
+        : "unknown";
   return {
     id: id("pm"),
     object: "payment_method",
@@ -133,7 +139,8 @@ export class FakeStripe {
     const session = await this.getCheckoutSession(sessionId);
     if (!session || session.status !== "open") return { ok: false, error: "This checkout has already finished." };
     const digits = cardDigits(cardNumber);
-    if (!luhnValid(digits)) return { ok: false, error: "That card number isn't right. Use a test card, such as 4242 4242 4242 4242." };
+    if (!luhnValid(digits))
+      return { ok: false, error: "That card number isn't right. Use a test card, such as 4242 4242 4242 4242." };
     const pm = fakePaymentMethod(digits);
     if ((pm.card as Json).declines) return { ok: false, error: "Your card was declined. Try another card." };
 
@@ -171,7 +178,14 @@ export class FakeStripe {
       default_payment_method: pm,
       livemode: false,
     };
-    const invoice = await this.newInvoice(sub, "subscription_create", trialEnd ? 0 : this.price(plan), "paid", now, periodEnd);
+    const invoice = await this.newInvoice(
+      sub,
+      "subscription_create",
+      trialEnd ? 0 : this.price(plan),
+      "paid",
+      now,
+      periodEnd,
+    );
     sub.latest_invoice = invoice.id;
     await this.store.put(sub.id as string, "subscription", sub);
 
@@ -187,7 +201,8 @@ export class FakeStripe {
 
   async expireCheckout(sessionId: string): Promise<void> {
     const session = await this.getCheckoutSession(sessionId);
-    if (session && session.status === "open") await this.store.put(sessionId, "checkout.session", { ...session, status: "expired" });
+    if (session && session.status === "open")
+      await this.store.put(sessionId, "checkout.session", { ...session, status: "expired" });
   }
 
   // --- Subscriptions --------------------------------------------------------------------------------------
@@ -223,7 +238,8 @@ export class FakeStripe {
 
   async updateCard(subId: string, cardNumber: string): Promise<FakeResult> {
     const digits = cardDigits(cardNumber);
-    if (!luhnValid(digits)) return { ok: false, error: "That card number isn't right. Use a test card, such as 4242 4242 4242 4242." };
+    if (!luhnValid(digits))
+      return { ok: false, error: "That card number isn't right. Use a test card, such as 4242 4242 4242 4242." };
     const pm = fakePaymentMethod(digits);
     if ((pm.card as Json).declines) return { ok: false, error: "Your card was declined. Try another card." };
     const sub = await this.mustSub(subId);
@@ -273,7 +289,8 @@ export class FakeStripe {
   async failNextPayment(subId: string): Promise<FakeResult> {
     const sub = await this.mustSub(subId);
     if (sub.status === "canceled") return { ok: false, error: "This membership has already ended." };
-    if (sub.cancel_at_period_end) return { ok: false, error: "This membership is cancelled, so there's no next payment." };
+    if (sub.cancel_at_period_end)
+      return { ok: false, error: "This membership is cancelled, so there's no next payment." };
     const now = this.clock();
     return this.charge(sub, now, "subscription_cycle", true);
   }
@@ -350,10 +367,24 @@ export class FakeStripe {
       return { ok: true };
     }
     const pm = sub.default_payment_method as Json | null;
-    if ((pm?.card as Json | undefined)?.declines) return { ok: false, error: "Your card was declined. Update your card and try again." };
+    if ((pm?.card as Json | undefined)?.declines)
+      return { ok: false, error: "Your card was declined. Update your card and try again." };
     const end = addPlanPeriod(now, "annual");
-    const next: Json = { ...sub, status: "active", metadata: meta, items: { object: "list", data: [this.item("annual", now, end)] } };
-    const invoice = await this.newInvoice(next, "subscription_update", preview.dueTodayCents, "paid", now, end, -preview.creditCents);
+    const next: Json = {
+      ...sub,
+      status: "active",
+      metadata: meta,
+      items: { object: "list", data: [this.item("annual", now, end)] },
+    };
+    const invoice = await this.newInvoice(
+      next,
+      "subscription_update",
+      preview.dueTodayCents,
+      "paid",
+      now,
+      end,
+      -preview.creditCents,
+    );
     next.latest_invoice = invoice.id;
     await this.save(next);
     await this.emit("customer.subscription.updated", next);
@@ -363,9 +394,13 @@ export class FakeStripe {
 
   // --- Refunds --------------------------------------------------------------------------------------------
 
-  async refundInvoice(invoiceId: string, amountCents: number): Promise<{ ok: true; refundId: string } | { ok: false; error: string }> {
+  async refundInvoice(
+    invoiceId: string,
+    amountCents: number,
+  ): Promise<{ ok: true; refundId: string } | { ok: false; error: string }> {
     const inv = await this.store.get(invoiceId);
-    if (!inv || inv.object !== "invoice" || inv.status !== "paid") return { ok: false, error: "That payment can't be refunded." };
+    if (!inv || inv.object !== "invoice" || inv.status !== "paid")
+      return { ok: false, error: "That payment can't be refunded." };
     const already = (inv.amount_refunded as number | undefined) ?? 0;
     if (amountCents <= 0 || already + amountCents > (inv.amount_paid as number)) {
       return { ok: false, error: "That's more than is left to refund." };

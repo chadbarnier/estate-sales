@@ -123,7 +123,9 @@ export class SupabaseBillingStore implements BillingStore {
     return data ? fromRow(data as SubRow) : null;
   }
 
-  async saveSubscription(row: Omit<StoredSubscription, "id">): Promise<{ result: "saved" | "stale"; id: string | null }> {
+  async saveSubscription(
+    row: Omit<StoredSubscription, "id">,
+  ): Promise<{ result: "saved" | "stale"; id: string | null }> {
     const values = {
       user_id: row.userId,
       provider: row.provider,
@@ -191,7 +193,11 @@ export class SupabaseBillingStore implements BillingStore {
   }
 
   async claimTrial(userId: string, cardHash: string | null, subscriptionRowId: string) {
-    const { data: mine } = await this.db.from("trial_claims").select("subscription_id").eq("user_id", userId).maybeSingle();
+    const { data: mine } = await this.db
+      .from("trial_claims")
+      .select("subscription_id")
+      .eq("user_id", userId)
+      .maybeSingle();
     if (mine) return mine.subscription_id === subscriptionRowId ? ("claimed" as const) : ("user_used" as const);
     if (cardHash) {
       const { count } = await this.db

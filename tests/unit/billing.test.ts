@@ -1,7 +1,12 @@
 import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { FakeStripe, TEST_CARDS, luhnValid, type FakeObjectStore } from "@/lib/billing/fake";
-import { handleBillingEvent, type BillingStore, type MembershipNotice, type PaymentRecord } from "@/lib/billing/handler";
+import {
+  handleBillingEvent,
+  type BillingStore,
+  type MembershipNotice,
+  type PaymentRecord,
+} from "@/lib/billing/handler";
 import { normalizeSubscription } from "@/lib/billing/normalize";
 import { addMonths, annualPerMonthText, annualSavingCents, aud, planPriceText } from "@/lib/billing/plans";
 import { previewSwitchToYearly } from "@/lib/billing/proration";
@@ -220,7 +225,14 @@ describe("webhook handling with the fake provider", () => {
     deliverNow = false;
     await subscribe().catch(() => undefined);
     const created = delivered[0]!;
-    const failing = { ...deps(), store: Object.assign(Object.create(store), { getSubscription: async () => { throw new Error("db down"); } }) };
+    const failing = {
+      ...deps(),
+      store: Object.assign(Object.create(store), {
+        getSubscription: async () => {
+          throw new Error("db down");
+        },
+      }),
+    };
     await expect(handleBillingEvent(created, failing)).rejects.toThrow("db down");
     const retry = await handleBillingEvent(created, deps());
     expect(retry.outcome).toBe("processed");

@@ -15,7 +15,8 @@ export type MembershipActionState = { error?: string } | undefined;
 export async function keepMembership(): Promise<MembershipActionState> {
   const user = await requireUser("/me");
   const sub = await getCurrentSubscription(user.id);
-  if (!sub || sub.status === "canceled") return { error: "This membership has already ended. You can join again from Membership." };
+  if (!sub || sub.status === "canceled")
+    return { error: "This membership has already ended. You can join again from Membership." };
   const result = await (await getBillingProvider()).setCancelAtPeriodEnd(sub.subscriptionId, false);
   if (!result.ok) return { error: result.error };
   revalidatePath("/me");
@@ -47,7 +48,9 @@ export async function switchToYearly(): Promise<MembershipActionState> {
 /** The founding offer is shown once: remember that it was seen, then go on. */
 export async function dismissFoundingOffer(formData: FormData) {
   const user = await requireUser("/membership/founding");
-  await (await createClient())
+  await (
+    await createClient()
+  )
     .from("profiles")
     .update({ founding_offer_seen_at: new Date().toISOString() })
     .eq("id", user.id);

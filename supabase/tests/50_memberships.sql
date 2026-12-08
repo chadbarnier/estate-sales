@@ -94,11 +94,11 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"50000000-0000-0000-0000-000000000ad1","role":"authenticated"}';
 do $$ begin
-  assert (select count(*) from public.subscriptions) = 1, 'admin reads subscriptions';
-  assert (select count(*) from public.billing_payments) = 1, 'admin reads payments';
-  assert (select count(*) from public.billing_events) = 1, 'admin reads events';
+  assert (select count(*) from public.subscriptions where user_id = '50000000-0000-0000-0000-000000000a01') = 1, 'admin reads subscriptions';
+  assert (select count(*) from public.billing_payments where user_id = '50000000-0000-0000-0000-000000000a01') = 1, 'admin reads payments';
+  assert (select count(*) from public.billing_events where user_id = '50000000-0000-0000-0000-000000000a01') = 1, 'admin reads events';
   assert (select count(*) from public.fake_billing_objects) = 0, 'not even admins read fake objects directly';
-  update public.subscriptions set status = 'canceled' where true;
+  update public.subscriptions set status = 'canceled' where user_id = '50000000-0000-0000-0000-000000000a01';
   assert not found, 'admins cannot edit subscriptions';
   raise notice 'ok - admins read billing, cannot write subscriptions';
 end $$;
@@ -247,5 +247,22 @@ do $$ begin
   end;
   raise notice 'ok - one trial per account';
 end $$;
+
+-- Finding a user by email is for admins only.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"50000000-0000-0000-0000-000000000ad1","role":"authenticated"}';
+do $$ begin
+  assert public.admin_find_user_by_email(' Member-M@test.local ') = '50000000-0000-0000-0000-000000000a01', 'admin finds by email';
+end $$;
+set local request.jwt.claims = '{"sub":"50000000-0000-0000-0000-000000000a02","role":"authenticated"}';
+do $$ begin
+  begin
+    perform public.admin_find_user_by_email('member-m@test.local');
+    raise exception 'member lookup should have failed';
+  exception when insufficient_privilege then null;
+  end;
+  raise notice 'ok - only admins look users up by email';
+end $$;
+reset role;
 
 rollback;

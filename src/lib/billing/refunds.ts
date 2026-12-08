@@ -18,7 +18,9 @@ export async function refundPayment(input: {
   const db = createAdminClient();
   const { data: payment } = await db
     .from("billing_payments")
-    .select("id, user_id, invoice_id, amount_cents, refunded_cents, status, subscription_id, subscriptions(stripe_subscription_id)")
+    .select(
+      "id, user_id, invoice_id, amount_cents, refunded_cents, status, subscription_id, subscriptions(stripe_subscription_id)",
+    )
     .eq("id", input.paymentId)
     .maybeSingle();
   if (!payment || payment.status !== "paid") return { ok: false, error: "That payment can't be refunded." };
@@ -31,7 +33,10 @@ export async function refundPayment(input: {
   const refund = await provider.refundInvoice(payment.invoice_id, input.amountCents);
   if (!refund.ok) return refund;
 
-  await db.from("billing_payments").update({ refunded_cents: payment.refunded_cents + input.amountCents }).eq("id", payment.id);
+  await db
+    .from("billing_payments")
+    .update({ refunded_cents: payment.refunded_cents + input.amountCents })
+    .eq("id", payment.id);
   await db.from("billing_refunds").insert({
     payment_id: payment.id,
     provider_refund_id: refund.refundId,
@@ -45,7 +50,12 @@ export async function refundPayment(input: {
       admin_id: input.adminId,
       action: "billing.refund",
       target: payment.user_id,
-      data: { payment_id: payment.id, amount_cents: input.amountCents, reason: input.reason, ended_membership: input.endMembership },
+      data: {
+        payment_id: payment.id,
+        amount_cents: input.amountCents,
+        reason: input.reason,
+        ended_membership: input.endMembership,
+      },
     });
   }
 

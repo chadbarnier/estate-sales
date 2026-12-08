@@ -56,7 +56,12 @@ export function SaveButton({
           const res = await setSaleSaved(saleId, next);
           if (!res.ok) {
             setOptimistic(!next);
-            toast.error(res.error);
+            toast.error(
+              res.error,
+              res.upgrade
+                ? { action: { label: "About membership", onClick: () => window.location.assign("/membership") } }
+                : undefined,
+            );
           } else toast.success(next ? "Saved to My weekend" : "Removed from My weekend");
         })
       }

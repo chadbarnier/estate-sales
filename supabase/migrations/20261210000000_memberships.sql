@@ -354,3 +354,22 @@ $$;
 
 revoke all on function public.count_promo_use(uuid) from public, anon, authenticated;
 grant execute on function public.count_promo_use(uuid) to service_role;
+
+-- Admin billing page: find a user by email (emails live in auth.users, which the app can't query).
+create or replace function public.admin_find_user_by_email(p_email text)
+returns uuid
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Not allowed' using errcode = '42501';
+  end if;
+  return (select id from auth.users where lower(email) = lower(trim(p_email)) limit 1);
+end;
+$$;
+
+revoke all on function public.admin_find_user_by_email(text) from public, anon;
+grant execute on function public.admin_find_user_by_email(text) to authenticated, service_role;

@@ -757,6 +757,9 @@ isOneToOne: false
 "add_business_days":
 { Args: { "n": number,"start_date": string }; Returns: string
                            },
+"admin_find_user_by_email":
+{ Args: { "p_email": string }; Returns: string
+                           },
 "all_short":
 { Args: { "arr": (string)[],"max_len": number }; Returns: boolean
                            },

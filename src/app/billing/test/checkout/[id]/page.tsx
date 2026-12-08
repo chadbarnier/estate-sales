@@ -50,7 +50,12 @@ export default async function TestCheckoutPage({ params }: PageProps<"/billing/t
         rows={[
           ["Plan", planName(plan)],
           ["Today", aud(trialEnd ? 0 : plan === "annual" ? prices.annualCents : prices.monthlyCents)],
-          ...(trialEnd ? ([[`From ${dayText(trialEnd, tz, { weekday: false })}`, planPriceText(plan, prices)]] as [string, string][]) : []),
+          ...(trialEnd
+            ? ([[`From ${dayText(trialEnd, tz, { weekday: false })}`, planPriceText(plan, prices)]] as [
+                string,
+                string,
+              ][])
+            : []),
         ]}
       />
       <p className="text-sm text-muted-foreground">
@@ -60,7 +65,10 @@ export default async function TestCheckoutPage({ params }: PageProps<"/billing/t
           : "Cancel any time in Your account."}{" "}
         {meta.promo_code_id ? "Your code's free months replace the free trial." : ""}
       </p>
-      <TestCheckoutForm sessionId={id} cta={trialEnd ? "Start free trial" : `Pay ${aud(plan === "annual" ? prices.annualCents : prices.monthlyCents)}`} />
+      <TestCheckoutForm
+        sessionId={id}
+        cta={trialEnd ? "Start free trial" : `Pay ${aud(plan === "annual" ? prices.annualCents : prices.monthlyCents)}`}
+      />
       <p className="text-sm text-muted-foreground">
         By starting, you agree to the{" "}
         <Link href="/refunds" className="underline underline-offset-4">

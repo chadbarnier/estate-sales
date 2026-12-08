@@ -8,7 +8,10 @@ export function TestModeNotice({ className }: { className?: string }) {
     <p
       role="note"
       data-testid="test-mode"
-      className={cn("rounded-lg border border-dashed border-amber-600 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900", className)}
+      className={cn(
+        "rounded-lg border border-dashed border-amber-600 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900",
+        className,
+      )}
     >
       Test mode: no real payment is taken
     </p>

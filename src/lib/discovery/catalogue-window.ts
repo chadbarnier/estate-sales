@@ -30,8 +30,8 @@ export function catalogueNotice(i: CatalogueWindowInput): string | null {
     case "free":
       if (now >= freeFrom.getTime()) return null;
       return now >= paidFrom.getTime()
-        ? `You'll see the standout items from ${at(freeFrom)}. Founding members can see them now.`
-        : `You'll see the standout items from ${at(freeFrom)}. Founding members see them from ${at(paidFrom)}.`;
+        ? `You'll see the standout items from ${at(freeFrom)}. Members can see them now.`
+        : `You'll see the standout items from ${at(freeFrom)}. Members see them from ${at(paidFrom)}.`;
     case "paid":
       return now >= paidFrom.getTime() ? null : `You'll see the standout items from ${at(paidFrom)}.`;
   }
