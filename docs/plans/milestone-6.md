@@ -48,7 +48,8 @@ Capacity counts **people** (party size), not bookings.
 - `/me/bookings/[id]`: Your entry (code, I'm here, Running late?, directions), Checked in, Running late.
 - `/me`: Keeping your bookings (only to the user).
 - `/seller/sales/[id]/entry`: read-only bookings by time, waitlist count, settings summary (106). The wizard's entry step gets the new wording (105, 106).
-- `/me/bookings/[id]` after the time has passed: "I'm here: give me the next time" (108).
+- `/me/bookings/[id]`: ticket (code, I'm here, Running late?, Directions, "Bring your phone", "Nobody's here yet?" during their time, 116, 117); after the time has passed or marked absent: I'm here / I'm on my way (how long?) / I can't make it today (112, 115).
+- Bookings page: "Not ready to open?" with catch-up or move-back rules (118), "Need help?" (119).
 - Door mode: the line (statuses Not here yet, Here, Inside, Absent; tap a name to check their code, let them in or mark absent, decisions 104, 107), Find a name across the day (109), Roll call with early birds, Admit walk-in, offline indicator and "last synced". No code typing or scanning.
 
 ## Tests
