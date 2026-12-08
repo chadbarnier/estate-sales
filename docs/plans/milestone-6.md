@@ -47,8 +47,9 @@ Capacity counts **people** (party size), not bookings.
 - Sale page: Pick a time (members' hour in yellow, full times crossed out; one waitlist for the day once every time is full, decision 102; the offer is a blocking dialog).
 - `/me/bookings/[id]`: Your entry (code, I'm here, Running late?, directions), Checked in, Running late.
 - `/me`: Keeping your bookings (only to the user).
-- `/seller/sales/[id]/entry`: settings and bookings by slot.
-- Door mode: the line (tap a name to show their code and let them in or mark them not here, decision 104), Roll call with early birds, Admit walk-in, offline indicator and "last synced". No code typing or scanning.
+- `/seller/sales/[id]/entry`: read-only bookings by time, waitlist count, settings summary (106). The wizard's entry step gets the new wording (105, 106).
+- `/me/bookings/[id]` after the time has passed: "I'm here: give me the next time" (108).
+- Door mode: the line (statuses Not here yet, Here, Inside, Absent; tap a name to check their code, let them in or mark absent, decisions 104, 107), Find a name across the day (109), Roll call with early birds, Admit walk-in, offline indicator and "last synced". No code typing or scanning.
 
 ## Tests
 
