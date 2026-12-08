@@ -1,0 +1,71 @@
+# Milestone 6: Entry queue (plan)
+
+Source of truth: `docs/SPEC.md`, "Entry queue and timed entry" (as changed by the brand branch, decisions 81–89), plus "Membership tiers and permissions", "Data model" and "Routes, screens and API". Design references: `docs/brand/app-brand.html` sections 04 (Your entry, Checked in, Running late, Walk-in number), 05 (Sale day: the line, Roll call) and 06 (Arriving).
+
+## Scope
+
+Slot generation, `book_slot()`, members' hour, waitlist, buyer self-service (I'm here, later slot, join the walk-ins, I can't make it), missed bookings ("Keeping your bookings"), booking tickets with QR and a 4-character code, roll call with early birds, door mode with offline sync, walk-in counter, address reveal by tier (decision 81), capacity-aware "Slots available", live status banner, booking emails.
+
+Not in M6: push and SMS (M7), seller-posted updates (M7), Wallet passes, the weekend planner (after M6), walk-in numbers (DISCUSSION 9, waiting on the owner).
+
+## Acceptance criteria
+
+- [ ] 50 concurrent bookings on a 10-person slot produce exactly 10 bookings
+- [ ] Door mode checks in 20 bookings offline and syncs with no duplicates
+- [ ] A buyer can check in, change to a later slot with room, switch to walk-in or cancel, and the door list updates within 10 seconds
+- [ ] Roll call offers early birds only when the slot has room, in slot order, and only members during members' hour
+- [ ] No buyer-facing copy contains "strike" or "penalty"
+
+## Rules and settings
+
+| Rule                                   | Value                                        | Setting (`app_settings`)                                                   |
+| -------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------- |
+| Booking opens, paid                    | 72 h before Day 1 opens                      | `booking_open_paid_hours`                                                  |
+| Booking opens, free                    | 48 h before                                  | `booking_open_free_hours`                                                  |
+| Members' hour opens to free            | 24 h before                                  | `first_hour_release_hours`                                                 |
+| Free members see the address           | 2 h before Day 1 opens                       | `free_address_reveal_hours`                                                |
+| "I'm here"                             | from 30 min before the slot until it ends    | `checkin_open_minutes`                                                     |
+| Change, walk in or cancel without cost | any time before the slot ends                | (none)                                                                     |
+| Missed booking                         | still `booked` when the slot ends            | (none)                                                                     |
+| Pause                                  | 3 missed in 90 days → no booking for 30 days | `missed_booking_limit`, `missed_booking_window_days`, `booking_pause_days` |
+| Waitlist offer                         | 15 min to accept                             | `waitlist_hold_minutes`                                                    |
+
+Capacity counts **people** (party size), not bookings.
+
+## Data (one migration, RLS in the same file)
+
+- `slots`: generated from `sale_days` by `generate_slots(sale_day_id)`; `members_only` for slots starting inside Day 1's first-hour window.
+- `bookings`: slot, sale, user, party size, per-sale code, status, `member_at_booking`, `previous_slot_id`, timestamps. Partial unique index for one live booking per user per sale.
+- `waitlist`, `walk_in_counts`, `strikes` (internal name; "missed bookings" to buyers), `door_events` (offline sync, idempotent by client id).
+- Functions: `book_slot`, `change_booking` (inside `book_slot`), `cancel_booking`, `leave_for_walk_ins`, `check_in_self`, `join_waitlist`, `accept_waitlist_offer`, `door_manifest`, `door_sync`, `roll_call`, `mark_missed_bookings(now)`, `expire_waitlist_offers(now)`, `public_slots(sale_id)` (counts only).
+- `public_sales` changes for decision 81 (address by tier).
+- Scheduled jobs on `pg_cron` (decision 80), in a separate migration that skips itself where `pg_cron` isn't installed.
+
+## Screens (designs in `docs/brand/app-brand.html`)
+
+- Sale page: Pick a time (members' hour in yellow, places left, waitlist on full slots).
+- `/me/bookings/[id]`: Your entry (code, QR, I'm here, Running late?, directions), Checked in, Running late.
+- `/me`: Keeping your bookings (only to the user).
+- `/seller/sales/[id]/entry`: settings and bookings by slot.
+- Door mode: the line, Roll call, scan or type a code, Admit walk-in, offline indicator and "last synced".
+
+## Tests
+
+- SQL: `supabase/tests/60_entry_queue.sql`, every rule with a fixed `now()`, plus RLS for each new table.
+- Concurrency: Vitest integration test with 50 `pg` connections, each with its own JWT claims, calling `book_slot` on a 10-person slot.
+- Vitest: formatting and copy (no "strike" or "penalty" in buyer copy).
+- Playwright at 390 px: booking flow, ticket, Running late, door mode offline (20 check-ins, sync twice, no duplicates).
+
+## Open questions (asked one at a time, as each comes up)
+
+1. ~~Booking codes~~: decided (90): 4 characters per sale, no QR.
+2. ~~Roll call "not there"~~: decided (91): absent, with a notice; can still come before the slot ends.
+3. Waitlist offers before push and SMS exist.
+4. Door check-ins that sync late, after the booking was marked missed.
+5. Helpers on the door.
+6. Seller changes dates or times after people have booked.
+7. What the offline door list stores on the phone.
+8. Wallet passes (spec: "if time allows").
+9. Plus the contradictions at the top of `docs/TODO.md` (item prices, design direction, which screens count as approved, walk-in numbers).
+
+Answers are recorded in `docs/DECISIONS.md` from 90.
