@@ -219,7 +219,7 @@ export default async function SalePage({ params }: Props) {
           <Badge variant="secondary">{labelFor(SALE_TYPES, sale.sale_type)}</Badge>
           {phase && <Badge>{phase}</Badge>}
           {badges(sale).map((b) => (
-            <Badge key={b} variant="outline">
+            <Badge key={b} variant={b === "Members' hour" ? "members" : "tint"}>
               {b}
             </Badge>
           ))}

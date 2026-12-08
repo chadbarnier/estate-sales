@@ -4,7 +4,7 @@ import { defaultCategoryForRoom, findTag, tagsForRoom, TAGS } from "@/lib/walkth
 import { CATEGORIES } from "@/lib/listing/options";
 import { dollars, PRICING_STYLES, pricingSummary, suggestDiscounts, type PricingInput } from "@/lib/listing/pricing";
 import { fieldErrors, pricingSchema } from "@/lib/listing/schemas";
-import { catalogueNotice, catalogueTimes, itemPrice } from "@/lib/discovery/catalogue-window";
+import { catalogueNotice, catalogueTimes } from "@/lib/discovery/catalogue-window";
 import { badges } from "@/lib/discovery/format";
 import { helperInviteSubject } from "@/lib/email/templates/helper-invite";
 import { URGENCY_PATTERNS } from "@/lib/seller/copy";
@@ -170,10 +170,7 @@ describe("standout item windows", () => {
     expect(catalogueNotice({ ...input, tier: "paid", now: at("2026-12-05T21:00:00Z") })).toBeNull();
   });
 
-  it("labels prices and the full catalogue badge", () => {
-    expect(itemPrice({ price_cents: 25000, make_offer: false })).toBe("$250");
-    expect(itemPrice({ price_cents: null, make_offer: true })).toBe("Make an offer");
-    expect(itemPrice({ price_cents: null, make_offer: false })).toBe("Priced on the day");
+  it("labels the full catalogue badge", () => {
     const sale = { members_hour: false, trailer_needed: false, first_hour_minutes: 60 };
     expect(badges({ ...sale, item_count: 20 })).toContain("Full catalogue");
     expect(badges({ ...sale, item_count: 19 })).not.toContain("Full catalogue");

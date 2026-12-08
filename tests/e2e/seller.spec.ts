@@ -65,7 +65,10 @@ test.describe("seller onboarding and listing", () => {
     await expect(card).toContainText("Condolence card");
     await expect(card).toContainText("12 Example Road, Dulwich Hill NSW 2203");
     await expect(card).toContainText("Margaret");
-    const call = adminPage.getByTestId("care-task").filter({ hasText: "Weekday mornings" });
+    const call = adminPage
+      .getByTestId("care-task")
+      .filter({ hasText: "Weekday mornings" })
+      .filter({ hasText: `Jane ${tag}` });
     await expect(call).toContainText("Set-up call");
 
     // Marking the card done records it.
@@ -145,7 +148,6 @@ test.describe("seller onboarding and listing", () => {
     await expect(page).toHaveURL(/\/items\/[0-9a-f-]{36}$/, { timeout: 30_000 });
     await page.getByRole("button", { name: "Sideboard", exact: true }).click();
     await expect(page.getByLabel("What is it?")).toHaveValue("Sideboard");
-    await page.getByLabel("Price").fill("250");
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByTestId("standout-item")).toContainText("Sideboard");
 

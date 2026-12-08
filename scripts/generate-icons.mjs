@@ -13,7 +13,7 @@ for (const size of [192, 512]) {
 }
 // Maskable: keep the artwork inside the 80% safe zone.
 const inner = await sharp(svg).resize(410, 410).png().toBuffer();
-await sharp({ create: { width: 512, height: 512, channels: 4, background: "#2f5d4c" } })
+await sharp({ create: { width: 512, height: 512, channels: 4, background: "#4a1942" } })
   .composite([{ input: inner, gravity: "center" }])
   .png()
   .toFile(out("maskable-512.png"));

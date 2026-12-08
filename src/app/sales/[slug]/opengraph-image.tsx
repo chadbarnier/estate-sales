@@ -24,7 +24,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const background = cover ? `data:image/jpeg;base64,${cover.toString("base64")}` : null;
 
   return new ImageResponse(
-    <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#2f5d4c" }}>
+    <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#4a1942" }}>
       {background && (
         <img
           src={background}

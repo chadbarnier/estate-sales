@@ -81,7 +81,7 @@ export function SaleCard({
           <ul className="flex flex-wrap gap-1.5" aria-label="Good to know">
             {badges(sale).map((b) => (
               <li key={b}>
-                <Badge variant="outline">{b}</Badge>
+                <Badge variant={b === "Members' hour" ? "members" : "tint"}>{b}</Badge>
               </li>
             ))}
           </ul>

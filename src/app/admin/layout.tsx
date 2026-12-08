@@ -14,9 +14,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     supabase.from("care_tasks").select("id", { count: "exact", head: true }).eq("status", "todo"),
   ]);
   return (
-    <>
+    <div className="theme-seller min-h-full">
       <AdminNav counts={{ review: review ?? 0, care: care ?? 0 }} />
       {children}
-    </>
+    </div>
   );
 }

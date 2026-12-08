@@ -52,7 +52,7 @@ begin
   -- Items on W. i6 is "published" a second from now, so no one may see it yet.
   insert into public.items (id, sale_id, room_id, title, category, status, published_at, price_cents) values
     ('40000000-0000-0000-0000-0000000001a1', '40000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-00000000a001',
-     'Teak sideboard', 'furniture', 'for_sale', null, 45000),
+     'Teak sideboard', 'furniture', 'for_sale', null, null),
     ('40000000-0000-0000-0000-0000000001a2', '40000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-00000000a001',
      'Mum''s sewing box', 'sewing_craft', 'draft', null, null),
     ('40000000-0000-0000-0000-0000000001a3', '40000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-00000000a001',
@@ -60,7 +60,7 @@ begin
     ('40000000-0000-0000-0000-0000000001a4', '40000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-00000000a002',
      'Photo-less mixer', 'kitchenware', 'for_sale', null, null),
     ('40000000-0000-0000-0000-0000000001a5', '40000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-00000000a002',
-     'Crystal decanter', 'china_glass', 'sold', null, 3500),
+     'Crystal decanter', 'china_glass', 'sold', null, null),
     ('40000000-0000-0000-0000-0000000001a6', '40000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-00000000a002',
      'Future toaster', 'kitchenware', 'for_sale', now() + interval '1 second', null),
     ('40000000-0000-0000-0000-0000000002a1', '40000000-0000-0000-0000-000000000002', null,
@@ -345,5 +345,15 @@ exception when insufficient_privilege then
   raise notice 'ok - strangers cannot read or write a family''s items';
 end $$;
 reset role;
+
+-- No prices on individual items (decisions 82, 101).
+do $$ begin
+  begin
+    update public.items set price_cents = 1000 where id = '40000000-0000-0000-0000-0000000001a1';
+    raise exception 'expected failure';
+  exception when check_violation then null;
+  end;
+  raise notice 'ok - items can''t carry a price';
+end $$;
 
 rollback;

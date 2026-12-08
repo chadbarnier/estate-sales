@@ -11,9 +11,9 @@ export default async function SellerLayout({ children }: LayoutProps<"/seller">)
   const user = await requireUser("/seller");
   const [profile, settings] = await Promise.all([getSellerProfile(user.id), getSettings()]);
   return (
-    <>
+    <div className="theme-seller min-h-full">
       <SellerHelpBar mode={(profile?.seller_mode ?? "standard") as SellerMode} contact={settings.supportContact} />
       {children}
-    </>
+    </div>
   );
 }

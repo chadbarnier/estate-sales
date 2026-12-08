@@ -6,7 +6,6 @@ import { PageShell, PageTitle } from "@/components/layout/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { getPublicSale } from "@/lib/discovery/queries";
 import { publicItem } from "@/lib/discovery/catalogue";
-import { itemPrice } from "@/lib/discovery/catalogue-window";
 import { CATEGORIES, labelFor } from "@/lib/listing/options";
 
 // Items are members-only, so keep them out of search engines.
@@ -30,7 +29,7 @@ export default async function ItemPage({ params }: PageProps<"/sales/[slug]/item
       </Link>
       <div className="flex flex-col gap-2">
         <PageTitle>{item.title}</PageTitle>
-        <p className="text-xl font-semibold">{item.sold ? "Sold" : itemPrice(item)}</p>
+        {item.sold && <p className="text-xl font-semibold">Sold</p>}
         <div className="flex flex-wrap gap-2">
           {item.room_name && <Badge variant="secondary">{item.room_name}</Badge>}
           {item.category && <Badge variant="secondary">{labelFor(CATEGORIES, item.category)}</Badge>}

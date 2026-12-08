@@ -51,10 +51,10 @@ export function SalesMap({ pins, mapsKey }: { pins: MapPin[]; mapsKey: string })
               map,
               center: position,
               radius: FUZZ_RADIUS_M,
-              strokeColor: "#2f5d4c",
+              strokeColor: "#4a1942",
               strokeOpacity: 0.7,
               strokeWeight: 1,
-              fillColor: "#2f5d4c",
+              fillColor: "#4a1942",
               fillOpacity: 0.15,
               clickable: false,
             });

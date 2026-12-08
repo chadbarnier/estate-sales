@@ -1,5 +1,4 @@
 import { displayDateTime } from "@/lib/time";
-import { dollars } from "@/lib/listing/pricing";
 
 /** Standout items (the "catalogue") are seen early by founding members, then by free members, never by guests. */
 export interface CatalogueWindowInput {
@@ -35,10 +34,4 @@ export function catalogueNotice(i: CatalogueWindowInput): string | null {
     case "paid":
       return now >= paidFrom.getTime() ? null : `You'll see the standout items from ${at(paidFrom)}.`;
   }
-}
-
-export function itemPrice(item: { price_cents: number | null; make_offer: boolean | null }): string {
-  if (item.make_offer) return "Make an offer";
-  if (item.price_cents != null) return dollars(item.price_cents);
-  return "Priced on the day";
 }

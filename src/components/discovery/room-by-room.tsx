@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { itemPrice } from "@/lib/discovery/catalogue-window";
 import { labelFor, CATEGORIES } from "@/lib/listing/options";
 import type { PublicItem, PublicRoom } from "@/lib/discovery/catalogue";
 import type { SalePhotoView } from "@/lib/discovery/queries";
@@ -19,7 +18,7 @@ function ItemCard({ item, slug }: { item: PublicItem; slug: string }) {
           <span className="aspect-square w-full rounded-md bg-muted" />
         )}
         <span className="font-medium">{item.title}</span>
-        <span className="text-muted-foreground">{item.sold ? "Sold" : itemPrice(item)}</span>
+        {item.sold && <span className="text-muted-foreground">Sold</span>}
       </Link>
     </li>
   );

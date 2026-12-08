@@ -13,7 +13,6 @@ import { memberTier, searchItems } from "@/lib/discovery/catalogue";
 import { Upsell } from "@/components/membership/parts";
 import { redirect } from "next/navigation";
 import { shouldShowFoundingOffer } from "@/lib/billing/account";
-import { itemPrice } from "@/lib/discovery/catalogue-window";
 import type { PublicSale } from "@/lib/discovery/format";
 import { cn } from "@/lib/utils";
 
@@ -99,7 +98,6 @@ export default async function SalesPage({ searchParams }: PageProps<"/sales">) {
                     <span className="aspect-square w-full rounded-md bg-muted" />
                   )}
                   <span className="font-medium">{item.title}</span>
-                  <span className="text-muted-foreground">{itemPrice(item)}</span>
                   <span className="truncate text-sm text-muted-foreground">{item.saleTitle}</span>
                 </Link>
               </li>

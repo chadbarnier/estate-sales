@@ -223,16 +223,6 @@ export async function saveItemDetails(saleId: string, itemId: string, formData: 
       .slice(0, 40) || null;
   const categoryRaw = String(formData.get("category") ?? "");
   const category = CATEGORY_VALUES.has(categoryRaw) ? categoryRaw : null;
-  const priceRaw = String(formData.get("price") ?? "").replace(/[$,\s]/g, "");
-  let price_cents: number | null = null;
-  if (priceRaw) {
-    if (!/^\d+(\.\d{1,2})?$/.test(priceRaw) || Number(priceRaw) > 100000) {
-      return { ok: false, message: "Please enter a price in dollars, like 40 or 12.50, or leave it blank." };
-    }
-    price_cents = Math.round(Number(priceRaw) * 100);
-  }
-  const make_offer = formData.get("make_offer") === "on";
-
   const { data: current } = await supabase
     .from("items")
     .select("status")
@@ -244,7 +234,7 @@ export async function saveItemDetails(saleId: string, itemId: string, formData: 
 
   const { data, error } = await supabase
     .from("items")
-    .update({ title: title || null, tag, category, price_cents: make_offer ? null : price_cents, make_offer, status })
+    .update({ title: title || null, tag, category, status })
     .eq("id", itemId)
     .eq("sale_id", saleId)
     .select("status");

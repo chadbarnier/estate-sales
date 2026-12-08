@@ -4,33 +4,108 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Warm, calm palette (stone + deep green). Contrast checked for WCAG 2.1 AA:
- * foreground/background, primary/primary-foreground and muted-foreground/background all exceed 4.5:1.
+ * Brand: the Fig colourway on both sides of the app (decisions 83, 84, 99; docs/brand/app-brand.html).
+ *   Buyer side (default): paper screens, fig bars, chunky pink main buttons, yellow for members.
+ *   Seller side (.theme-seller, also admin): linen screens, white cards, ink text, flat fig buttons,
+ *   body text a size up.
+ * Contrast (WCAG 2.1 AA): ink on paper 16:1, soft on paper 6.3:1, ink on pink 5.8:1, white on fig 13:1,
+ * pink on fig 4.8:1, fig on paper 12.6:1, seller soft on linen 5.9:1. Red is for errors only.
  */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.99 0.004 85);
-  --foreground: oklch(0.22 0.01 60);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.01 60);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.01 60);
-  --primary: oklch(0.4 0.07 160);
-  --primary-foreground: oklch(0.99 0.004 85);
-  --secondary: oklch(0.95 0.01 85);
-  --secondary-foreground: oklch(0.25 0.01 60);
-  --muted: oklch(0.95 0.01 85);
-  --muted-foreground: oklch(0.47 0.015 60);
-  --accent: oklch(0.94 0.02 150);
-  --accent-foreground: oklch(0.25 0.04 160);
-  --destructive: oklch(0.52 0.2 27);
-  --border: oklch(0.9 0.01 80);
-  --input: oklch(0.86 0.01 80);
-  --ring: oklch(0.5 0.08 160);
+  --radius: 0.875rem;
+
+  /* Brand colours */
+  --fig: #4a1942;
+  --fig-deep: #2b0d26;
+  --pink: #ff5c93;
+  --yel: #f6c445;
+  --yel-soft: #fdf3d6;
+  --blush: #f8e9f0;
+  --paper: #fffdf8;
+  --paper-2: #f6f2ea;
+  --ink: #1e1b2e;
+  --soft: #5e5a6e;
+  --line: #e6e1d6;
+  --linen: #f7f4ee;
+  --mist: #efe9ef;
+
+  /* Status, shared by buyer and door (a late buyer is amber, never red) */
+  --ok: #2f7d4f;
+  --ok-bg: #e3f1e8;
+  --late: #7a4f00;
+  --late-bg: #fdf0d5;
+  --moved: #4b3fa8;
+  --moved-bg: #ece8fc;
+  --gone: #6b6775;
+  --gone-bg: #eeecef;
+
+  /* shadcn tokens, buyer side */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--fig);
+  --primary-foreground: var(--paper);
+  --secondary: var(--paper-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-2);
+  --muted-foreground: var(--soft);
+  --accent: var(--blush);
+  --accent-foreground: var(--fig);
+  --destructive: #c4262e;
+  --border: var(--line);
+  --input: #d5cfc3;
+  --ring: var(--fig);
+
+  /* The one main button: chunky pink on the buyer side */
+  --cta: var(--pink);
+  --cta-foreground: var(--ink);
+  --cta-shadow: var(--fig-deep);
+  --cta-height: 3.125rem;
+
+  /* Top bar */
+  --bar: var(--fig);
+  --bar-foreground: var(--paper);
+  --bar-accent: var(--pink);
+}
+
+/* The calm side. Applied by the seller and admin layouts. */
+.theme-seller {
+  --background: var(--linen);
+  --foreground: #23202c;
+  --card-foreground: #23202c;
+  --popover-foreground: #23202c;
+  --secondary: var(--mist);
+  --secondary-foreground: #23202c;
+  --muted: var(--mist);
+  --muted-foreground: #5f5b68;
+  --accent: var(--mist);
+  --accent-foreground: var(--fig);
+  --border: #e4ded3;
+  --cta: var(--fig);
+  --cta-foreground: #ffffff;
+  --cta-shadow: transparent;
+  --cta-height: 3.5rem;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 1.125rem;
+}
+
+/* The header and tab bar follow the side of the app the page is on. */
+body:has(.theme-seller) {
+  --bar: var(--linen);
+  --bar-foreground: #23202c;
+  --bar-accent: var(--fig);
+  background: var(--linen);
 }
 
 @theme inline {
-  --font-sans: var(--font-sans-family), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-disp), ui-sans-serif, system-ui, sans-serif;
+  --font-hand: var(--font-caveat), cursive;
+  --font-mono: var(--font-gun), ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -49,10 +124,32 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-bar: var(--bar);
+  --color-bar-foreground: var(--bar-foreground);
+  --color-bar-accent: var(--bar-accent);
+  --color-fig: var(--fig);
+  --color-pink: var(--pink);
+  --color-yel: var(--yel);
+  --color-yel-soft: var(--yel-soft);
+  --color-blush: var(--blush);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-linen: var(--linen);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-late: var(--late);
+  --color-late-bg: var(--late-bg);
+  --color-moved: var(--moved);
+  --color-moved-bg: var(--moved-bg);
+  --color-gone: var(--gone);
+  --color-gone-bg: var(--gone-bg);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 6px);
 }
 
 @layer base {
@@ -60,11 +157,54 @@
     @apply border-border outline-ring/50;
   }
   html {
-    /* Spec: default body text 16px or larger. */
+    /* Spec: default body text 16px or larger. Buyer body is 17px, seller 18px (brand). */
     font-size: 100%;
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-background text-base leading-relaxed text-foreground antialiased;
+    @apply bg-background leading-relaxed text-foreground antialiased;
+    font-size: 1.0625rem;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  /* Seller side: Unbounded for the screen title only, a size smaller; headings in plain bold. */
+  .theme-seller h2,
+  .theme-seller h3 {
+    font-family: var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  /* Status pills: same colours for the buyer and at the door. */
+  .status-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-sm leading-none font-extrabold whitespace-nowrap;
+  }
+  .status-pill::before {
+    content: "";
+    @apply size-2 rounded-full bg-current;
+  }
+  .status-ok {
+    @apply bg-ok-bg text-ok;
+  }
+  .status-late {
+    @apply bg-late-bg text-late;
+  }
+  .status-moved {
+    @apply bg-moved-bg text-moved;
+  }
+  .status-gone {
+    @apply bg-gone-bg text-gone;
+  }
+  /* Booking codes: price-gun type. */
+  .code-gun {
+    @apply font-mono font-bold tracking-[0.12em];
   }
 }

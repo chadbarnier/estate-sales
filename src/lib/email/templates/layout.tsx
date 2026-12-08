@@ -32,7 +32,7 @@ export function EmailLayout({
 
 export const p = { fontSize: 16, lineHeight: "24px", margin: "0 0 16px" } as const;
 export const button = {
-  backgroundColor: "#2f5d4c",
+  backgroundColor: "#4a1942",
   color: "#ffffff",
   padding: "12px 20px",
   borderRadius: 8,

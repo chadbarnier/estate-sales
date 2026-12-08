@@ -234,7 +234,6 @@ export async function addWalkthrough(saleId: string, draftTitle: string): Promis
       title: "Rosewood bureau",
       category: "furniture",
       status: "for_sale",
-      price_cents: 25000,
     })
     .select("id")
     .single();

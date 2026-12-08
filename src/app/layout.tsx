@@ -1,12 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Caveat, Courier_Prime, Unbounded } from "next/font/google";
 import { Toaster } from "sonner";
 import { SiteHeader } from "@/components/layout/site-header";
 import { MobileTabBar } from "@/components/layout/nav-link-list";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
-const sans = Geist({ subsets: ["latin"], variable: "--font-sans-family", display: "swap" });
+// Brand type (docs/brand/app-brand.html): Unbounded for titles, Atkinson Hyperlegible Next for
+// everything else, Caveat for little notes, Courier Prime for codes.
+const text = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--font-text", display: "swap" });
+const disp = Unbounded({ subsets: ["latin"], weight: ["700", "800"], variable: "--font-disp", display: "swap" });
+const caveat = Caveat({ subsets: ["latin"], weight: ["600"], variable: "--font-caveat", display: "swap" });
+const gun = Courier_Prime({ subsets: ["latin"], weight: ["700"], variable: "--font-gun", display: "swap" });
 
 export function generateMetadata(): Metadata {
   const site = siteConfig();
@@ -22,7 +27,7 @@ export function generateMetadata(): Metadata {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#2f5d4c",
+  themeColor: "#4a1942",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -30,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-AU" className={sans.variable}>
+    <html lang="en-AU" className={`${text.variable} ${disp.variable} ${caveat.variable} ${gun.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"

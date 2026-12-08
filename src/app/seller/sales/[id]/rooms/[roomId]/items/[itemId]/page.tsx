@@ -79,8 +79,6 @@ export default async function ItemPage({ params }: PageProps<"/seller/sales/[id]
           title: item.title ?? "",
           tag: item.tag ?? "",
           category: item.category ?? "",
-          price: item.price_cents != null ? String(item.price_cents / 100) : "",
-          make_offer: item.make_offer,
         }}
       />
 

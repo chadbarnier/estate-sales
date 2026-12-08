@@ -153,7 +153,8 @@ test.describe("room walkthrough", () => {
 
     await page.goto(`/sales/${after.slug}`);
     await expect(page.getByTestId("public-item")).toContainText("Rosewood bureau");
-    await expect(page.getByTestId("public-item")).toContainText("$250");
+    // No prices on individual items (decision 101).
+    await expect(page.getByTestId("public-item")).not.toContainText("$");
     await expect(page.getByTestId("catalogue-locked")).toHaveCount(0);
     await page.getByTestId("public-item").click();
     await expect(page.getByRole("heading", { name: "Rosewood bureau" })).toBeVisible();

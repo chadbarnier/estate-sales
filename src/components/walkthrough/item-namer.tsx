@@ -20,7 +20,7 @@ interface Props {
   roomKind: RoomKind | null;
   roomName: string;
   itemId: string;
-  saved: { title: string; tag: string; category: string; price: string; make_offer: boolean };
+  saved: { title: string; tag: string; category: string };
   editable: boolean;
 }
 
@@ -145,34 +145,6 @@ export function ItemNamer({ saleId, roomId, roomKind, roomName, itemId, saved, e
           ))}
         </NativeSelect>
       </label>
-
-      <div className="flex flex-col gap-2">
-        <label htmlFor="item-price" className="font-medium">
-          Price <span className="font-normal text-muted-foreground">(optional)</span>
-        </label>
-        <p className="text-muted-foreground">Leave blank to follow your pricing plan.</p>
-        <span className="flex items-center gap-2">
-          <span aria-hidden>$</span>
-          <Input
-            id="item-price"
-            name="price"
-            inputMode="decimal"
-            defaultValue={saved.price}
-            className="max-w-32"
-            disabled={!editable}
-          />
-        </span>
-        <label className="flex min-h-11 items-center gap-3">
-          <input
-            type="checkbox"
-            name="make_offer"
-            defaultChecked={saved.make_offer}
-            className="size-5 accent-[var(--primary)]"
-            disabled={!editable}
-          />
-          Make an offer instead
-        </label>
-      </div>
 
       {error && (
         <p role="alert" className="text-destructive">

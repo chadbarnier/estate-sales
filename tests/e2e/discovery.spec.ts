@@ -167,15 +167,16 @@ test.describe("discovery", () => {
     const t = token();
     const sellerId = await newSeller(`reveal-${t}`);
     users.push(sellerId);
-    // Reveal is 48 h before opening, so this reveals ~20 s from now.
+    // The buyer is a free account: the address appears 2 hours before opening, so ~20 s from now.
+    // (Paid members' earlier reveal time is checked exactly in supabase/tests/30_discovery.sql.)
     const sale = await makePublishedSale(sellerId, {
       title: `Revealtest ${t} china`,
       street: `5 Bilby${t} Street`,
-      opensInMs: 48 * HOUR + 20_000,
+      opensInMs: 2 * HOUR + 20_000,
     });
     sales.push(sale.id);
-    const { data: row } = await adminClient().from("public_sales").select("reveal_at").eq("id", sale.id).single();
-    const revealAt = new Date(row!.reveal_at!).getTime();
+    const { data: row } = await adminClient().from("public_sales").select("free_reveal_at").eq("id", sale.id).single();
+    const revealAt = new Date(row!.free_reveal_at!).getTime();
 
     users.push(await signInAs(page, uniqueEmail(`reveal-buyer-${t}`), `/sales/${sale.slug}`));
     await expect(page.getByTestId("address-notice")).toContainText("The address appears here on");
@@ -219,7 +220,8 @@ test.describe("discovery", () => {
     const sale = await makePublishedSale(sellerId, {
       title: `Browsetest ${t} sideboards`,
       street: `9 Wombat${t} Road`,
-      opensInMs: 24 * HOUR,
+      // Free accounts see the address 2 hours before opening (decision 81); this one opens in 1.
+      opensInMs: 1 * HOUR,
     });
     const other = await makePublishedSale(sellerId, {
       title: `Browsetest ${t} garden`,
