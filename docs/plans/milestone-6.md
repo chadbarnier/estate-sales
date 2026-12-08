@@ -60,10 +60,10 @@ Capacity counts **people** (party size), not bookings.
 
 1. ~~Booking codes~~: decided (90): 4 characters per sale, no QR.
 2. ~~Roll call "not there"~~: decided (91): absent, with a notice; can still come before the slot ends.
-3. Waitlist offers before push and SMS exist.
+3. ~~Waitlist offers~~: decided (92).
 4. Door check-ins that sync late, after the booking was marked missed.
-5. Helpers on the door.
-6. Seller changes dates or times after people have booked.
+5. ~~Helpers on the door~~: decided (94).
+6. ~~Date or time changes after booking~~: decided (93), tentative moves with first right of refusal.
 7. What the offline door list stores on the phone.
 8. Wallet passes (spec: "if time allows").
 9. Plus the contradictions at the top of `docs/TODO.md` (item prices, design direction, which screens count as approved, walk-in numbers).
