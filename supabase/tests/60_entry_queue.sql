@@ -75,10 +75,10 @@ end $$;
 
 -- Slot ids by position, for the rest of the file.
 create temp table q_slots as
-  select row_number() over (order by starts_at) as n, id, starts_at, ends_at
+  select row_number() over (order by starts_at) as n, id, sale_day_id, starts_at, ends_at
   from public.slots where sale_id = '60000000-0000-0000-0000-000000000001';
 create temp table y_slots as
-  select row_number() over (order by starts_at) as n, id, starts_at, ends_at
+  select row_number() over (order by starts_at) as n, id, sale_day_id, starts_at, ends_at
   from public.slots where sale_id = '60000000-0000-0000-0000-000000000002';
 grant select on q_slots, y_slots to authenticated, anon;
 
@@ -208,18 +208,34 @@ do $$ begin
     assert sqlerrm = 'Sorry, that time is now full.', sqlerrm;
   end;
   begin
-    perform public.join_waitlist((select id from q_slots where n = 7), 1);
+    perform public.join_waitlist((select sale_day_id from q_slots where n = 6), 1);
     raise exception 'expected has_room';
   exception when raise_exception then
-    assert sqlerrm like 'There''s room%', sqlerrm;
+    assert sqlerrm like 'There''s a time with room%', sqlerrm;
   end;
-  perform public.join_waitlist((select id from q_slots where n = 6), 2);
-  assert (select status from public.waitlist) = 'waiting', 'F3 waits';
-  assert (select on_waitlist from public.public_slots('60000000-0000-0000-0000-000000000001') where id = (select id from q_slots where n = 6)),
-    'shown as waiting';
-  raise notice 'ok - a full slot refuses cleanly and offers the waitlist';
 end $$;
 reset role;
+
+-- The day's waitlist opens only once every time F3 could book is full (102). Lock the other open
+-- times to members for the moment so slot 6 is the only one F3 could have had.
+update public.slots set members_only = true where id in (select id from q_slots where n in (5, 7, 8));
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"60000000-0000-0000-0000-000000000f03","role":"authenticated"}';
+do $$ begin
+  perform public.join_waitlist((select sale_day_id from q_slots where n = 6), 2);
+  assert (select status from public.waitlist) = 'waiting', 'F3 waits';
+  assert (select slot_id from public.waitlist) is null, 'waiting for the day, not a time';
+  assert (select bool_and(on_waitlist) from public.public_slots('60000000-0000-0000-0000-000000000001')),
+    'shown as waiting on every time of the day';
+  assert public.waitlist_position((select id from public.waitlist)) = 1, 'first in line';
+  -- Joining twice keeps one place in line.
+  perform public.join_waitlist((select sale_day_id from q_slots where n = 6), 1);
+  assert (select count(*) from public.waitlist) = 1 and (select party_size from public.waitlist) = 1, 'one place, party updated';
+  perform public.join_waitlist((select sale_day_id from q_slots where n = 6), 2);
+  raise notice 'ok - a full day refuses cleanly and offers the day''s waitlist';
+end $$;
+reset role;
+update public.slots set members_only = false where id in (select id from q_slots where n in (5, 7, 8));
 
 -- F1 can't make it: 2 places free up, F3 (party of 2) is offered them on every channel.
 set local role authenticated;
@@ -236,8 +252,8 @@ do $$ begin
   assert (select offer_expires_at from public.waitlist where user_id = '60000000-0000-0000-0000-000000000f03') = now() + interval '15 minutes',
     '15 minutes to accept';
   assert (select array_agg(channel order by channel) from public.notifications
-          where user_id = '60000000-0000-0000-0000-000000000f03' and type = 'waitlist_offer') = '{email,in_app,push,sms}',
-    'offer queued for push, SMS, email and in-app';
+          where user_id = '60000000-0000-0000-0000-000000000f03' and type = 'waitlist_offer') = '{email,in_app,push}',
+    'offer queued for push and in-app, and email while there is no push subscription';
   raise notice 'ok - a freed place is offered to the first person waiting';
 end $$;
 
@@ -273,11 +289,11 @@ begin
   insert into public.bookings (sale_id, slot_id, user_id, party_size, code)
   values ('60000000-0000-0000-0000-000000000001', sl, '60000000-0000-0000-0000-000000000b01', 2, 'XXX2'),
          ('60000000-0000-0000-0000-000000000001', sl, '60000000-0000-0000-0000-000000000e01', 1, 'XXX3');
-  insert into public.waitlist (slot_id, sale_id, user_id, party_size, status, offered_at, offer_expires_at, created_at)
-  values (sl, '60000000-0000-0000-0000-000000000001', '60000000-0000-0000-0000-000000000f02', 1, 'offered', now(), now() + interval '15 minutes', now() - interval '2 minutes');
+  insert into public.waitlist (sale_day_id, slot_id, sale_id, user_id, party_size, status, offered_at, offer_expires_at, created_at)
+  values ((select sale_day_id from q_slots where n = 8), sl, '60000000-0000-0000-0000-000000000001', '60000000-0000-0000-0000-000000000f02', 1, 'offered', now(), now() + interval '15 minutes', now() - interval '2 minutes');
   update public.bookings set status = 'cancelled', cancel_reason = 'buyer', cancelled_at = now() where code = 'XXX3';
-  insert into public.waitlist (slot_id, sale_id, user_id, party_size, created_at)
-  values (sl, '60000000-0000-0000-0000-000000000001', '60000000-0000-0000-0000-000000000a01', 1, now() - interval '1 minute');
+  insert into public.waitlist (sale_day_id, sale_id, user_id, party_size, created_at)
+  values ((select sale_day_id from q_slots where n = 8), '60000000-0000-0000-0000-000000000001', '60000000-0000-0000-0000-000000000a01', 1, now() - interval '1 minute');
   assert public.expire_holds(now() + interval '14 minutes') = 0, 'not yet';
   perform public.expire_holds(now() + interval '15 minutes');
   assert (select status from public.waitlist where user_id = '60000000-0000-0000-0000-000000000f02' and slot_id = sl) = 'expired', 'expired';
@@ -416,6 +432,31 @@ do $$ begin
 end $$;
 
 -- ===== Missed bookings and the pause =====
+-- A booking only counts as missed if the family was using door mode during that time (117).
+do $$
+declare
+  w uuid := '60000000-0000-0000-0000-000000000005';
+  b uuid;
+begin
+  -- Run inside a block that rolls back, so the rest of the file's bookings are untouched.
+  begin
+    insert into public.bookings (sale_id, slot_id, user_id, party_size, code, status)
+    values (w, (select id from public.slots where sale_id = w order by starts_at limit 1),
+            '60000000-0000-0000-0000-000000000b01', 1, 'NDR2', 'booked') returning id into b;
+    perform public.mark_missed_bookings(now() + interval '5 hours');
+    assert (select status from public.bookings where id = b) = 'missed', 'closed as missed';
+    assert (select count(*) from public.strikes where booking_id = b) = 0, 'but door mode was never opened, so it doesn''t count';
+    raise exception 'roll back';
+  exception when raise_exception then
+    if sqlerrm <> 'roll back' then raise; end if;
+  end;
+  raise notice 'ok - no missed booking counts for a day the family never opened door mode';
+end $$;
+
+-- From here the family opened door mode at opening time on Y and W.
+update public.sale_days set door_opened_at = opens_at
+where sale_id in ('60000000-0000-0000-0000-000000000002', '60000000-0000-0000-0000-000000000005');
+
 do $$ begin
   -- GNW3 (slot 1, ended 45 min ago) never checked in.
   assert public.mark_missed_bookings(now()) = 1, 'one missed booking';
