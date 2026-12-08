@@ -13,7 +13,35 @@ export interface AppSettings {
   helpersMax: number;
   cataloguePublicHours: number;
   paidCatalogueMaxDays: number;
+  billing: BillingSettings;
 }
+
+/** Membership prices and policy numbers (refund policy, decision 62). Prices are for display; the provider charges. */
+export interface BillingSettings {
+  monthlyCents: number;
+  annualCents: number;
+  gstRegistered: boolean;
+  trialDays: number;
+  paymentGraceDays: number;
+  trialReminderDays: number;
+  annualRefundWindowDays: number;
+  renewalReminderDays: number;
+  priceChangeNoticeDays: number;
+  savedSalesFreeLimit: number;
+}
+
+export const BILLING_DEFAULTS: BillingSettings = {
+  monthlyCents: 800,
+  annualCents: 7900,
+  gstRegistered: false,
+  trialDays: 14,
+  paymentGraceDays: 7,
+  trialReminderDays: 3,
+  annualRefundWindowDays: 14,
+  renewalReminderDays: 14,
+  priceChangeNoticeDays: 30,
+  savedSalesFreeLimit: 3,
+};
 
 const DEFAULTS: AppSettings = {
   launchCity: null,
@@ -26,6 +54,7 @@ const DEFAULTS: AppSettings = {
   helpersMax: 10,
   cataloguePublicHours: 48,
   paidCatalogueMaxDays: 7,
+  billing: BILLING_DEFAULTS,
 };
 
 /** app_settings, read once per request. */
@@ -56,6 +85,27 @@ export function parseSettings(map: Map<string, unknown>): AppSettings {
       Number(map.get("catalogue_public_hours") ?? DEFAULTS.cataloguePublicHours) || DEFAULTS.cataloguePublicHours,
     paidCatalogueMaxDays:
       Number(map.get("paid_catalogue_max_days") ?? DEFAULTS.paidCatalogueMaxDays) || DEFAULTS.paidCatalogueMaxDays,
+    billing: parseBilling(map),
+  };
+}
+
+function parseBilling(map: Map<string, unknown>): BillingSettings {
+  const n = (key: string, fallback: number) => {
+    const v = Number(map.get(key));
+    return Number.isFinite(v) && v >= 0 && map.get(key) !== null && map.get(key) !== undefined ? v : fallback;
+  };
+  const d = BILLING_DEFAULTS;
+  return {
+    monthlyCents: n("price_monthly_cents", d.monthlyCents),
+    annualCents: n("price_annual_cents", d.annualCents),
+    gstRegistered: map.get("gst_registered") === true,
+    trialDays: n("trial_days", d.trialDays),
+    paymentGraceDays: n("payment_grace_days", d.paymentGraceDays),
+    trialReminderDays: n("trial_reminder_days", d.trialReminderDays),
+    annualRefundWindowDays: n("annual_refund_window_days", d.annualRefundWindowDays),
+    renewalReminderDays: n("renewal_reminder_days", d.renewalReminderDays),
+    priceChangeNoticeDays: n("price_change_notice_days", d.priceChangeNoticeDays),
+    savedSalesFreeLimit: n("saved_sales_free_limit", d.savedSalesFreeLimit),
   };
 }
 

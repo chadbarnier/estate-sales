@@ -16,13 +16,19 @@ insert into public.app_settings (key, value) values
   ('address_reveal_default_hours','48'::jsonb),
   ('catalogue_public_hours',    '48'::jsonb),
   ('paid_catalogue_max_days',   '7'::jsonb),
-  ('saved_sales_free_limit',    '10'::jsonb),             -- M3: free members' saved sales (paid: unlimited)
+  ('saved_sales_free_limit',    '3'::jsonb),              -- M3/M5: free members' saved sales (paid: unlimited); decision 63
   ('public_page_days_after_end','30'::jsonb),             -- M3: finished sale pages stay up this long (no address)
   ('catalogue_max_items',       '500'::jsonb),            -- M4: items (standout + keep) per sale
   ('helper_invite_days',        '14'::jsonb),             -- M4: helper invites expire after this many days
   ('helpers_max',               '10'::jsonb),             -- M4: helpers per sale
   ('min_listing_photos',        '5'::jsonb),              -- M4: photos needed to submit a sale
   ('min_listing_rooms',         '2'::jsonb),              -- M4: ...spread over at least this many rooms
+  ('payment_grace_days',        '7'::jsonb),              -- M5: paid access kept after a failed payment
+  ('trial_reminder_days',       '3'::jsonb),              -- M5: refund policy reminders and windows
+  ('annual_refund_window_days', '14'::jsonb),
+  ('renewal_reminder_days',     '14'::jsonb),
+  ('price_change_notice_days',  '30'::jsonb),
+  ('gst_registered',            'false'::jsonb),          -- M5: decision 61
   ('slot_defaults',             '{"slot_minutes":15,"slot_capacity":10,"max_party":2}'::jsonb),
   ('flags',                     '{}'::jsonb)
 on conflict (key) do nothing;

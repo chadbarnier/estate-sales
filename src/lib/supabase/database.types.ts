@@ -63,6 +63,104 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"billing_customers": {
+                  Row: {
+                    "created_at": string,"customer_id": string,"provider": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"customer_id": string,"provider": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"customer_id"?: string,"provider"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "billing_customers_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"billing_events": {
+                  Row: {
+                    "error": string | null,"event_created_at": string,"id": string,"processed_at": string | null,"provider": string,"received_at": string,"subscription_ref": string | null,"type": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "error"?: string | null,"event_created_at": string,"id": string,"processed_at"?: string | null,"provider": string,"received_at"?: string,"subscription_ref"?: string | null,"type": string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "error"?: string | null,"event_created_at"?: string,"id"?: string,"processed_at"?: string | null,"provider"?: string,"received_at"?: string,"subscription_ref"?: string | null,"type"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "billing_events_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"billing_payments": {
+                  Row: {
+                    "amount_cents": number,"charge_id": string | null,"created_at": string,"currency": string,"id": string,"invoice_id": string,"paid_at": string | null,"plan": string | null,"provider": string,"reason": string,"refunded_cents": number,"status": string,"subscription_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"charge_id"?: string | null,"created_at"?: string,"currency"?: string,"id"?: string,"invoice_id": string,"paid_at"?: string | null,"plan"?: string | null,"provider": string,"reason": string,"refunded_cents"?: number,"status": string,"subscription_id"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"charge_id"?: string | null,"created_at"?: string,"currency"?: string,"id"?: string,"invoice_id"?: string,"paid_at"?: string | null,"plan"?: string | null,"provider"?: string,"reason"?: string,"refunded_cents"?: number,"status"?: string,"subscription_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "billing_payments_subscription_id_fkey"
+      columns: ["subscription_id"]
+isOneToOne: false
+      referencedRelation: "my_subscription"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "billing_payments_subscription_id_fkey"
+      columns: ["subscription_id"]
+isOneToOne: false
+      referencedRelation: "subscriptions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "billing_payments_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"billing_refunds": {
+                  Row: {
+                    "admin_id": string | null,"amount_cents": number,"created_at": string,"ended_membership": boolean,"id": string,"payment_id": string,"provider_refund_id": string | null,"reason": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admin_id"?: string | null,"amount_cents": number,"created_at"?: string,"ended_membership"?: boolean,"id"?: string,"payment_id": string,"provider_refund_id"?: string | null,"reason": string
+                  }
+                  Update: {
+                    "admin_id"?: string | null,"amount_cents"?: number,"created_at"?: string,"ended_membership"?: boolean,"id"?: string,"payment_id"?: string,"provider_refund_id"?: string | null,"reason"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "billing_refunds_admin_id_fkey"
+      columns: ["admin_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "billing_refunds_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "billing_payments"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"care_tasks": {
                   Row: {
                     "cost_cents": number | null,"created_at": string,"done_at": string | null,"done_by": string | null,"due_date": string | null,"id": string,"notes": string | null,"sale_id": string | null,"seller_id": string,"status": string,"type": string
@@ -100,6 +198,20 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
+                  ]
+                },"fake_billing_objects": {
+                  Row: {
+                    "created_at": string,"data": NonNullable<Json>,"id": string,"type": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"data": NonNullable<Json>,"id": string,"type": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"type"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"item_photos": {
                   Row: {
@@ -187,14 +299,104 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "booking_blocked_until": string | null,"created_at": string,"display_name": string | null,"home_point": unknown,"home_suburb": string | null,"id": string,"mobile": string | null,"mobile_verified": boolean,"role": string,"strikes": number,"updated_at": string
+                    "booking_blocked_until": string | null,"created_at": string,"display_name": string | null,"founding_offer_seen_at": string | null,"home_point": unknown,"home_suburb": string | null,"id": string,"mobile": string | null,"mobile_verified": boolean,"role": string,"strikes": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "booking_blocked_until"?: string | null,"created_at"?: string,"display_name"?: string | null,"home_point"?: unknown,"home_suburb"?: string | null,"id": string,"mobile"?: string | null,"mobile_verified"?: boolean,"role"?: string,"strikes"?: number,"updated_at"?: string
+                    "booking_blocked_until"?: string | null,"created_at"?: string,"display_name"?: string | null,"founding_offer_seen_at"?: string | null,"home_point"?: unknown,"home_suburb"?: string | null,"id": string,"mobile"?: string | null,"mobile_verified"?: boolean,"role"?: string,"strikes"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "booking_blocked_until"?: string | null,"created_at"?: string,"display_name"?: string | null,"home_point"?: unknown,"home_suburb"?: string | null,"id"?: string,"mobile"?: string | null,"mobile_verified"?: boolean,"role"?: string,"strikes"?: number,"updated_at"?: string
+                    "booking_blocked_until"?: string | null,"created_at"?: string,"display_name"?: string | null,"founding_offer_seen_at"?: string | null,"home_point"?: unknown,"home_suburb"?: string | null,"id"?: string,"mobile"?: string | null,"mobile_verified"?: boolean,"role"?: string,"strikes"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"promo_codes": {
+                  Row: {
+                    "active": boolean,"code": string,"created_at": string,"created_by": string | null,"expires_on": string,"free_months": number,"id": string,"kind": string,"max_uses": number | null,"note": string | null,"partner_id": string | null,"sale_id": string | null,"uses": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"code": string,"created_at"?: string,"created_by"?: string | null,"expires_on": string,"free_months": number,"id"?: string,"kind"?: string,"max_uses"?: number | null,"note"?: string | null,"partner_id"?: string | null,"sale_id"?: string | null,"uses"?: number
+                  }
+                  Update: {
+                    "active"?: boolean,"code"?: string,"created_at"?: string,"created_by"?: string | null,"expires_on"?: string,"free_months"?: number,"id"?: string,"kind"?: string,"max_uses"?: number | null,"note"?: string | null,"partner_id"?: string | null,"sale_id"?: string | null,"uses"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "promo_codes_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "promo_codes_partner_id_fkey"
+      columns: ["partner_id"]
+isOneToOne: false
+      referencedRelation: "referral_partners"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "promo_codes_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "public_sales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "promo_codes_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "sales"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"promo_redemptions": {
+                  Row: {
+                    "created_at": string,"id": string,"promo_code_id": string,"subscription_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"promo_code_id": string,"subscription_id"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"promo_code_id"?: string,"subscription_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "promo_redemptions_promo_code_id_fkey"
+      columns: ["promo_code_id"]
+isOneToOne: false
+      referencedRelation: "promo_codes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "promo_redemptions_subscription_id_fkey"
+      columns: ["subscription_id"]
+isOneToOne: false
+      referencedRelation: "my_subscription"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "promo_redemptions_subscription_id_fkey"
+      columns: ["subscription_id"]
+isOneToOne: false
+      referencedRelation: "subscriptions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "promo_redemptions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"referral_partners": {
+                  Row: {
+                    "code": string | null,"contact": string | null,"created_at": string,"id": string,"name": string,"type": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code"?: string | null,"contact"?: string | null,"created_at"?: string,"id"?: string,"name": string,"type"?: string | null
+                  }
+                  Update: {
+                    "code"?: string | null,"contact"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"type"?: string | null
                   }
                   Relationships: [
                     
@@ -431,10 +633,82 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"subscriptions": {
+                  Row: {
+                    "cancel_at_period_end": boolean,"canceled_at": string | null,"card_brand": string | null,"card_fingerprint_hash": string | null,"card_last4": string | null,"created_at": string,"current_period_end": string | null,"current_period_start": string | null,"ended_at": string | null,"grace_until": string | null,"id": string,"last_event_at": string,"plan": string | null,"promo_code_id": string | null,"provider": string,"status": string,"stripe_customer_id": string,"stripe_subscription_id": string,"trial_end": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancel_at_period_end"?: boolean,"canceled_at"?: string | null,"card_brand"?: string | null,"card_fingerprint_hash"?: string | null,"card_last4"?: string | null,"created_at"?: string,"current_period_end"?: string | null,"current_period_start"?: string | null,"ended_at"?: string | null,"grace_until"?: string | null,"id"?: string,"last_event_at": string,"plan"?: string | null,"promo_code_id"?: string | null,"provider": string,"status": string,"stripe_customer_id": string,"stripe_subscription_id": string,"trial_end"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "cancel_at_period_end"?: boolean,"canceled_at"?: string | null,"card_brand"?: string | null,"card_fingerprint_hash"?: string | null,"card_last4"?: string | null,"created_at"?: string,"current_period_end"?: string | null,"current_period_start"?: string | null,"ended_at"?: string | null,"grace_until"?: string | null,"id"?: string,"last_event_at"?: string,"plan"?: string | null,"promo_code_id"?: string | null,"provider"?: string,"status"?: string,"stripe_customer_id"?: string,"stripe_subscription_id"?: string,"trial_end"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "subscriptions_promo_code_id_fkey"
+      columns: ["promo_code_id"]
+isOneToOne: false
+      referencedRelation: "promo_codes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "subscriptions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"trial_claims": {
+                  Row: {
+                    "card_fingerprint_hash": string | null,"created_at": string,"id": string,"subscription_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "card_fingerprint_hash"?: string | null,"created_at"?: string,"id"?: string,"subscription_id"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "card_fingerprint_hash"?: string | null,"created_at"?: string,"id"?: string,"subscription_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trial_claims_subscription_id_fkey"
+      columns: ["subscription_id"]
+isOneToOne: false
+      referencedRelation: "my_subscription"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trial_claims_subscription_id_fkey"
+      columns: ["subscription_id"]
+isOneToOne: false
+      referencedRelation: "subscriptions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "trial_claims_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
-            "public_items": {
+            "my_subscription": {
+                  Row: {
+                    "cancel_at_period_end": boolean,"canceled_at": string | null,"card_brand": string | null,"card_last4": string | null,"created_at": string,"current_period_end": string | null,"current_period_start": string | null,"ended_at": string | null,"grace_until": string | null,"id": string,"plan": string | null,"provider": string,"status": string,"trial_end": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "subscriptions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"public_items": {
                   Row: {
                     "category": string | null,"condition": string | null,"description": string | null,"dimensions": string | null,"id": string,"listed_at": string | null,"make_offer": boolean,"photo_count": number | null,"price_cents": number | null,"room_id": string | null,"room_name": string | null,"sale_id": string,"sold": boolean | null,"sort": number,"tag": string | null,"thumb_path": string | null,"title": string | null
                   }
@@ -488,6 +762,9 @@ isOneToOne: false
                            },
 "can_read_sale":
 { Args: { "p_sale_id": string }; Returns: boolean
+                           },
+"count_promo_use":
+{ Args: { "p_promo_code_id": string }; Returns: undefined
                            },
 "get_setting":
 { Args: { "setting_key": string }; Returns: Json
