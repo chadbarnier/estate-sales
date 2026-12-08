@@ -21,6 +21,13 @@ Verified at the end of M2: lint, typecheck, Prettier, 87 Vitest tests, productio
 - Product name: **to be decided**. It's `NEXT_PUBLIC_APP_NAME`, placeholder "Estate Sales".
 - Who signs condolence cards: **to be decided**. The care task has a note field.
 
+## Brand, design and product changes (8 Dec 2026)
+
+- Brand pages in `docs/brand/`: `homepage-mock.html`, `ephemera-kit.html` (locked), `app-brand.html` (buyer and seller screens), `share-captions.md`, `photography-prompts.md`.
+- `docs/SPEC.md` now has **design references for each milestone** (under the milestone list). Read them before writing each milestone plan.
+- Spec changes to know about: address reveal by tier (DECISIONS #30), no item prices outside hauls and social (#31), buyer self check-in, roll call and early birds (#34), "keeping your booking" instead of strikes in all copy (#35), Getting paid card (#36), share captions (#37).
+- `docs/DISCUSSION.md` holds open product questions (pricing, managed sales, quick listing, walk-in numbers). Don't build those until they're decided.
+
 ## Still waiting on the owner (none of these block M3)
 
 1. Product name.

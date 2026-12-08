@@ -200,6 +200,8 @@ p{margin:0 0 12px}
 
 /* late rule diagram */
 .rule{container-type:inline-size;margin-top:26px}
+.rtrack.r4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rs .tm{white-space:nowrap}
 .rtrack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto minmax(0,1fr) minmax(0,1fr);gap:10px;position:relative}
 .rs{border-radius:16px;padding:14px;background:#fff;box-shadow:0 0 0 2px var(--line);position:relative}
 .rs .tm{font:700 20px var(--gun)}
@@ -211,7 +213,7 @@ p{margin:0 0 12px}
 .rs.c{background:var(--lateb);box-shadow:0 0 0 2px #ecd49b}
 .rs .n{position:absolute;top:-12px;right:12px;font:800 12px var(--text);background:var(--ink);color:#fff;border-radius:99px;padding:3px 9px}
 .rs.gap{background:transparent;box-shadow:none;display:grid;place-items:center;color:var(--soft);font:700 24px var(--hand);padding:0 4px}
-@container (max-width:760px){.rtrack{grid-template-columns:minmax(0,1fr)}.rs.gap{padding:0;font-size:22px}}
+@container (max-width:760px){.rtrack,.rtrack.r4{grid-template-columns:minmax(0,1fr)}.rs.gap{padding:0;font-size:22px}}
 .both{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
 .say{border-radius:18px;padding:18px}
 .say.b{background:#fff;box-shadow:0 0 0 2px var(--line)}
@@ -277,7 +279,7 @@ footer a{color:#fff}
   <span class="kicker">Brand kit · the app · v1</span>
   <h1>One app, two sides</h1>
   <p>The marketing brand, turned into product. Buyers get the bright side: colour, stickers, deli tickets. Families get the calm side: linen, ink and one clear button at a time. Same fonts, same fig, same kindness.</p>
-  <nav class="toc" aria-label="On this page"><a href="#dial">Two sides</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#buyer">Buyer screens</a><a href="#seller">Seller screens</a><a href="#late">Running late</a><a href="#share">Posting elsewhere</a><a href="#web">Website content</a></nav>
+  <nav class="toc" aria-label="On this page"><a href="#dial">Two sides</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#buyer">Buyer screens</a><a href="#seller">Seller screens</a><a href="#late">Arriving</a><a href="#share">Posting elsewhere</a><a href="#web">Website content</a></nav>
 </div></header>
 
 <section class="band" id="dial"><div class="wrap">
@@ -354,7 +356,7 @@ footer a{color:#fff}
 <section class="band alt" id="buyer"><div class="wrap">
   <span class="kicker">04 · Buyer screens</span>
   <h2>The bright side</h2>
-  <p class="lede">Booking a time, the ticket, running late, and a walk-in number. Drawn at phone size: these are the real proportions.</p>
+  <p class="lede">Booking a time, checking in, running late, and a walk-in number. Drawn at phone size: these are the real proportions.</p>
   <div class="phones">
 
     <div class="shot"><div class="phone buy"><div class="sb"><span>6:52</span><span>●●● 🔋</span></div><div class="scr">
@@ -376,11 +378,23 @@ footer a{color:#fff}
         <div class="tick" style="--nt:118px"><div class="top"><small>Admit 2 · members</small><b>7:15am</b><span>Sat 12 Dec · Marrickville</span></div>
           <div class="bot"><div class="qr" id="qr"></div><div><div class="mini" style="color:#ffd0e0">Show this at the gate</div><div class="code">K7Q2</div></div></div></div>
         <div class="pills" style="margin-top:14px"><span class="st ok">Booked</span><span class="pill">Address out Thu</span></div>
-        <p class="mini">Bring cash or your phone for PayID. Wait at the gate, not on the porch.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="tagbtn" type="button">Running late?</button><button class="tagbtn" type="button" style="background:#fff;box-shadow:none">Directions</button></div>
+        <button class="chunky" type="button" style="margin-top:4px">I'm here</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="tagbtn" type="button">Running late?</button><button class="tagbtn" type="button" style="background:#fff;box-shadow:none">Directions</button></div>
         <div style="margin-top:16px;background:#f1e4c3;border-radius:8px;padding:18px 14px 12px;position:relative;transform:rotate(-1deg)"><span style="position:absolute;top:-12px;left:12px;background:#fffdf8e6;font:700 19px/1 var(--hand);padding:5px 12px 3px;transform:rotate(-3deg)">sale-day manners</span><span class="mini" style="color:var(--ink)">It's someone's home. Go gently, ask before moving furniture, and pay before it leaves the house.</span></div>
       </div></div></div>
-      <h3>Your entry</h3><p>The members' ticket stub, with the code in typewriter type.</p></div>
+      <h3>Your entry</h3><p>One tap when you arrive. "Running late?" is always next to it.</p></div>
+
+    <div class="shot"><div class="phone buy"><div class="sb"><span>7:04</span><span>●●● 🔋</span></div><div class="scr">
+      <div class="bar"><span class="bk">‹</span><span class="t">Your Saturday</span></div>
+      <div class="pad">
+        <span class="st ok">Checked in 7:04</span>
+        <div class="ttl" style="margin-top:12px">You're on the list for 7:15</div>
+        <p class="mini" style="color:var(--ink)">Wait at the gate. The family calls names every 15 minutes, so listen for yours.</p>
+        <div style="background:#fdf3d6;border-radius:16px;padding:14px;margin-top:12px;box-shadow:inset 0 0 0 1.5px #f0d48a"><b>Here early?</b><p class="mini" style="margin:4px 0 0;color:var(--ink)">If someone before you is running late, you might be called in sooner. Keep your phone handy.</p></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:14px;background:#fff;border-radius:14px;padding:12px;box-shadow:inset 0 0 0 1.5px var(--line)"><div class="code" style="font-size:22px">K7Q2</div><span class="mini">Show your code if the family asks.</span></div>
+        <div style="margin-top:14px"><button class="tagbtn" type="button">Change of plans</button></div>
+      </div></div></div>
+      <h3>Checked in</h3><p>Early birds wait for room. Nobody gets in ahead of someone who's on time.</p></div>
 
     <div class="shot"><div class="phone buy"><div class="sb"><span>7:21</span><span>●●● 🔋</span></div><div class="scr">
       <div class="bar"><span class="bk">‹</span><span class="t">Your Saturday</span></div>
@@ -388,14 +402,15 @@ footer a{color:#fff}
       <div class="dim"></div>
       <div class="sheet"><div class="grab"></div>
         <div class="ttl" style="font-size:19px">Running late?</div>
-        <p class="mini" style="margin-bottom:12px">Your 7:15 slot ends at 7:30. Pick a new time and we'll tell the door.</p>
-        <div class="opt on"><i></i><div><b>7:30</b><span>Next slot, 3 spaces</span></div><span class="pill y">Members</span></div>
-        <div class="opt"><i></i><div><b>8:15</b><span>One hour later</span></div></div>
-        <div class="opt"><i></i><div><b>Walk in from 11am</b><span>Take a number when you arrive</span></div></div>
-        <button class="chunky" type="button" style="margin-top:8px">Move me to 7:30</button>
-        <p class="mini" style="margin:12px 0 0;text-align:center">No strike when you tell us.</p>
+        <p class="mini" style="margin-bottom:12px">Choose what suits. The door is told straight away, so nobody has to chase you.</p>
+        <div class="opt on"><i></i><div><b>7:30</b><span>Next time with space</span></div><span class="pill y">Members</span></div>
+        <div class="opt"><i></i><div><b>8:15</b><span>Later, 4 spaces</span></div></div>
+        <div class="opt"><i></i><div><b>Join the walk-ins</b><span>From 11am</span></div></div>
+        <div class="opt"><i></i><div><b>I can't make it</b><span>Your spot goes to someone else</span></div></div>
+        <button class="chunky" type="button" style="margin-top:6px">Change to 7:30</button>
+        <p class="mini" style="margin:10px 0 0;text-align:center">Telling us before your slot ends keeps your priority booking.</p>
       </div></div></div>
-      <h3>Running late</h3><p>Next slot if there's room, otherwise an hour later. See the rule below.</p></div>
+      <h3>Running late</h3><p>The buyer sorts it out. A later time, the walk-ins, or "I can't make it".</p></div>
 
     <div class="shot"><div class="phone buy"><div class="sb"><span>11:08</span><span>●●● 🔋</span></div><div class="scr">
       <div class="bar"><span class="bk">‹</span><span class="t">Walk-in · Petersham</span></div>
@@ -414,7 +429,7 @@ footer a{color:#fff}
 <section class="band" id="seller"><div class="wrap">
   <span class="kicker">05 · Seller screens</span>
   <h2>The calm side</h2>
-  <p class="lede">Listing with just the basics, sharing it, running the line on the day and getting paid. Linen, ink, one fig button. "Talk to us" is always in reach.</p>
+  <p class="lede">Listing with just the basics, sharing it, the line and roll call on the day, and getting paid. Linen, ink, one fig button. "Talk to us" is always in reach.</p>
   <div class="phones">
 
     <div class="shot"><div class="phone sell"><div class="sb"><span>10:14</span><span>●●● 🔋</span></div><div class="scr">
@@ -457,29 +472,31 @@ footer a{color:#fff}
     <div class="shot"><div class="phone sell"><div class="sb"><span>9:21</span><span>●●● 🔋</span></div><div class="scr">
       <div class="pad" style="padding-bottom:0">
         <div class="now"><small>Sat 12 Dec · Now letting in</small><b>9:15 to 9:30</b></div>
-        <div class="counts"><div><b>14</b>Here</div><div><b>6</b>Expected</div><div><b>1</b>Late</div></div>
+        <div class="counts"><div><b>14</b>Checked in</div><div><b>6</b>Not here yet</div><div><b>1</b>Changed plans</div></div>
         <div class="sh"><span>9:15</span><span>8 of 10</span></div>
-        <div class="who"><b>Sam R. · 2</b><span class="st ok act">Here</span><span class="m"><code>K7Q2</code></span></div>
-        <div class="who"><b>Priya N. · 1</b><button class="flat sm act" type="button">Check in</button><span class="m"><code>8HD3</code> · expected</span></div>
-        <div class="who lt"><b>Lou T. · 2</b><button class="flat sm o act" type="button">Move</button><span class="m"><code>Q2MX</code> · running late</span></div>
+        <div class="who"><b>Sam R. · 2</b><span class="st ok act">Checked in</span><span class="m"><code>K7Q2</code></span></div>
+        <div class="who"><b>Priya N. · 1</b><span class="st exp act">Not here yet</span><span class="m"><code>8HD3</code></span></div>
+        <div class="who"><b>Lou T. · 2</b><span class="st mov act">Now 10:15</span><span class="m"><code>Q2MX</code> · changed by Lou</span></div>
         <div class="sh"><span>9:30</span><span>8 of 10</span></div>
-        <div class="who"><b>Ana P. · 2</b><span class="st exp act">Expected</span><span class="m"><code>T4NB</code></span></div>
+        <div class="who"><b>Ana P. · 2</b><span class="st ok act">Checked in</span><span class="m"><code>T4NB</code> · here early</span></div>
       </div>
-      <div class="dock" style="margin-top:auto"><button class="flat" type="button">Scan a code</button><button class="flat o" type="button">Walk-in: A 42</button></div></div></div>
-      <h3>Sale day: the line</h3><p>Who's coming, in order. First name and last initial, party size, code.</p></div>
+      <div class="dock" style="margin-top:auto"><button class="flat" type="button">Roll call 9:30</button><button class="flat o" type="button">Walk-in: A 42</button></div></div></div>
+      <h3>Sale day: the line</h3><p>Buyers check themselves in and change their own times. The family just watches the list.</p></div>
 
-    <div class="shot"><div class="phone sell"><div class="sb"><span>9:34</span><span>●●● 🔋</span></div><div class="scr">
-      <div class="pad"><div class="now"><small>Now letting in</small><b>9:30 to 9:45</b></div></div>
-      <div class="dim" style="background:#23202c66"></div>
-      <div class="sheet" style="background:var(--linen)"><div class="grab"></div>
-        <div class="ttl">Lou T. has arrived</div>
-        <p style="margin-bottom:12px">Lou was booked for 9:15, with one other person. 9:45 has 2 spaces.</p>
-        <div class="opt on"><i></i><div><b>9:45</b><span>Next slot, 2 spaces</span></div></div>
-        <div class="opt"><i></i><div><b>10:15</b><span>One hour later</span></div></div>
-        <button class="flat" type="button">Move Lou to 9:45</button>
-        <button class="flat o" type="button">Let them in now</button>
+    <div class="shot"><div class="phone sell"><div class="sb"><span>9:30</span><span>●●● 🔋</span></div><div class="scr">
+      <div class="pad">
+        <div class="now"><small>Roll call · 10 spaces</small><b>Call these names</b></div>
+        <div class="sh"><span>Booked for 9:30</span><span>8 here</span></div>
+        <div class="who"><b>Ana P. · 2</b><span class="st ok act">Here</span><span class="m"><code>T4NB</code></span></div>
+        <div class="who"><b>Ben K. · 1</b><span class="st ok act">Here</span><span class="m"><code>M8VD</code> · and 6 more</span></div>
+        <div class="who"><b>Joe D. · 1</b><span class="st exp act">Not here yet</span><span class="m"><code>2KFP</code></span></div>
+        <div class="sh"><span>Room for 2 more · early birds</span><span></span></div>
+        <div class="who" style="background:#fffaf0;box-shadow:inset 0 0 0 2px #e9c675"><b>Kat W. · 1</b><span class="st ok act">Here</span><span class="m">Booked 9:45 · checked in 9:12</span></div>
+        <div class="who" style="background:#fffaf0;box-shadow:inset 0 0 0 2px #e9c675"><b>Tom H. · 1</b><span class="st ok act">Here</span><span class="m">Booked 10:00 · checked in 9:20</span></div>
+        <button class="flat" type="button" style="margin-top:12px">Done. Next roll call 9:45</button>
+        <p class="mini" style="margin:8px 0 0">Tap a name if someone isn't there.</p>
       </div></div></div>
-      <h3>Moving a latecomer</h3><p>The door chooses. Lou gets a message with the new time.</p></div>
+      <h3>Roll call</h3><p>Every 15 minutes: read the names, let them in. Early birds fill any spaces, in the order they booked.</p></div>
 
     <div class="shot"><div class="phone sell"><div class="sb"><span>10:02</span><span>●●● 🔋</span></div><div class="scr">
       <div class="pad">
@@ -490,25 +507,24 @@ footer a{color:#fff}
         <button class="flat" type="button">Show full screen</button>
       </div>
       <div class="nav"><span>Sale</span><span class="on">Line</span><span>Share</span><span>Help</span></div></div></div>
-      <h3>Getting paid <span class="pend">Proposal</span></h3><p>Your PayID card for the pay table. Never shown in the listing.</p></div>
+      <h3>Getting paid</h3><p>Your PayID card for the pay table. Never shown in the listing.</p></div>
 
   </div>
 </div></section>
 
 <section class="band alt" id="late"><div class="wrap">
-  <span class="kicker">06 · Running late</span>
-  <h2>What happens if you're late</h2>
-  <p class="lede">One rule, told the same way to buyers and at the door. This is a proposal; the details are in DISCUSSION.md, item 5.</p>
-  <div class="rule"><div class="rtrack">
-    <div class="rs miss"><span class="n">booked</span><div class="tm">9:15</div><p>Missed the slot.</p></div>
-    <div class="rs a"><span class="n">first</span><div class="tm">9:30</div><p>The next slot, if it has room.</p></div>
-    <div class="rs gap">or</div>
-    <div class="rs b"><span class="n">then</span><div class="tm">10:15</div><p>The same time, one hour later.</p></div>
-    <div class="rs c"><span class="n">last</span><div class="tm">11:00</div><p>The walk-in line.</p></div>
+  <span class="kicker">06 · Arriving</span>
+  <h2>Buyers manage their own arrival</h2>
+  <p class="lede">Buyers check in, change their time or step back, all from their phone. The family never has to decide anything. Their only job is a roll call every 15 minutes.</p>
+  <div class="rule"><div class="rtrack r4">
+    <div class="rs a"><span class="n">on time</span><div class="tm">I'm here</div><p>Tap it at the gate, then listen for your name at roll call.</p></div>
+    <div class="rs c"><span class="n">early</span><div class="tm">Early bird</div><p>Check in early. If there's room at a roll call, you may be called in sooner.</p></div>
+    <div class="rs b"><span class="n">running late</span><div class="tm">Later time</div><p>Pick a later time with space. The door is told straight away.</p></div>
+    <div class="rs miss"><span class="n">change of plans</span><div class="tm" style="text-decoration:none">Step back</div><p>Join the walk-ins later, or "I can't make it" so someone else gets your spot.</p></div>
   </div></div>
   <div class="both">
-    <div class="say b"><h3>Buyers see</h3><ol><li>Late but still in your slot? Come in as normal.</li><li>Running late? Tell us and we'll move you to the next time with space. No strike.</li><li>Missed it without telling us? The door can fit you in later, but it might be an hour.</li><li>Didn't come and didn't tell us? That's a strike.</li></ol></div>
-    <div class="say s"><h3>The door sees</h3><ol><li>Late arrivals show in amber on the line.</li><li>One tap moves them to the next slot with room, or an hour later.</li><li>You can always just let someone in.</li><li>Members who miss members' hour join the general slots.</li></ol></div>
+    <div class="say s"><h3>The family, every 15 minutes</h3><ol><li>Open roll call.</li><li>Read out the names checked in for this time.</li><li>If there are spaces, read out the early birds the app suggests, in booking order.</li><li>Tap anyone who isn't there. That's it.</li></ol><p class="note" style="margin:10px 0 0">Early birds only fill spaces left by people who changed plans or haven't arrived. Members' hour spaces go to members.</p></div>
+    <div class="say b"><h3>Keeping your booking</h3><p>A booking holds a place someone else could have had, so it matters that you come, or tell us if you can't.</p><ol><li>Change your time or cancel in the app, any time before your slot ends.</li><li>If a few bookings go by without a word, priority booking pauses for a while. You can still walk in.</li></ol><p class="note" style="margin:10px 0 0">We never say "strike" or "penalty" to buyers.</p></div>
   </div>
 </div></section>
 

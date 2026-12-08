@@ -85,66 +85,31 @@ Everything in this table is an *assumption*, there to show how the model works.
 
 ---
 
-## 3. Sale-day line management for sellers (Proposal)
+## 3. Sale-day line management for sellers (Decided)
 
-**The need.** Before managed sales exist, the family runs the door. They need to see who is coming, in what order, and when.
+Decided on 8 December 2026: DECISIONS #34. Buyers check themselves in and change their own times. The family runs a **roll call** every 15 minutes, and early birds fill any spaces. Now in `docs/SPEC.md` (Entry queue, "Arrival and roll call") and Milestone 6.
 
-**Already in the spec:** door mode (scan QR or type a code, "Now admitting", walk-in counter, works offline).
+**Still open**
 
-**Proposed additions**
-
-- **The line list.** Slots in order. Each person shows their first name and last initial, party size, 4-character code, and status: expected, here, late, moved or no-show. No phone numbers or emails.
-- **Walk-in numbers.** The door hands out the next number, and it shows the current number being served (see item 9).
-- **Move someone.** One tap moves a latecomer to the next slot with room (see item 5).
-- **A helper on a second phone** sees the same live list.
-
-**Screens:** drafted in the app brand page (`docs/brand/app-brand.html`), "Sale day: the line".
-
-**Decision needed:** is showing first name and last initial to the seller okay? I'd say yes. It's normal for a booking list and it helps at the door.
+- **Checking in from home.** Someone could tap "I'm here" before they arrive. Roll call catches this: the family taps "not there" and it becomes a missed booking. Should we also check location (for example within 500 m of the address)? That adds a permission prompt. My suggestion: not in the MVP; watch for it.
+- **First name and last initial on the door list.** Assumed fine; included in the spec.
 
 ---
 
-## 4. Getting paid on the day (Proposal)
+## 4. Getting paid on the day (Decided)
 
-**MVP position (spec):** no item sales go through the platform. The seller takes payment: cash, PayID, bank transfer, or their own card reader.
-
-**Proposed help in the app**
-
-- A **"How people pay you" card** in sale-day mode. The seller enters their PayID name and number once, and shows the card on their phone at the pay table. It's never shown in the public listing.
-- The **listing shows payment methods only**, as the spec already does ("Cash · PayID · Bank transfer").
-- **Safety tips in the seller guide:**
-  - Check the money has arrived in your banking app before things leave the house.
-  - PayID never needs an "upgrade" fee. That's a common scam.
-  - Keep cash in one place, with one person looking after it.
-
-**Decision needed:** add the PayID card to the MVP sale-day mode? It's small to build.
+Decided on 8 December 2026: DECISIONS #36. The Getting paid card is in sale-day mode (Milestone 7). The seller guide should include the payment safety tips: check the money has arrived; PayID never needs an "upgrade" fee; keep cash with one person.
 
 ---
 
-## 5. Late arrivals and missed slots (Proposal)
+## 5. Late arrivals and missed slots (Decided)
 
-**The owner's idea.** If someone misses their slot, they're bumped to the next hour, unless there's room in the next 15-minute slot. The seller can then move the latecomer into that slot.
+Decided on 8 December 2026: DECISIONS #34 and #35. Buyers handle it themselves: a later slot with room, join the walk-ins, or "I can't make it". Doing any of these before their slot ends never counts against them. No-shows without a word become "missed bookings"; three in 90 days pause booking for 30 days, worded positively as "Keeping your booking". There's no "same time an hour later" rule; buyers pick any later slot with room.
 
-**The spec today.** Buyers can check in up to 15 minutes late. After that they're a no-show, get a strike, and can come in as a walk-in.
+**Still open**
 
-**Proposed rule (it combines both)**
-
-1. **Late, but still within your slot:** come in as normal.
-2. **Tell us you're running late** ("Running late" button, any time before your slot ends): we move you to the next slot with room. That's the next 15-minute slot if it has room, otherwise the same time one hour later (9:15 becomes 10:15), otherwise the walk-in line. No strike.
-3. **Missed your slot without telling us, but you turn up:** the door sees "late" on the list. If the next slot has room, the seller moves you with one tap. If not, you're booked into the same time one hour later, or you can join the walk-in line. No strike, because you came.
-4. **Didn't come and didn't tell us:** no-show and a strike, as in the spec.
-5. **Members' hour:** if a member misses a members' hour slot, they move to the general slots. The members' hour doesn't carry over.
-6. **The seller can always override:** let someone in, or move them to any slot with room.
-
-**Words, buyer side (draft):** "Running late? Tell us and we'll move you to the next time with space. If you miss your slot without telling us, the door can fit you in later, but it might be an hour."
-
-**Words, seller side (draft):** "Sam R. was booked for 9:15 and has just arrived. 9:30 has 2 spaces. Move Sam to 9:30, or to 10:15."
-
-**Decisions needed:**
-
-- "The next hour": the same time an hour later (my suggestion), or the first slot of the next clock hour?
-- Is a late arrival who still comes strike-free? (My suggestion: yes.)
-- This needs a spec update: booking rules 5–6, and check-in.
+- The spec used to say cancelling less than 2 hours before counted against you. Now any change before the slot ends is fine. If last-minute cancelling becomes a problem, we can bring back a cut-off.
+- Are 3 missed bookings in 90 days and a 30-day pause the right numbers? They're in `app_settings`, so they're easy to change.
 
 ---
 
@@ -164,13 +129,13 @@ Everything in this table is an *assumption*, there to show how the model works.
 
 ---
 
-## 7. Posting the sale elsewhere (Proposal)
+## 7. Posting the sale elsewhere (Decided)
 
 **The need.** Families will still post on Facebook, Marketplace, community groups and group chats. Make it easy, and make every post point back to the listing.
 
 **Already in the spec:** the share kit (graphics and printable signs) and share buttons.
 
-**Proposed:** add **ready-made captions** with a copy button, for each kind of place:
+**Decided (DECISIONS #37):** the six captions are approved; see `docs/brand/share-captions.md`. Originally proposed: **ready-made captions** with a copy button, for each kind of place:
 
 - a community group;
 - their own Facebook or Instagram;
@@ -205,7 +170,7 @@ Page designs are in the app brand page, "Website content".
 
 ## 9. Still waiting on a decision (carried over)
 
-- **Take a number in the app for walk-ins.** It's on the homepage mock. Walk-ins get a number on arrival and wait for it to be called, so nobody needs to camp out at dawn. Not in the spec yet. Yes or no?
+- **Take a number in the app for walk-ins.** It's on the homepage mock and the app brand page (Walk-in number, marked pending). "Join the walk-ins" in Running late works either way. Not in the spec yet. Yes or no?
 - **"Talk to a person" in bereavement mode.** The spec says a button on every seller screen. Proposed: chat by default, with "Ask us to call you" as an option. Yes or no?
 - **Membership pricing on the website.** We read "no prices on the website" as item prices, so membership plans stay on the homepage (DECISIONS #31). Confirm.
 
