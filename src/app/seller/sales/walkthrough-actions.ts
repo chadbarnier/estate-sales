@@ -81,8 +81,8 @@ export async function removeRoom(saleId: string, roomId: string) {
   redirect(roomsPath(saleId));
 }
 
-/** Marks a room done (or "nothing for sale here") and goes to the next room still to do. */
-export async function finishRoom(saleId: string, roomId: string, status: "done" | "nothing_for_sale" | "todo") {
+/** Marks a room done (or reopens it) and goes to the next room still to do. */
+export async function finishRoom(saleId: string, roomId: string, status: "done" | "todo") {
   const { supabase } = await context(saleId, roomId);
   const { data, error } = await supabase
     .from("sale_rooms")
@@ -158,8 +158,8 @@ async function storeItemPhoto(
 }
 
 /**
- * A photo of one thing. Without item_id it starts a new item in the room: a draft standout item,
- * or (kind=keep) a not-for-sale entry. With item_id it adds another photo to that item.
+ * A photo of one thing. Without item_id it starts a new draft standout item in the room.
+ * With item_id it adds another photo to that item.
  */
 export async function uploadItemPhoto(saleId: string, formData: FormData): Promise<ItemResult> {
   const { supabase } = await context(saleId);
@@ -172,7 +172,6 @@ export async function uploadItemPhoto(saleId: string, formData: FormData): Promi
   let created = false;
   if (!isUuid(itemId)) {
     const roomId = String(formData.get("room_id") ?? "");
-    const keep = formData.get("kind") === "keep";
     const { data: count } = await supabase
       .from("items")
       .select("sort")
@@ -184,7 +183,7 @@ export async function uploadItemPhoto(saleId: string, formData: FormData): Promi
       .insert({
         sale_id: saleId,
         room_id: isUuid(roomId) ? roomId : null,
-        status: keep ? "keep" : "draft",
+        status: "draft",
         sort: (count?.[0]?.sort ?? 0) + 1,
       })
       .select("id")
@@ -241,8 +240,7 @@ export async function saveItemDetails(saleId: string, itemId: string, formData: 
     .eq("sale_id", saleId)
     .single();
   if (!current) return { ok: false, message: NOT_EDITABLE };
-  const status =
-    current.status === "keep" || current.status === "sold" ? current.status : title && category ? "for_sale" : "draft";
+  const status = current.status === "sold" ? current.status : title && category ? "for_sale" : "draft";
 
   const { data, error } = await supabase
     .from("items")
@@ -278,56 +276,4 @@ export async function deleteItem(saleId: string, itemId: string, returnTo?: stri
   }
   refresh(saleId);
   if (returnTo?.startsWith(`/seller/sales/${saleId}/`)) redirect(returnTo);
-}
-
-// --- Not for sale (keep items) ------------------------------------------------
-
-/**
- * Adds or updates a not-for-sale entry: `public_label` is what buyers see ("Sewing machine"),
- * `keep_note` is for the family only. An optional photo helps the family know which one.
- */
-export async function saveKeepItem(
-  saleId: string,
-  roomId: string,
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
-  const { supabase } = await context(saleId, roomId);
-  const values = formValues(formData);
-  const itemId = getOne(values, "item_id") ?? "";
-  const label = (getOne(values, "public_label") ?? "").trim();
-  const note = (getOne(values, "keep_note") ?? "").trim();
-  const errors: Record<string, string> = {};
-  if (!label) errors.public_label = "Please say what it is, so buyers know to leave it.";
-  else if (label.length > 60) errors.public_label = "Please keep this under 60 characters.";
-  if (note.length > 200) errors.keep_note = "Please keep this under 200 characters.";
-  if (Object.keys(errors).length) return errorState(errors, values);
-
-  const fields = { title: label, public_label: label, keep_note: note || null, status: "keep" as const };
-  let id = itemId;
-  if (isUuid(itemId)) {
-    const { data, error } = await supabase
-      .from("items")
-      .update(fields)
-      .eq("id", itemId)
-      .eq("sale_id", saleId)
-      .select("id");
-    if (error || !data?.length) return errorState({}, values, error ? SAVE_FAILED : NOT_EDITABLE);
-  } else {
-    const { data, error } = await supabase
-      .from("items")
-      .insert({ ...fields, sale_id: saleId, room_id: roomId })
-      .select("id")
-      .single();
-    if (error || !data) return errorState({}, values, error?.code === "42501" ? NOT_EDITABLE : SAVE_FAILED);
-    id = data.id;
-  }
-
-  const file = formData.get("photo");
-  if (file instanceof File && file.size > 0) {
-    const stored = await storeItemPhoto(supabase, saleId, id, file);
-    if (!stored.ok) return errorState({ photo: stored.message }, values);
-  }
-  refresh(saleId);
-  redirect(`${roomPath(saleId, roomId)}/not-for-sale`);
 }

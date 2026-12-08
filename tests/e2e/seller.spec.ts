@@ -133,8 +133,10 @@ test.describe("seller onboarding and listing", () => {
     await expect(page.getByRole("heading", { name: "Photos that bring people in" })).toBeVisible();
     await page.getByRole("link", { name: "Start with the first room" }).click();
 
-    // Lounge: three wide photos with GPS data, a standout item and something not for sale.
+    // Lounge: the everything-is-for-sale reminder, three wide photos with GPS data and a standout item.
     await expect(page.getByRole("heading", { name: "Lounge", level: 1 })).toBeVisible();
+    await expect(page.getByTestId("all-for-sale-note")).toContainText("Everything in the room is for sale");
+    await expect(page.getByText(/not for sale/i)).toHaveCount(0);
     const photo = async (n: number) => ({ name: `IMG_${n}.jpg`, mimeType: "image/jpeg", buffer: await phonePhoto(n) });
     await page.getByLabel("Wide photo").setInputFiles(await Promise.all([1, 2, 3].map(photo)));
     await expect(page.getByTestId("sale-photo")).toHaveCount(3, { timeout: 30_000 });
@@ -147,22 +149,18 @@ test.describe("seller onboarding and listing", () => {
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByTestId("standout-item")).toContainText("Sideboard");
 
-    await page.getByRole("link", { name: "Yes, some things" }).click();
-    await page.getByLabel("Buyers see").fill("Sewing machine");
-    await page.getByLabel("Note for the family only").fill("Going to Sam");
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.getByTestId("keep-item")).toContainText("For the family: Going to Sam");
-    await expect(page.getByText("Everything in the lounge is for sale except: Sewing machine.")).toBeVisible();
-    await page.getByRole("link", { name: "Back to the lounge" }).click();
     await page.getByRole("button", { name: /^Lounge done · next: Dining room/ }).click();
 
-    // Dining room: two more photos makes five across two rooms. Then pause at the checklist.
+    // Dining room: two more photos makes five across two rooms.
     await expect(page.getByRole("heading", { name: "Dining room", level: 1 })).toBeVisible();
     await page.getByLabel("Wide photo").setInputFiles(await Promise.all([4, 5].map(photo)));
     await expect(page.getByTestId("sale-photo")).toHaveCount(2, { timeout: 30_000 });
     await page.getByRole("button", { name: /^Dining room done/ }).click();
+    // The kitchen isn't part of the sale: leave it out, and it's gone from the checklist.
     await expect(page.getByRole("heading", { name: "Kitchen", level: 1 })).toBeVisible();
-    await page.goto(page.url().replace(/\/rooms\/.*$/, "/edit/rooms"));
+    await page.getByRole("button", { name: "Leave this room out of the sale" }).click();
+    await expect(page).toHaveURL(/\/edit\/rooms$/);
+    await expect(page.getByTestId("room-row").filter({ hasText: "Kitchen" })).toHaveCount(0);
     await expect(page.getByText(/2 of \d+ rooms done · 5 photos so far/)).toBeVisible();
     await page.getByRole("link", { name: "Go on to pricing" }).click();
 
@@ -193,7 +191,6 @@ test.describe("seller onboarding and listing", () => {
     await expect(page.getByText("1 Test Street, Marrickville NSW 2204")).toBeVisible();
     await expect(page.getByText("5 photos across 2 rooms, 1 standout item.")).toBeVisible();
     await expect(page.getByText("Priced, offers welcome.")).toBeVisible();
-    await expect(page.getByText("1 thing is marked not for sale.", { exact: false })).toBeVisible();
     await page.getByRole("button", { name: "Send for review" }).click();
     await expect(page).toHaveURL(/\/seller\?submitted=/);
     await expect(page.getByTestId("seller-sale")).toContainText("Being reviewed");

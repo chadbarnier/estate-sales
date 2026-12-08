@@ -1,10 +1,12 @@
-# Milestone 4 — Room walkthrough, standout items and keep list
+# Milestone 4 — Room walkthrough and standout items
+
+> **8 Dec 2026: the keep list was removed** (decision 79). Everything in the photographed rooms is for sale; kept things are moved out first, and a room that isn't part of the sale is left out. The not-for-sale parts of this plan below are history, not the current design.
 
 Spec sections: "Item catalogue and keep list", "Listing creation" (Photos step, pricing_style, day discounts), "User roles" (seller helper), "Membership tiers and permissions" (catalogue rows), "Data model" (`items`, `item_photos`, `sale_helpers`, `public_items`), "Routes" (`/seller/sales/[id]/helpers`, `/invite/[token]`, `/sales/[slug]/items/[id]`, `/search` items for paid members).
 
 ## Acceptance criteria (from the spec, unchanged)
 
-- [x] Keep items never appear to anyone but the seller and helpers (SQL test 40, Playwright `walkthrough.spec.ts`)
+- [x] ~~Keep items never appear to anyone but the seller and helpers~~ No keep list since decision 79. The same guarantee now covers unfinished draft items and their photos (SQL test 40, Playwright `walkthrough.spec.ts`).
 - [x] Paid vs free catalogue windows are enforced server-side (SQL test 40 to the microsecond; Playwright for the free 48 h window)
 
 ## Status

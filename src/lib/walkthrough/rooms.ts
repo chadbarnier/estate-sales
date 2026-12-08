@@ -88,7 +88,7 @@ export function buildRooms(counts: RoomCounts, extras: readonly string[]): RoomP
   return out.map((r, i) => ({ ...r, sort: (i + 1) * 10 }));
 }
 
-export type RoomStatus = "todo" | "done" | "nothing_for_sale";
+export type RoomStatus = "todo" | "done";
 
 export interface RoomProgressInput {
   id: string;
@@ -111,16 +111,11 @@ export function roomsDone(rooms: readonly { status: string }[]): number {
   return rooms.filter((r) => r.status !== "todo").length;
 }
 
-/**
- * Buyer-facing wording for a room's not-for-sale things. Labels are shown as the seller typed them
- * (no articles added, so "Mum's chair" stays natural).
- */
-export function notForSaleSentence(roomName: string, labels: readonly string[]): string | null {
-  if (labels.length === 0) return null;
-  return `Everything in the ${roomName.toLowerCase()} is for sale except: ${labels.join(", ")}.`;
-}
-
 export const PHOTO_TIPS = [
+  {
+    head: "Everything in the photos is for sale",
+    body: "Move anything the family is keeping out of the room, or into a room you'll lock off, before you start.",
+  },
   { head: "Daylight, lights on", body: "Open the blinds and switch on every light." },
   { head: "Hold the phone sideways", body: "Stand in the doorway or a corner to fit the room in." },
   { head: "One or two wide photos per room", body: "That's enough to list the sale." },

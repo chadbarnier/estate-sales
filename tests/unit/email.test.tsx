@@ -41,7 +41,7 @@ describe("listing review emails", () => {
 });
 
 describe("helper invite email", () => {
-  it.each(["help", "review"] as const)("%s invite has the link, the expiry and a calm tone", async (purpose) => {
+  it("has the link, the expiry and a calm tone", async () => {
     const { HelperInviteEmail } = await import("@/lib/email/templates/helper-invite");
     const text = await render(
       <HelperInviteEmail
@@ -50,7 +50,6 @@ describe("helper invite email", () => {
         saleTitle="Mum's house"
         inviteUrl="https://example.com.au/invite/abc"
         expiresDays={14}
-        purpose={purpose}
       />,
       { plainText: true },
     );

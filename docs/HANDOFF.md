@@ -5,7 +5,7 @@ Paste this into a new chat to continue. Read in this order:
 1. This file, then **`docs/TODO.md`** (the working to-do list and the review of M1–M5).
 2. `CLAUDE.md` (working rules).
 3. `docs/SPEC.md`, the product spec and **source of truth**. Don't edit it; record choices in `DECISIONS.md`.
-4. `docs/DECISIONS.md`: 78 numbered decisions where the spec was silent or the environment forced a choice.
+4. `docs/DECISIONS.md`: 79 numbered decisions where the spec was silent or the environment forced a choice.
 5. `docs/plans/milestone-1.md` to `milestone-5.md`, the plan and status for each finished milestone.
 6. `docs/legal/refund-policy.md` (refund policy draft, waiting for legal review; its numbers are settings).
 
@@ -13,16 +13,16 @@ Branch: `claude/amazing-mayer-v2ti3w` (M5; M4 planning was on `claude/zen-mendel
 
 ## Where things stand (8 Dec 2026)
 
-| Milestone                               | Status                                                                                                      |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| 1. Foundations                          | Done. Criteria ticked in `docs/plans/milestone-1.md`.                                                       |
-| 2. Seller onboarding and listing wizard | Done. Criteria ticked in `docs/plans/milestone-2.md`.                                                       |
-| 3. Discovery                            | Done. Criteria ticked in `docs/plans/milestone-3.md`.                                                       |
-| 4. Catalogue and keep list              | **Done** as a room walkthrough (owner's redirect). See `docs/plans/milestone-4.md`.                         |
-| 5. Memberships (Stripe)                 | **Done** with the test billing provider. See `docs/plans/milestone-5.md`.                                   |
-| 6. Entry queue (booking, door mode)     | **Next.** Not started; show wireframes before building.                                                     |
-| 7. Notifications, share kit, sale day   | Not started.                                                                                                |
-| 8. Admin, privacy and launch readiness  | Not started. Added 8 Dec (decision 77): admin pages, reports, account deletion, privacy pages, rate limits. |
+| Milestone                               | Status                                                                                                                     |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1. Foundations                          | Done. Criteria ticked in `docs/plans/milestone-1.md`.                                                                      |
+| 2. Seller onboarding and listing wizard | Done. Criteria ticked in `docs/plans/milestone-2.md`.                                                                      |
+| 3. Discovery                            | Done. Criteria ticked in `docs/plans/milestone-3.md`.                                                                      |
+| 4. Catalogue and keep list              | **Done** as a room walkthrough (owner's redirect). Keep list removed 8 Dec (decision 79). See `docs/plans/milestone-4.md`. |
+| 5. Memberships (Stripe)                 | **Done** with the test billing provider. See `docs/plans/milestone-5.md`.                                                  |
+| 6. Entry queue (booking, door mode)     | **Next.** Not started; show wireframes before building.                                                                    |
+| 7. Notifications, share kit, sale day   | Not started.                                                                                                               |
+| 8. Admin, privacy and launch readiness  | Not started. Added 8 Dec (decision 77): admin pages, reports, account deletion, privacy pages, rate limits.                |
 
 The spec has 7 milestones. On 8 Dec the owner asked us to place the unassigned work, so there is now an **M8, Admin, privacy and launch readiness** (decision 77): the admin pages (users, sales, reports, partners, settings, metrics), the report button, "Delete my account", privacy and terms pages, data retention and rate limits. Full list in `docs/TODO.md`.
 
@@ -31,7 +31,7 @@ The spec has 7 milestones. On 8 Dec the owner asked us to place the unassigned w
 Verified at the end of M5:
 
 - Lint, typecheck and Prettier.
-- 143 Vitest tests.
+- 142 Vitest tests.
 - Production build.
 - SQL tests on real Supabase (`npm run db:test`), including `50_memberships.sql`. (`db:test:stub` wasn't run this time.)
 - Playwright on the `android` and `desktop` projects: **53 passed, 9 skipped on purpose** (tests that run on one device only).
@@ -44,7 +44,7 @@ The `iphone` (WebKit) project runs in CI only, because the WebKit download is bl
 - Founding period: **6 months** from launch (`founding_period_months = 6`). `founding_until` stays empty until a launch date is set.
 - Item prices: **not required** (matters for M4).
 - Happy with the M3 privacy choices: decisions 30–45, summarised in "Who sees what" below.
-- M4: **room-by-room walkthrough instead of item-by-item listing** (decision 46); 5 photos across 2+ rooms; not-for-sale things have a public label and a private family note; a pricing questionnaire at the end; the item manager is parked. Wireframes and copy approved: https://claude.ai/artifact/RB3HMntPFTcYgCPbpZtruq.
+- M4: **room-by-room walkthrough instead of item-by-item listing** (decision 46); 5 photos across 2+ rooms; **no keep list**: everything in the photographed rooms is for sale (decision 79, 8 Dec); a pricing questionnaire at the end; the item manager is parked. Wireframes and copy approved: https://claude.ai/artifact/RB3HMntPFTcYgCPbpZtruq.
 
 ## Waiting on the owner
 
@@ -184,7 +184,7 @@ E2E_AUTH=1 PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --proj
 
 - **Public**: `/`, `/sales` (list and map, filters; paid members also get standout item results), `/sales/[slug]/items/[itemId]` (members), `/sales/[slug]` (plus `opengraph-image` and `twitter-image`), `/search` (redirects to `/sales?q=`), `/sell`, `/login`, `/signup`, `/sitemap.xml`, `/robots.txt`.
 - **Buyer**: `/me`, `/me/weekend`.
-- **Seller**: `/seller`, `/seller/onboarding/[step]`, `/seller/sales/new`, `/seller/sales/[id]/edit/[step]` (steps include `rooms` and `pricing`), `/seller/sales/[id]/rooms/[roomId]` (plus `/items/[itemId]` and `/not-for-sale`), `/seller/sales/[id]/helpers`, `/invite/[token]`.
+- **Seller**: `/seller`, `/seller/onboarding/[step]`, `/seller/sales/new`, `/seller/sales/[id]/edit/[step]` (steps include `rooms` and `pricing`), `/seller/sales/[id]/rooms/[roomId]` (plus `/items/[itemId]`), `/seller/sales/[id]/helpers`, `/invite/[token]`.
 - **Admin**: `/admin`, `/admin/review`, `/admin/review/[id]`, `/admin/care`.
 - **Membership (M5)**: `/membership`, `/membership/welcome`, `/membership/founding`, `/me/membership/cancelled`, `/me/membership/switch`, `/refunds`, `/billing/test/*` (fake provider only), `/admin/billing`, `/admin/billing/[userId]`, `/admin/promo-codes`.
 - **API**: `/api/stripe/checkout`, `/api/stripe/portal`, `/api/stripe/webhook`, `/api/sales/[id]/cover` (guest blurred cover), `/api/calendar/[id].ics` (members only), plus the auth routes.
@@ -207,10 +207,10 @@ E2E_AUTH=1 PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --proj
 
 ## Milestone 4 in one screen (built)
 
-- **Seller flow**: Basics → Dates → Location → Entry → **Rooms and photos** → **Pricing** → Buyer information → Review. Rooms step: "which rooms?" → photo tips → checklist → each room (wide photos, optional standout items named by tag, "anything not for sale?"). Code: `src/components/wizard/steps/rooms-step.tsx`, `src/app/seller/sales/[id]/rooms/`, `src/app/seller/sales/walkthrough-actions.ts`, `src/lib/walkthrough/` (rooms, tags).
+- **Seller flow**: Basics → Dates → Location → Entry → **Rooms and photos** → **Pricing** → Buyer information → Review. Rooms step: "which rooms?" → photo tips → checklist → each room (reminder that everything in it is for sale, wide photos, optional standout items named by tag, "Leave this room out of the sale" for an empty room). Code: `src/components/wizard/steps/rooms-step.tsx`, `src/app/seller/sales/[id]/rooms/`, `src/app/seller/sales/walkthrough-actions.ts`, `src/lib/walkthrough/` (rooms, tags).
 - **Pricing**: `src/lib/listing/pricing.ts` (styles, suggested discounts, buyer sentences), `pricingSchema`, `savePricing`.
 - **Helpers**: `src/app/seller/sales/helper-actions.ts`; invite tokens are random, emailed, stored only as a sha256 hash. Helpers edit; only the owner submits, withdraws, invites or deletes.
-- **Database**: `supabase/migrations/20261208000000_walkthrough.sql` (`sale_rooms`, `items`, `item_photos`, `sale_helpers`, `public_items`, `public_rooms`, `public_item_photos`, `public_catalogue_summary`, `search_items`, pricing columns). Keep items: only `public_label` is ever exposed.
+- **Database**: `supabase/migrations/20261208000000_walkthrough.sql` (`sale_rooms`, `items`, `item_photos`, `sale_helpers`, `public_items`, `public_rooms`, `public_item_photos`, `public_catalogue_summary`, `search_items`, pricing columns), then `20261211000000_remove_keep_list.sql` (decision 79). Item statuses are `draft`, `for_sale`, `sold`; drafts are never public.
 - **Buyer side**: "Room by room" on the sale page (`src/components/discovery/room-by-room.tsx`), item pages, "Full catalogue" badge (20+), "Standout items listed" filter, "Most standout items" sort.
 - **Parked**: the item-by-item catalogue manager (swipe editor, bulk actions). Sale-day "mark sold" screen is M7 (a button exists on each item page).
 
@@ -252,7 +252,7 @@ Before M6, clear the quick items in `docs/TODO.md` section 1 if the owner agrees
   - A `<form>` inside a `<p>` breaks hydration; use a `<div>`.
   - PostgREST `insert().select().order()` fails ("column does not exist"); sort in JS.
   - Test fixtures' sale highlights ("Teak sideboard") show on the sale page; don't reuse them as item names in leak checks.
-  - When scanning for a keep item, its id is in the URL you request, so it echoes back; scan for the note and photo path.
+  - When scanning for a draft item, its id is in the URL you request, so it echoes back; scan for its title and photo path.
 - **New in M5:**
   - Supabase's ECR/CloudFront image pulls are blocked by the sandbox proxy; the same images on Docker Hub work, so `supabase start` succeeds after pulling from Docker Hub.
   - Stripe SDK (API 2026-11-18): period dates are on subscription **items**; an invoice's subscription is `invoice.parent.subscription_details.subscription`; `billing_cycle_anchor` in update/preview params is `{ type: "now" }`.

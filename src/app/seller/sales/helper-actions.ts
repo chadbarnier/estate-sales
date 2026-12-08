@@ -22,7 +22,7 @@ const HINT_MESSAGES: Record<string, string> = {
 };
 
 /** Creates (or renews) an invite and emails the link. The token is only ever stored hashed. */
-async function invite(saleId: string, email: string, purpose: "help" | "review") {
+async function invite(saleId: string, email: string) {
   const user = await requireUser(helpersPath(saleId));
   const supabase = await createClient();
   const token = randomBytes(32).toString("base64url");
@@ -53,7 +53,6 @@ async function invite(saleId: string, email: string, purpose: "help" | "review")
       saleTitle,
       inviteUrl: `${site.url}/invite/${token}`,
       expiresDays: settings.helperInviteDays,
-      purpose,
     }),
   });
   if (result.status === "failed") {
@@ -69,8 +68,7 @@ export async function inviteHelper(saleId: string, _prev: FormState, formData: F
   const values = formValues(formData);
   const parsed = emailSchema.safeParse(getOne(values, "email") ?? "");
   if (!parsed.success) return errorState({ email: parsed.error.issues[0]!.message }, values);
-  const purpose = getOne(values, "purpose") === "review" ? "review" : "help";
-  const r = await invite(saleId, parsed.data, purpose);
+  const r = await invite(saleId, parsed.data);
   if (!r.ok) return errorState({ email: r.message }, values);
   revalidatePath(helpersPath(saleId));
   redirect(`${helpersPath(saleId)}?sent=1`);
@@ -78,7 +76,7 @@ export async function inviteHelper(saleId: string, _prev: FormState, formData: F
 
 export async function resendInvite(saleId: string, email: string) {
   if (!isUuid(saleId)) redirect("/seller");
-  const r = await invite(saleId, email, "help");
+  const r = await invite(saleId, email);
   revalidatePath(helpersPath(saleId));
   redirect(`${helpersPath(saleId)}?${r.ok ? "sent=1" : "error=1"}`);
 }

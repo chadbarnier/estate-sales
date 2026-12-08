@@ -241,14 +241,14 @@ isOneToOne: false
                   ]
                 },"items": {
                   Row: {
-                    "category": string | null,"condition": string | null,"created_at": string,"created_by": string | null,"description": string | null,"dimensions": string | null,"id": string,"keep_note": string | null,"make_offer": boolean,"price_cents": number | null,"public_label": string | null,"published_at": string | null,"room_id": string | null,"sale_id": string,"search_tsv": unknown,"sort": number,"status": string,"tag": string | null,"title": string | null,"updated_at": string
+                    "category": string | null,"condition": string | null,"created_at": string,"created_by": string | null,"description": string | null,"dimensions": string | null,"id": string,"make_offer": boolean,"price_cents": number | null,"published_at": string | null,"room_id": string | null,"sale_id": string,"search_tsv": unknown,"sort": number,"status": string,"tag": string | null,"title": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category"?: string | null,"condition"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"dimensions"?: string | null,"id"?: string,"keep_note"?: string | null,"make_offer"?: boolean,"price_cents"?: number | null,"public_label"?: string | null,"published_at"?: string | null,"room_id"?: string | null,"sale_id": string,"search_tsv"?: never,"sort"?: number,"status"?: string,"tag"?: string | null,"title"?: string | null,"updated_at"?: string
+                    "category"?: string | null,"condition"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"dimensions"?: string | null,"id"?: string,"make_offer"?: boolean,"price_cents"?: number | null,"published_at"?: string | null,"room_id"?: string | null,"sale_id": string,"search_tsv"?: never,"sort"?: number,"status"?: string,"tag"?: string | null,"title"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "category"?: string | null,"condition"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"dimensions"?: string | null,"id"?: string,"keep_note"?: string | null,"make_offer"?: boolean,"price_cents"?: number | null,"public_label"?: string | null,"published_at"?: string | null,"room_id"?: string | null,"sale_id"?: string,"search_tsv"?: never,"sort"?: number,"status"?: string,"tag"?: string | null,"title"?: string | null,"updated_at"?: string
+                    "category"?: string | null,"condition"?: string | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"dimensions"?: string | null,"id"?: string,"make_offer"?: boolean,"price_cents"?: number | null,"published_at"?: string | null,"room_id"?: string | null,"sale_id"?: string,"search_tsv"?: never,"sort"?: number,"status"?: string,"tag"?: string | null,"title"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -819,7 +819,7 @@ isOneToOne: false
                            },
 "public_rooms":
 { Args: { "p_sale_id": string }; Returns: {
-              "id": string,"kind": string,"name": string,"not_for_sale": (string)[],"photo_count": number,"sort": number
+              "id": string,"kind": string,"name": string,"photo_count": number,"sort": number
             }[]
                            },
 "public_sale_photos":

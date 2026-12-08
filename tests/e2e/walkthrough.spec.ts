@@ -33,28 +33,28 @@ test.describe("room walkthrough", () => {
     await deleteUsers(users);
   });
 
-  // Acceptance (M4): keep items never appear to anyone but the seller and helpers.
-  test("not-for-sale notes and photos never reach guests or other members", async ({
+  // Acceptance (M4) was "keep items never appear to anyone but the seller and helpers". There is no keep list
+  // any more (decision 79); the same guarantee now covers unfinished draft items and their photos.
+  test("unfinished items and their photos never reach guests or other members", async ({
     page,
     browser,
     playwright,
   }, testInfo) => {
     test.skip(testInfo.project.name !== "desktop", "server responses are the same on every device");
     const t = token();
-    const sellerId = await newSeller(`keep-${t}`);
+    const sellerId = await newSeller(`draft-${t}`);
     users.push(sellerId);
     // Opens in 24 h: inside the free members' 48 h window, so standout items show and the page is "full".
     const sale = await makePublishedSale(sellerId, {
-      title: `Keepcheck ${t} house`,
+      title: `Draftcheck ${t} house`,
       street: `3 Wombat${t} Road`,
       opensInMs: 24 * HOUR,
     });
     sales.push(sale.id);
-    const note = `Going to Aunty Rose ${t}`;
-    const label = `Sewing machine ${t}`;
-    const w = await addWalkthrough(sale.id, { label, note });
-    // The keep item's id is in the URLs we ask for, so it isn't a secret here; its note and photo are.
-    const secrets = [note, w.keepPhotoPath];
+    const draftTitle = `Sewing machine ${t}`;
+    const w = await addWalkthrough(sale.id, draftTitle);
+    // The draft's id is in the URLs we ask for, so it isn't a secret here; its title and photo are.
+    const secrets = [draftTitle, w.draftPhotoPath];
 
     const scan = (body: string, where: string) => {
       for (const s of secrets) expect(body, `${where} contains "${s}"`).not.toContain(s);
@@ -62,16 +62,16 @@ test.describe("room walkthrough", () => {
     const paths = [
       `/sales/${sale.slug}`,
       `/sales/${sale.slug}/items/${w.itemId}`,
-      `/sales/${sale.slug}/items/${w.keepId}`,
+      `/sales/${sale.slug}/items/${w.draftId}`,
     ];
 
-    // A signed-in member who isn't family: sees the public label and the standout item, never the note.
-    const memberEmail = uniqueEmail(`keep-member-${t}`);
+    // A signed-in member who isn't family: sees the standout item, never the draft.
+    const memberEmail = uniqueEmail(`draft-member-${t}`);
     const memberContext = await browser.newContext();
     const member = await memberContext.newPage();
     users.push(await signInAs(member, memberEmail, `/sales/${sale.slug}`));
     const lounge = member.getByTestId("public-room").filter({ hasText: "Lounge" });
-    await expect(lounge).toContainText(`Everything in the lounge is for sale except: ${label}.`);
+    await expect(lounge).toContainText("Everything here is for sale.");
     await expect(lounge.getByTestId("public-item")).toContainText("Rosewood bureau");
     for (const path of paths) {
       for (const headers of [{}, { RSC: "1" }] as Record<string, string>[]) {
@@ -79,10 +79,10 @@ test.describe("room walkthrough", () => {
         scan(await res.text(), `${path} as member${"RSC" in headers ? " (RSC)" : ""}`);
       }
     }
-    expect((await member.request.get(`/sales/${sale.slug}/items/${w.keepId}`)).status()).toBe(404);
+    expect((await member.request.get(`/sales/${sale.slug}/items/${w.draftId}`)).status()).toBe(404);
     await memberContext.close();
 
-    // Guests: the label is public, the note and photos are not. Items are members-only.
+    // Guests: items are members-only, and drafts are never public.
     const guest = await playwright.request.newContext({ baseURL: testInfo.project.use.baseURL });
     for (const path of paths) {
       for (const headers of [{}, { RSC: "1" }] as Record<string, string>[]) {
@@ -91,7 +91,7 @@ test.describe("room walkthrough", () => {
       }
     }
     await page.goto(`/sales/${sale.slug}`);
-    await expect(page.getByTestId("public-room").filter({ hasText: "Lounge" })).toContainText(label);
+    await expect(page.getByTestId("public-room").filter({ hasText: "Lounge" })).toBeVisible();
     await expect(page.getByTestId("public-item")).toHaveCount(0);
     await expect(page.getByTestId("catalogue-locked")).toContainText("1 standout item");
 
@@ -112,17 +112,14 @@ test.describe("room walkthrough", () => {
         api.get(`/rest/v1/sale_helpers?select=*`),
         api.get(`/rest/v1/public_items?select=*&sale_id=eq.${sale.id}`),
         api.post(`/rest/v1/rpc/public_rooms`, { data: { p_sale_id: sale.id } }),
-        api.post(`/rest/v1/rpc/public_item_photos`, { data: { p_item_id: w.keepId } }),
+        api.post(`/rest/v1/rpc/public_item_photos`, { data: { p_item_id: w.draftId } }),
         api.post(`/rest/v1/rpc/public_catalogue_summary`, { data: { p_sale_id: sale.id } }),
-        api.post(`/rest/v1/rpc/search_items`, { data: { p_q: label } }),
+        api.post(`/rest/v1/rpc/search_items`, { data: { p_q: draftTitle } }),
       ];
       for (const res of await Promise.all(calls)) scan(await res.text(), `${res.url()} as ${who}`);
-      // The keep photo itself can't be fetched from the private bucket.
-      const file = await api.get(`/storage/v1/object/sale-photos/${w.keepPhotoPath}.jpg`);
-      expect(file.status(), `keep photo as ${who}`).toBeGreaterThanOrEqual(400);
-      // The label is the one thing that's public.
-      const rooms = await (await api.post(`/rest/v1/rpc/public_rooms`, { data: { p_sale_id: sale.id } })).json();
-      expect(rooms[0].not_for_sale).toEqual([label]);
+      // The draft's photo itself can't be fetched from the private bucket.
+      const file = await api.get(`/storage/v1/object/sale-photos/${w.draftPhotoPath}.jpg`);
+      expect(file.status(), `draft photo as ${who}`).toBeGreaterThanOrEqual(400);
       await api.dispose();
     }
   });
@@ -146,8 +143,8 @@ test.describe("room walkthrough", () => {
       opensInMs: 48 * HOUR - 10 * MINUTE,
     });
     sales.push(before.id, after.id);
-    await addWalkthrough(before.id, { label: "Piano", note: "Keep" });
-    await addWalkthrough(after.id, { label: "Piano", note: "Keep" });
+    await addWalkthrough(before.id, "Piano");
+    await addWalkthrough(after.id, "Piano");
 
     users.push(await signInAs(page, uniqueEmail(`window-free-${t}`), `/sales/${before.slug}`));
     await expect(page.getByTestId("catalogue-locked")).toContainText("You'll see the standout items from");

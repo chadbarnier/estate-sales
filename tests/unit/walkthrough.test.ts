@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRooms, nextRoom, notForSaleSentence, PHOTO_TIPS, roomsDone, ROOM_KINDS } from "@/lib/walkthrough/rooms";
+import { buildRooms, nextRoom, PHOTO_TIPS, roomsDone, ROOM_KINDS } from "@/lib/walkthrough/rooms";
 import { defaultCategoryForRoom, findTag, tagsForRoom, TAGS } from "@/lib/walkthrough/tags";
 import { CATEGORIES } from "@/lib/listing/options";
 import { dollars, PRICING_STYLES, pricingSummary, suggestDiscounts, type PricingInput } from "@/lib/listing/pricing";
@@ -34,7 +34,7 @@ describe("room checklist", () => {
     const rooms = [
       { id: "a", status: "done", sort: 10 },
       { id: "b", status: "todo", sort: 20 },
-      { id: "c", status: "nothing_for_sale", sort: 30 },
+      { id: "c", status: "done", sort: 30 },
       { id: "d", status: "todo", sort: 40 },
     ];
     expect(nextRoom(rooms)?.id).toBe("b");
@@ -44,11 +44,9 @@ describe("room checklist", () => {
     expect(roomsDone(rooms)).toBe(2);
   });
 
-  it("writes the buyer's not-for-sale sentence", () => {
-    expect(notForSaleSentence("Lounge", ["Sewing machine", "Piano"])).toBe(
-      "Everything in the lounge is for sale except: Sewing machine, Piano.",
-    );
-    expect(notForSaleSentence("Lounge", [])).toBeNull();
+  it("tells the seller first that everything photographed is for sale", () => {
+    expect(PHOTO_TIPS[0].head).toBe("Everything in the photos is for sale");
+    expect(PHOTO_TIPS.map((t) => `${t.head} ${t.body}`).join(" ")).not.toMatch(/not for sale/i);
   });
 });
 
@@ -188,7 +186,6 @@ describe("walkthrough copy tone", () => {
     const texts = [
       ...PHOTO_TIPS.flatMap((t) => [t.head, t.body]),
       ...PRICING_STYLES.flatMap((s) => [s.label, s.hint]),
-      notForSaleSentence("Lounge", ["Piano"])!,
       helperInviteSubject("Jane", "Mum's house"),
     ];
     for (const text of texts) for (const p of URGENCY_PATTERNS) expect(text, text).not.toMatch(p);

@@ -18,7 +18,7 @@ export default async function ItemPage({ params }: PageProps<"/seller/sales/[id]
   if (!isUuid(roomId) || !isUuid(itemId)) notFound();
   const { sale, rooms, items } = await getFamilySale(id);
   const room = rooms.find((r) => r.id === roomId);
-  const item = items.find((i) => i.id === itemId && i.status !== "keep");
+  const item = items.find((i) => i.id === itemId);
   if (!room || !item) notFound();
 
   const supabase = await createClient();

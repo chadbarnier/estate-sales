@@ -24,7 +24,7 @@ All ten acceptance criteria for M1–M5 have passing tests locally (SQL, Vitest 
 
 Small items that belong to finished milestones:
 
-- [ ] **[build] Care move checklist item "items going with them"** (spec, seller modes table). The care-move date suggestion is built; this checklist line isn't. Small: add it to the care-move version of the rooms/not-for-sale guidance.
+- [ ] **[build] Care move reminder: "items going with them"** (spec, seller modes table). Since decision 79 this is a reminder, not a list: in care-move mode, the photo tips should say to set aside the things going with them to the new home before photographing. Small copy change in `src/lib/walkthrough/rooms.ts` (`PHOTO_TIPS`) by seller mode.
 - [ ] **[build] Status page link in the footer** (spec NFR "Availability"). Add a setting or env var for the URL (Vercel and Supabase status pages, or our own later).
 - [ ] **[owner] SMS**: mobile verification at onboarding and helper invites by mobile wait for the Twilio go-ahead (paid). Until then `NEXT_PUBLIC_SMS_VERIFY=false` and helpers are invited by email only.
 - [ ] **[owner] Apple sign-in**: reserved behind `NEXT_PUBLIC_AUTH_APPLE`, not built (decision 10). Needs an Apple developer account (paid). Decide whether it's needed for launch.
@@ -38,6 +38,7 @@ Parked or changed on purpose (not gaps, listed so nobody re-opens them by accide
 - Promo codes are our own table, not Stripe coupons (decision 67; owner OK for now).
 - Prices show no GST wording until GST registration (decision 61).
 - Plan changes: monthly → yearly only (decision 64).
+- **No keep list**: everything in the photographed rooms is for sale; kept things are moved out first (owner, decision 79).
 
 ### 3. Already assigned to later milestones
 

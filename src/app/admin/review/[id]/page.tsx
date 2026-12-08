@@ -17,7 +17,6 @@ import {
 } from "@/lib/listing/options";
 import { displayDate, displayDateTime, displayTime } from "@/lib/time";
 import { pricingSummary } from "@/lib/listing/pricing";
-import { notForSaleSentence } from "@/lib/walkthrough/rooms";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -51,7 +50,7 @@ export default async function ReviewSalePage({ params }: PageProps<"/admin/revie
     getSettings(),
     supabase.from("sale_rooms").select("id, name, status").eq("sale_id", id).order("sort"),
     // Only what buyers would see: never the family's private notes.
-    supabase.from("items").select("id, room_id, status, title, public_label").eq("sale_id", id),
+    supabase.from("items").select("id, room_id, status, title").eq("sale_id", id),
   ]);
   if (!sale) notFound();
 
@@ -150,13 +149,7 @@ export default async function ReviewSalePage({ params }: PageProps<"/admin/revie
             {(rooms ?? [])
               .map((r) => {
                 const n = (photos ?? []).filter((p) => p.room_id === r.id).length;
-                const keep = notForSaleSentence(
-                  r.name,
-                  (items ?? [])
-                    .filter((i) => i.room_id === r.id && i.status === "keep")
-                    .map((i) => i.public_label ?? ""),
-                );
-                return `${r.name}: ${r.status === "nothing_for_sale" ? "nothing for sale" : `${n} photos`}${keep ? `. ${keep}` : ""}`;
+                return `${r.name}: ${n} photos`;
               })
               .join("\n")}
           </Row>

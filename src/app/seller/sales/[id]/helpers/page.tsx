@@ -3,7 +3,7 @@ import { ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/layout/page-shell";
 import { StepForm } from "@/components/forms/step-form";
-import { ChoiceField, TextField } from "@/components/forms/fields";
+import { TextField } from "@/components/forms/fields";
 import { FormActions } from "@/components/forms/form-actions";
 import { inviteHelper, leaveSale, removeHelper, resendInvite } from "@/app/seller/sales/helper-actions";
 import { requireUser } from "@/lib/auth";
@@ -11,14 +11,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getFamilySale } from "@/lib/seller/data";
 import { displayDateTime } from "@/lib/time";
 
-const PURPOSES = [
-  { value: "help", label: "Help set up the sale", hint: "Photos, naming things, what's not for sale." },
-  { value: "review", label: "Look it over", hint: "Check the rooms and say what they'd like kept." },
-];
-
 export default async function HelpersPage({ params, searchParams }: PageProps<"/seller/sales/[id]/helpers">) {
   const { id } = await params;
-  const { sent, error, purpose } = await searchParams;
+  const { sent, error } = await searchParams;
   await requireUser(`/seller/sales/${id}/helpers`);
   const { sale, family } = await getFamilySale(id);
   const back = (
@@ -116,12 +111,6 @@ export default async function HelpersPage({ params, searchParams }: PageProps<"/
       <StepForm action={inviteHelper.bind(null, id)}>
         <h2 className="text-lg font-semibold">Invite someone</h2>
         <TextField name="email" label="Their email address" type="email" autoComplete="off" maxLength={254} />
-        <ChoiceField
-          name="purpose"
-          label="What would you like them to do?"
-          options={PURPOSES}
-          saved={purpose === "review" ? "review" : "help"}
-        />
         <FormActions primary="Send invite" showSecondary={false} />
       </StepForm>
     </PageShell>

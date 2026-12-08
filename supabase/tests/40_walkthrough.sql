@@ -1,4 +1,4 @@
--- Milestone 4: helpers, rooms, items, keep list and catalogue windows.
+-- Milestone 4: helpers, rooms, items and catalogue windows. (No keep list since decision 79.)
 -- now() is fixed for the whole transaction, so window boundaries are tested to the microsecond.
 \set ON_ERROR_STOP 1
 begin;
@@ -45,32 +45,30 @@ begin
     ('40000000-0000-0000-0000-00000000a001', '40000000-0000-0000-0000-000000000001', 'living', 'Lounge', 1),
     ('40000000-0000-0000-0000-00000000a002', '40000000-0000-0000-0000-000000000001', 'kitchen', 'Kitchen', 2),
     ('40000000-0000-0000-0000-00000000a003', '40000000-0000-0000-0000-000000000001', 'laundry', 'Laundry', 3);
-  update public.sale_rooms set status = 'nothing_for_sale' where id = '40000000-0000-0000-0000-00000000a003';
   insert into public.sale_photos (sale_id, storage_path, width, height, room_id) values
     ('40000000-0000-0000-0000-000000000001', 'w/lounge-1.jpg', 1600, 1200, '40000000-0000-0000-0000-00000000a001'),
-    ('40000000-0000-0000-0000-000000000001', 'w/kitchen-1.jpg', 1600, 1200, '40000000-0000-0000-0000-00000000a002'),
-    ('40000000-0000-0000-0000-000000000001', 'w/laundry-1.jpg', 1600, 1200, '40000000-0000-0000-0000-00000000a003');
+    ('40000000-0000-0000-0000-000000000001', 'w/kitchen-1.jpg', 1600, 1200, '40000000-0000-0000-0000-00000000a002');
 
   -- Items on W. i6 is "published" a second from now, so no one may see it yet.
-  insert into public.items (id, sale_id, room_id, title, category, status, keep_note, public_label, published_at, price_cents) values
+  insert into public.items (id, sale_id, room_id, title, category, status, published_at, price_cents) values
     ('40000000-0000-0000-0000-0000000001a1', '40000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-00000000a001',
-     'Teak sideboard', 'furniture', 'for_sale', null, null, null, 45000),
+     'Teak sideboard', 'furniture', 'for_sale', null, 45000),
     ('40000000-0000-0000-0000-0000000001a2', '40000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-00000000a001',
-     'Mum''s sewing box', 'sewing_craft', 'keep', 'Sarah wants this', 'Sewing machine', null, null),
+     'Mum''s sewing box', 'sewing_craft', 'draft', null, null),
     ('40000000-0000-0000-0000-0000000001a3', '40000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-00000000a001',
-     'Secret draft lamp', 'furniture', 'draft', null, null, null, null),
+     'Secret draft lamp', 'furniture', 'draft', null, null),
     ('40000000-0000-0000-0000-0000000001a4', '40000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-00000000a002',
-     'Photo-less mixer', 'kitchenware', 'for_sale', null, null, null, null),
+     'Photo-less mixer', 'kitchenware', 'for_sale', null, null),
     ('40000000-0000-0000-0000-0000000001a5', '40000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-00000000a002',
-     'Crystal decanter', 'china_glass', 'sold', null, null, null, 3500),
+     'Crystal decanter', 'china_glass', 'sold', null, 3500),
     ('40000000-0000-0000-0000-0000000001a6', '40000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-00000000a002',
-     'Future toaster', 'kitchenware', 'for_sale', null, null, now() + interval '1 second', null),
+     'Future toaster', 'kitchenware', 'for_sale', now() + interval '1 second', null),
     ('40000000-0000-0000-0000-0000000002a1', '40000000-0000-0000-0000-000000000002', null,
-     'Vinyl collection', 'vinyl_music', 'for_sale', null, null, null, null),
+     'Vinyl collection', 'vinyl_music', 'for_sale', null, null),
     ('40000000-0000-0000-0000-0000000003a1', '40000000-0000-0000-0000-000000000003', null,
-     'Ride-on mower', 'garden', 'for_sale', null, null, null, null),
+     'Ride-on mower', 'garden', 'for_sale', null, null),
     ('40000000-0000-0000-0000-0000000004a1', '40000000-0000-0000-0000-000000000004', null,
-     'Bench vice', 'tools_workshop', 'for_sale', null, null, null, null);
+     'Bench vice', 'tools_workshop', 'for_sale', null, null);
 
   insert into public.item_photos (item_id, storage_path, thumb_path, width, height)
   select id, 'items/' || id || '.jpg', 'items/' || id || '-t.jpg', 1600, 1200
@@ -116,10 +114,11 @@ begin
   exception when invalid_parameter_value then null;
   end;
 
-  update public.items set status = 'keep', public_label = '  Armchair  ' where id = it.id returning * into it;
-  assert it.public_label = 'Armchair', 'public label trimmed';
-  update public.items set status = 'for_sale' where id = it.id returning * into it;
-  assert it.public_label is null, 'public label only on keep items';
+  begin
+    update public.items set status = 'keep' where id = it.id;
+    raise exception 'expected failure';
+  exception when check_violation then null;
+  end;
   delete from public.items where id = it.id;
 
   begin
@@ -150,23 +149,21 @@ begin
   assert (select count(*) from public.public_item_photos('40000000-0000-0000-0000-0000000001a1')) = 0, 'guests get no item photos';
   assert (select count(*) from public.search_items('sideboard')) = 0, 'guests cannot search items';
   assert (select item_count from public.public_sales where id = '40000000-0000-0000-0000-000000000001') = 2,
-    'count: sideboard and decanter (not keep, draft, photo-less or future)';
+    'count: sideboard and decanter (not drafts, photo-less or future)';
   assert (select jsonb_object_agg(category, item_count) from public.public_catalogue_summary('40000000-0000-0000-0000-000000000001'))
     = '{"furniture":1,"china_glass":1}'::jsonb, 'category totals';
   assert (select item_count from public.public_sales where id = '40000000-0000-0000-0000-000000000004') = 0,
     'no count before the paid window';
   assert (select array_agg(name order by sort) from public.public_rooms('40000000-0000-0000-0000-000000000001'))
-    = array['Lounge', 'Kitchen'], 'rooms with photos; not the nothing-for-sale room';
-  assert (select not_for_sale from public.public_rooms('40000000-0000-0000-0000-000000000001') where name = 'Lounge')
-    = array['Sewing machine'], 'public label shown';
+    = array['Lounge', 'Kitchen'], 'only rooms with photos';
   assert (select count(*) from public.public_rooms('40000000-0000-0000-0000-000000000005')) = 0, 'draft rooms hidden';
 
   blob := concat_ws(' ',
     (select json_agg(r)::text from public.public_rooms('40000000-0000-0000-0000-000000000001') r),
     (select json_agg(r)::text from public.public_catalogue_summary('40000000-0000-0000-0000-000000000001') r),
     (select json_agg(r)::text from public.public_sales r where id = '40000000-0000-0000-0000-000000000001'));
-  assert blob not ilike '%Sarah%' and blob not ilike '%sewing box%' and blob not ilike '%Secret draft%',
-    'keep notes, keep titles and drafts never leak';
+  assert blob not ilike '%sewing box%' and blob not ilike '%Secret draft%',
+    'drafts never leak';
   assert (select count(*) from public.items) = 0 and (select count(*) from public.sale_rooms) = 0
     and (select count(*) from public.item_photos) = 0 and (select count(*) from public.sale_helpers) = 0,
     'tables closed to guests';
@@ -187,11 +184,11 @@ begin
   assert (select sold from public.public_items where title = 'Crystal decanter'), 'sold flag';
   assert (select count(*) from public.public_item_photos('40000000-0000-0000-0000-0000000001a1')) = 1, 'photos of visible items';
   assert (select count(*) from public.public_item_photos('40000000-0000-0000-0000-0000000002a1')) = 0, 'no photos before window';
-  assert (select count(*) from public.public_item_photos('40000000-0000-0000-0000-0000000001a2')) = 0, 'never keep photos';
+  assert (select count(*) from public.public_item_photos('40000000-0000-0000-0000-0000000001a2')) = 0, 'never draft photos';
   assert (select count(*) from public.search_items('sideboard')) = 0, 'item search is for paid members';
   assert (select count(*) from public.items) = 0, 'other users cannot read items';
   blob := (select json_agg(r)::text from public.public_items r);
-  assert blob not ilike '%Sarah%' and blob not ilike '%sewing%', 'no keep data';
+  assert blob not ilike '%sewing%' and blob not ilike '%Secret draft%', 'no draft data';
   raise notice 'ok - free members: from opening − 48 h';
 end $$;
 reset role;
@@ -208,7 +205,7 @@ begin
     'paid: from publish, at most 7 days before (U exactly at 7 days, not T at 7 days + 1 ms, not the future item)';
   assert (select array_agg(item_id) from public.search_items('sideboard')) = array['40000000-0000-0000-0000-0000000001a1'::uuid],
     'paid item search';
-  assert (select count(*) from public.search_items('sewing')) = 0, 'keep items are not searchable';
+  assert (select count(*) from public.search_items('sewing')) = 0, 'drafts are not searchable (sewing box)';
   assert (select count(*) from public.search_items('decanter')) = 0, 'sold items are not in search';
   assert (select count(*) from public.search_items('secret draft')) = 0, 'drafts are not searchable';
   assert (select array_agg(sale_id) from public.search_sales(p_has_items => true, p_sort => 'most_items'))
@@ -292,9 +289,8 @@ begin
   end;
   insert into public.sale_rooms (sale_id, kind, name) values ('40000000-0000-0000-0000-000000000001', 'garage', 'Garage');
   insert into public.items (sale_id, title, category, status) values ('40000000-0000-0000-0000-000000000001', 'Toolbox', 'tools_workshop', 'for_sale');
-  select count(*) into n from public.items where sale_id = '40000000-0000-0000-0000-000000000001' and status = 'keep';
-  assert n = 1, 'helpers see the keep list';
-  assert (select keep_note from public.items where id = '40000000-0000-0000-0000-0000000001a2') = 'Sarah wants this', 'and its notes';
+  select count(*) into n from public.items where sale_id = '40000000-0000-0000-0000-000000000001' and status = 'draft';
+  assert n = 2, 'helpers see the drafts';
   assert (select count(*) from public.sale_helpers where sale_id = '40000000-0000-0000-0000-000000000001') = 2, 'helpers see helpers';
 
   delete from public.sales where id = '40000000-0000-0000-0000-000000000005';

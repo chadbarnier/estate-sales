@@ -11,7 +11,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { signedPhotoUrls } from "@/lib/photos/storage";
 import { getFamilySale, isEditable, isUuid } from "@/lib/seller/data";
-import { nextRoom, notForSaleSentence } from "@/lib/walkthrough/rooms";
+import { nextRoom } from "@/lib/walkthrough/rooms";
 
 export default async function RoomPage({ params }: PageProps<"/seller/sales/[id]/rooms/[roomId]">) {
   const { id, roomId } = await params;
@@ -24,8 +24,7 @@ export default async function RoomPage({ params }: PageProps<"/seller/sales/[id]
   const editable = isEditable(sale.status);
   const base = `/seller/sales/${id}`;
   const roomPhotos = photos.filter((p) => p.room_id === roomId);
-  const standouts = items.filter((i) => i.room_id === roomId && i.status !== "keep");
-  const keeps = items.filter((i) => i.room_id === roomId && i.status === "keep");
+  const standouts = items.filter((i) => i.room_id === roomId);
   const next = nextRoom(rooms, roomId);
 
   const supabase = await createClient();
@@ -44,11 +43,6 @@ export default async function RoomPage({ params }: PageProps<"/seller/sales/[id]
   const urls = await signedPhotoUrls([...roomPhotos.map((p) => p.storage_path), ...firstThumb.values()]);
   const coverId = sale.cover_photo_id ?? photos[0]?.id ?? null;
 
-  const sentence = notForSaleSentence(
-    room.name,
-    keeps.map((k) => k.public_label ?? ""),
-  );
-
   return (
     <PageShell className="flex max-w-3xl flex-col gap-6">
       <div className="flex flex-col gap-2">
@@ -59,9 +53,9 @@ export default async function RoomPage({ params }: PageProps<"/seller/sales/[id]
           <ChevronLeft aria-hidden className="size-5" /> All rooms
         </Link>
         <h1 className="text-2xl font-semibold tracking-tight">{room.name}</h1>
-        {room.status !== "todo" && (
+        {room.status === "done" && (
           <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
-            {room.status === "done" ? "Marked done." : "Marked as nothing for sale."}{" "}
+            Marked done.{" "}
             {editable && (
               <form action={finishRoom.bind(null, id, roomId, "todo")}>
                 <button type="submit" className="min-h-11 text-primary underline underline-offset-4">
@@ -81,6 +75,9 @@ export default async function RoomPage({ params }: PageProps<"/seller/sales/[id]
           {roomPhotos.length === 0
             ? "One or two wide photos. Tip: stand in the doorway, phone sideways."
             : `${roomPhotos.length} ${roomPhotos.length === 1 ? "photo" : "photos"}. Tip: stand in the doorway, phone sideways.`}
+        </p>
+        <p className="text-muted-foreground" data-testid="all-for-sale-note">
+          Everything in the room is for sale, so move out anything the family is keeping before you take photos.
         </p>
         <PhotoManager
           saleId={id}
@@ -139,29 +136,6 @@ export default async function RoomPage({ params }: PageProps<"/seller/sales/[id]
         {editable && <ItemPhotoButton saleId={id} roomId={roomId} label="Item photo" />}
       </section>
 
-      <section className="flex flex-col gap-3" aria-labelledby="keep">
-        <h2 id="keep" className="text-lg font-semibold">
-          3. Is anything in here not for sale?
-        </h2>
-        {sentence ? (
-          <p className="rounded-lg bg-muted p-3">
-            <span className="block text-sm text-muted-foreground">Buyers will see</span>
-            {sentence}
-          </p>
-        ) : (
-          <p className="text-muted-foreground">
-            If you don&apos;t add anything, buyers will see that it&apos;s all for sale.
-          </p>
-        )}
-        {editable && (
-          <Button asChild variant="outline" className="self-start">
-            <Link href={`${base}/rooms/${roomId}/not-for-sale`}>
-              {keeps.length ? "Change what's not for sale" : "Yes, some things"}
-            </Link>
-          </Button>
-        )}
-      </section>
-
       {editable && (
         <div className="flex flex-col gap-3 border-t pt-6">
           <form action={finishRoom.bind(null, id, roomId, "done")}>
@@ -170,9 +144,9 @@ export default async function RoomPage({ params }: PageProps<"/seller/sales/[id]
             </Button>
           </form>
           {roomPhotos.length === 0 && standouts.length === 0 && (
-            <form action={finishRoom.bind(null, id, roomId, "nothing_for_sale")}>
+            <form action={removeRoom.bind(null, id, roomId)}>
               <Button type="submit" variant="outline" className="w-full">
-                Nothing for sale in this room
+                Leave this room out of the sale
               </Button>
             </form>
           )}

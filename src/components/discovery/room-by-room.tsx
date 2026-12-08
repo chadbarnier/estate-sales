@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { notForSaleSentence } from "@/lib/walkthrough/rooms";
 import { itemPrice } from "@/lib/discovery/catalogue-window";
 import { labelFor, CATEGORIES } from "@/lib/listing/options";
 import type { PublicItem, PublicRoom } from "@/lib/discovery/catalogue";
@@ -63,7 +62,6 @@ export function RoomByRoom({
       {rooms.map((room) => {
         const roomPhotos = photos.filter((p) => p.roomId === room.id);
         const roomItems = items.filter((i) => i.room_id === room.id);
-        const sentence = notForSaleSentence(room.name, room.not_for_sale);
         return (
           <div key={room.id} className="flex flex-col gap-2 border-t pt-4" data-testid="public-room">
             <h3 className="font-semibold">
@@ -91,7 +89,7 @@ export function RoomByRoom({
                 ))}
               </ul>
             )}
-            {sentence ? <p>{sentence}</p> : <p className="text-muted-foreground">Everything here is for sale.</p>}
+            <p className="text-muted-foreground">Everything here is for sale.</p>
             {roomItems.length > 0 && (
               <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {roomItems.map((item) => (

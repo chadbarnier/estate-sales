@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2, ChevronRight, Circle, MinusCircle } from "lucide-react";
+import { CheckCircle2, ChevronRight, Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/select";
@@ -86,19 +86,14 @@ async function RoomsStepInner({ data, mode, tips }: StepProps & { tips: boolean 
       <ul className="flex flex-col divide-y rounded-lg border">
         {rooms.map((r) => {
           const roomPhotos = photos.filter((p) => p.room_id === r.id).length;
-          const standouts = items.filter((i) => i.room_id === r.id && i.status !== "keep").length;
-          const keeps = items.filter((i) => i.room_id === r.id && i.status === "keep").length;
-          const meta =
-            r.status === "nothing_for_sale"
-              ? "Nothing for sale"
-              : [
-                  roomPhotos ? plural(roomPhotos, "photo") : r.status === "todo" ? "Not started" : "No photos",
-                  standouts ? plural(standouts, "standout item") : null,
-                  keeps ? `${keeps} not for sale` : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ");
-          const Icon = r.status === "done" ? CheckCircle2 : r.status === "nothing_for_sale" ? MinusCircle : Circle;
+          const standouts = items.filter((i) => i.room_id === r.id).length;
+          const meta = [
+            roomPhotos ? plural(roomPhotos, "photo") : r.status === "todo" ? "Not started" : "No photos",
+            standouts ? plural(standouts, "standout item") : null,
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          const Icon = r.status === "done" ? CheckCircle2 : Circle;
           return (
             <li key={r.id}>
               <Link

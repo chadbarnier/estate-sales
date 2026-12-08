@@ -7,8 +7,6 @@ export interface HelperInviteEmailProps {
   saleTitle: string;
   inviteUrl: string;
   expiresDays: number;
-  /** "review": the owner asks family to check what's marked not for sale. */
-  purpose: "help" | "review";
 }
 
 // Tone: plain and kind; no exclamation marks or urgency. Often sent within a family after a death.
@@ -17,18 +15,14 @@ export function helperInviteSubject(inviterName: string, saleTitle: string): str
 }
 
 export function HelperInviteEmail(props: HelperInviteEmailProps) {
-  const { appName, inviterName, saleTitle, inviteUrl, expiresDays, purpose } = props;
+  const { appName, inviterName, saleTitle, inviteUrl, expiresDays } = props;
   return (
     <EmailLayout preview={helperInviteSubject(inviterName, saleTitle)} appName={appName}>
       <Text style={p}>Hello,</Text>
       <Text style={p}>
         {inviterName} is setting up &ldquo;{saleTitle}&rdquo; on {appName} and would like your help.
       </Text>
-      <Text style={p}>
-        {purpose === "review"
-          ? "They'd like you to look over the rooms and say if there's anything you'd like kept, before the sale is listed."
-          : "You'll be able to add photos of the rooms, name things and say what isn't for sale."}
-      </Text>
+      <Text style={p}>You&apos;ll be able to add photos of the rooms and name the special things.</Text>
       <Button href={inviteUrl} style={button}>
         Open the sale
       </Button>

@@ -18,7 +18,7 @@ insert into public.app_settings (key, value) values
   ('paid_catalogue_max_days',   '7'::jsonb),
   ('saved_sales_free_limit',    '3'::jsonb),              -- M3/M5: free members' saved sales (paid: unlimited); decision 63
   ('public_page_days_after_end','30'::jsonb),             -- M3: finished sale pages stay up this long (no address)
-  ('catalogue_max_items',       '500'::jsonb),            -- M4: items (standout + keep) per sale
+  ('catalogue_max_items',       '500'::jsonb),            -- M4: standout items per sale
   ('helper_invite_days',        '14'::jsonb),             -- M4: helper invites expire after this many days
   ('helpers_max',               '10'::jsonb),             -- M4: helpers per sale
   ('min_listing_photos',        '5'::jsonb),              -- M4: photos needed to submit a sale

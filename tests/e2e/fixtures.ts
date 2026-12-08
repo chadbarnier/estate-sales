@@ -192,18 +192,15 @@ export async function deleteSales(ids: string[]) {
 export interface WalkthroughFixture {
   roomIds: string[];
   itemId: string;
-  keepId: string;
-  keepPhotoPath: string;
+  draftId: string;
+  draftPhotoPath: string;
 }
 
 /**
- * Two rooms over a published sale's photos, a standout item ("Rosewood bureau") in the lounge, and a
- * not-for-sale entry with a public label, a private family note and a private photo.
+ * Two rooms over a published sale's photos, a standout item ("Rosewood bureau") in the lounge, and an
+ * unfinished draft item (a photo and a working title, not yet on sale) that only the family may see.
  */
-export async function addWalkthrough(
-  saleId: string,
-  keep: { label: string; note: string },
-): Promise<WalkthroughFixture> {
+export async function addWalkthrough(saleId: string, draftTitle: string): Promise<WalkthroughFixture> {
   const db = adminClient();
   const { data: rooms, error } = await db
     .from("sale_rooms")
@@ -253,28 +250,21 @@ export async function addWalkthrough(
     height: 900,
   });
 
-  const { data: kept, error: keepError } = await db
+  const { data: draft, error: draftError } = await db
     .from("items")
-    .insert({
-      sale_id: saleId,
-      room_id: roomIds[0],
-      title: keep.label,
-      public_label: keep.label,
-      keep_note: keep.note,
-      status: "keep",
-    })
+    .insert({ sale_id: saleId, room_id: roomIds[0], title: draftTitle, status: "draft" })
     .select("id")
     .single();
-  if (keepError) throw keepError;
-  const keepPath = `${saleId}/items/${kept.id}/fixture`;
-  await upload(`${keepPath}.jpg`, 8);
-  await upload(`${keepPath}-t.jpg`, 8);
+  if (draftError) throw draftError;
+  const draftPath = `${saleId}/items/${draft.id}/fixture`;
+  await upload(`${draftPath}.jpg`, 8);
+  await upload(`${draftPath}-t.jpg`, 8);
   await db.from("item_photos").insert({
-    item_id: kept.id,
-    storage_path: `${keepPath}.jpg`,
-    thumb_path: `${keepPath}-t.jpg`,
+    item_id: draft.id,
+    storage_path: `${draftPath}.jpg`,
+    thumb_path: `${draftPath}-t.jpg`,
     width: 1200,
     height: 900,
   });
-  return { roomIds, itemId: item.id, keepId: kept.id, keepPhotoPath: keepPath };
+  return { roomIds, itemId: item.id, draftId: draft.id, draftPhotoPath: draftPath };
 }
