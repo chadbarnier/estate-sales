@@ -15,12 +15,12 @@ export interface SendEmailInput {
 
 export type SendEmailResult = { status: "sent" | "logged" | "failed"; error?: string };
 
-/**
- * Sends a transactional email and records it in `notifications`.
- * With no RESEND_API_KEY (local dev, tests) the email is logged instead of sent.
- * Never throws: callers decide what to tell the admin if it fails.
- */
-export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
+/** Render and send one email (or log it with no RESEND_API_KEY). Never throws. */
+export async function deliverEmail(input: {
+  to: string;
+  subject: string;
+  react: React.ReactElement;
+}): Promise<SendEmailResult> {
   let result: SendEmailResult;
   try {
     const [html, text] = await Promise.all([render(input.react), render(input.react, { plainText: true })]);
@@ -44,6 +44,17 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
   } catch (e) {
     result = { status: "failed", error: e instanceof Error ? e.message : String(e) };
   }
+
+  return result;
+}
+
+/**
+ * Sends a transactional email and records it in `notifications`.
+ * With no RESEND_API_KEY (local dev, tests) the email is logged instead of sent.
+ * Never throws: callers decide what to tell the admin if it fails.
+ */
+export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
+  const result = await deliverEmail(input);
 
   const { error: logError } = await createAdminClient()
     .from("notifications")

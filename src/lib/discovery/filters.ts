@@ -29,7 +29,7 @@ export const PAYMENT_FILTERS = [
   { value: "payid", label: "PayID accepted" },
 ] as const;
 export const ENTRY_FILTERS = [
-  { value: "booked", label: "Booked entry times" },
+  { value: "booked", label: "Times still free to book" },
   { value: "walk_ins", label: "Walk-ins welcome" },
 ] as const;
 export const ACCESS_FILTERS = [

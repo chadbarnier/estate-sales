@@ -32,13 +32,12 @@ export function EntryStep({ data: { sale, days } }: StepProps) {
   return (
     <StepForm action={saveEntry.bind(null, sale.id)}>
       <p>
-        Instead of a queue at the door, buyers book a free time to come in. This keeps the house from getting too
-        crowded. Members can book the first hour on the first day; everyone else books from then on.
+        Booked arrival times keep the first hours calm and stop a crowd at the door. After them, anyone can walk in.
       </p>
       <SelectField
         name="first_hour_minutes"
-        label="Members' early entry on day 1"
-        hint="At least an hour, up to 90 minutes."
+        label="Members' hour on day 1"
+        hint="The first hour is for members. Any times still free the day before open to everyone."
         options={FIRST_HOUR_MINUTES.map((m) => ({
           value: String(m),
           label: m === 60 ? "First hour" : `First ${m} minutes`,
@@ -61,13 +60,13 @@ export function EntryStep({ data: { sale, days } }: StepProps) {
           <div className="grid gap-4 sm:grid-cols-2">
             <SelectField
               name={`days.${i}.slot_minutes`}
-              label="Each entry time lasts"
+              label="New arrivals every"
               options={SLOT_MINUTES.map((m) => ({ value: String(m), label: `${m} minutes` }))}
               saved={String(d.slot_minutes)}
             />
             <TextField
               name={`days.${i}.slot_capacity`}
-              label="People per entry time"
+              label="People arriving each time"
               type="number"
               inputMode="numeric"
               min={2}
@@ -76,20 +75,24 @@ export function EntryStep({ data: { sale, days } }: StepProps) {
             />
             <SelectField
               name={`days.${i}.max_party`}
-              label="Most people per booking"
+              label="Most on one booking"
               options={[1, 2, 3, 4].map((n) => ({ value: String(n), label: n === 1 ? "1 person" : `${n} people` }))}
               saved={String(d.max_party)}
             />
             <SelectField
               name={`days.${i}.booked`}
-              label="Booked entry ends"
+              label="Booked times end"
               options={BOOKED_ENTRY_OPTIONS}
               saved={bookedValue(d.opens_at, d.booked_entry_until)}
             />
           </div>
+          <p className="text-sm text-muted-foreground">
+            A booked time is when people arrive, not how long they stay. One booking can bring a friend, so the last
+            number caps each party.
+          </p>
           <CheckboxField
             name={`days.${i}.walk_ins`}
-            label="Welcome walk-ins after booked entry ends"
+            label="Welcome walk-ins once booked times end"
             saved={d.walk_ins}
           />
         </fieldset>

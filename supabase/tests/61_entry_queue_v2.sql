@@ -408,4 +408,89 @@ begin
   raise notice 'ok - the family sees counts for each time and the line';
 end $$;
 
+-- ===== What the buyer screens read =====
+do $$
+declare
+  m uuid := '61000000-0000-0000-0000-000000000002';
+  c uuid := '61000000-0000-0000-0000-000000000c01';
+  n int;
+begin
+  perform pg_temp.act(c);
+  select count(*) into n from public.my_bookings();
+  assert n = (select count(*) from public.bookings where user_id = c), 'all and only their own bookings';
+  assert (select bool_and(code is not null and starts_at is not null) from public.my_bookings()), 'with times and codes';
+  assert (select sale_title from public.my_bookings() where id = pg_temp.booking(m, c)) = 'Queue test sale 2', 'with the sale';
+  perform pg_temp.act('61000000-0000-0000-0000-000000000a01');
+  assert (select count(*) from public.my_waitlist()) = 1, 'their line on sale M';
+  assert (select line_position from public.my_waitlist()) = 1, 'first in line';
+  perform pg_temp.act('61000000-0000-0000-0000-000000000e01');
+  assert (select count(*) from public.my_bookings()) = 0 and (select count(*) from public.my_waitlist()) = 0, 'strangers see nothing';
+  raise notice 'ok - my_bookings and my_waitlist return only the caller''s rows';
+end $$;
+
+-- "I can't make it today" after a missed time: it never counts.
+do $$
+declare
+  p uuid := '61000000-0000-0000-0000-000000000003';
+  b uuid := '61000000-0000-0000-0000-000000000b01';
+begin
+  update public.sale_days set door_opened_at = pg_temp.base() - interval '1 hour' where sale_id = p;
+  perform public.mark_missed_bookings(pg_temp.base() + interval '35 minutes');
+  assert (select status from public.bookings where id = pg_temp.booking(p, b)) = 'missed', 'B missed 9:15';
+  assert (select count(*) from public.strikes where booking_id = pg_temp.booking(p, b)) = 1, 'counted';
+  perform pg_temp.act(b);
+  perform public.cant_make_it_today(pg_temp.booking(p, b), pg_temp.base() + interval '40 minutes');
+  assert (select cancel_reason from public.bookings where id = pg_temp.booking(p, b)) = 'buyer', 'cancelled';
+  assert (select count(*) from public.strikes where user_id = b) = 0, 'no longer counts';
+  perform pg_temp.act('61000000-0000-0000-0000-000000000a01');
+  begin
+    perform public.cant_make_it_today(pg_temp.booking(p, '61000000-0000-0000-0000-000000000a01'), pg_temp.base() + interval '7 hours');
+    raise exception 'expected finished';
+  exception when raise_exception then
+    assert sqlerrm like 'This booking can''t be changed now%' or sqlerrm like 'This sale has finished%', sqlerrm;
+  end;
+  raise notice 'ok - "I can''t make it today" works after a missed time and never counts';
+end $$;
+
+-- The booked-entry filter only finds sales with a time still free.
+do $$
+declare
+  k uuid := '61000000-0000-0000-0000-000000000001';
+begin
+  assert exists (select 1 from public.search_sales(p_booked_entry => true) where sale_id = '61000000-0000-0000-0000-000000000004'),
+    'a sale with room is found';
+  update public.slots set capacity = 1 where sale_id = k;
+  insert into public.bookings (sale_id, slot_id, user_id, party_size, code, status)
+  select k, sl.id, u, 1, code, 'booked'
+  from (values (1, '61000000-0000-0000-0000-000000000c01'::uuid, 'FXH2'), (2, '61000000-0000-0000-0000-000000000e01'::uuid, 'FXH3')) v(n, u, code)
+  join lateral (select id from public.slots where sale_id = k order by starts_at offset v.n - 1 limit 1) sl on true
+  where not exists (select 1 from public.bookings b where b.slot_id = sl.id and b.status in ('booked', 'checked_in', 'admitted'));
+  assert not exists (select 1 from public.search_sales(p_booked_entry => true) where sale_id = k), 'a full sale is not';
+  raise notice 'ok - "Times still free to book" is capacity-aware';
+end $$;
+
+-- Internal functions can't be called by people, signed in or not.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"61000000-0000-0000-0000-000000000b01","role":"authenticated"}';
+do $$
+declare
+  f text;
+begin
+  foreach f in array array[
+    'select public.mark_missed_bookings(now() + interval ''1 year'')',
+    'select public.expire_holds(now())',
+    'select public.queue_notification(''61000000-0000-0000-0000-000000000a01'', ''x'', ''{}'', array[''email''])',
+    'select public.member_tier_of(''61000000-0000-0000-0000-000000000a01'')',
+    'select public.generate_slots(''61000000-0000-0000-0000-000000000001'')'
+  ] loop
+    begin
+      execute f;
+      raise exception 'ran: %', f;
+    exception when insufficient_privilege then null;
+    end;
+  end loop;
+  raise notice 'ok - internal functions are closed to people';
+end $$;
+reset role;
+
 rollback;

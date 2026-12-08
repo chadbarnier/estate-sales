@@ -57,6 +57,8 @@ begin
     ('30000000-0000-0000-0000-000000000005', (now() + interval '5 days')::date, now() + interval '5 days', now() + interval '5 days 6 hours', false, true),
     ('30000000-0000-0000-0000-000000000006', (now() + interval '5 days')::date, now() + interval '5 days', now() + interval '5 days 6 hours', false, true),
     ('30000000-0000-0000-0000-000000000007', (now() - interval '1 hour')::date, now() - interval '1 hour', now() + interval '5 hours', false, true);
+  -- Booked times for the day that uses them (the browse filter looks for a free time).
+  perform public.generate_slots(id) from public.sale_days where sale_id = '30000000-0000-0000-0000-000000000001' and slots_enabled;
 
   insert into public.sale_photos (id, sale_id, storage_path, width, height, sort)
   select ('30000000-0000-0000-0000-0000000010' || lpad(g::text, 2, '0'))::uuid,
