@@ -1,0 +1,95 @@
+# Working to-do list
+
+The running list of what's left, from the review of Milestones 1–5 against `docs/SPEC.md`, the milestone plans and `docs/DECISIONS.md` (8 Dec 2026). Tick items here as they're done; move finished sections out once a milestone closes.
+
+Legend: **[owner]** needs the owner (a decision, an account or a key). **[build]** is code we can just do. **[check]** is something already built that has never been proven somewhere real.
+
+## Review result: Milestones 1–5
+
+All ten acceptance criteria for M1–M5 have passing tests locally (SQL, Vitest and Playwright on Android and desktop). The agreed scope is built, apart from the gaps below. The biggest risks aren't missing features. They're things that have **never run outside the cloud sandbox**: CI, iPhone, a hosted deployment, and the real Google, Resend and Stripe services.
+
+### 1. Never run or proven ("built but unproven")
+
+- [ ] **[owner] CI has never run on any milestone work.** `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. All the work is on feature branches with no PR, and `main` still only has the starter commit. The only CI run ever was that first commit. **Fix:** open a PR from `claude/amazing-mayer-v2ti3w` to `main` (it contains M1–M5) and let CI run; fix whatever it finds; merge. Needs the owner's OK to open the PR.
+- [ ] **[check] iPhone (WebKit) Playwright has never run.** The WebKit download is blocked in the cloud sandbox, so the `iphone` project only runs in CI. Required by the launch checklist ("Playwright suite green on iPhone and Android viewports"). Comes with the CI item above.
+- [ ] **[owner] Nothing is deployed.** The spec says each milestone ends with "working, deployed software". Hosted Supabase (Sydney) and Vercel aren't set up. Steps: "Hosted setup still to do" in `docs/HANDOFF.md`.
+- [ ] **[owner][check] Google Maps** code (address autocomplete, map, distance) has never run against real Google. Needs a browser key and a server key.
+- [ ] **[owner][check] Google sign-in** is written but has never been used with a real Google provider.
+- [ ] **[owner][check] Email**: no real email has been sent. Needs a Resend key and a verified domain. Until then emails are only logged.
+- [ ] **[owner][check] Stripe**: written, never run. Follow the switch-over checklist in `docs/plans/milestone-5.md` once there's an account (and preferably an ABN).
+- [ ] **[build] Deleting a user deletes their payment records.** `billing_payments`, `billing_refunds` (through payments), `subscriptions` and `trial_claims` are `on delete cascade` from `profiles`. That loses records we should keep for tax (decision 75) and forgets which card already had a trial. Fix before any real payments or deletions: keep these rows with the user detached (`on delete set null`, or anonymise instead of delete). Do it with "Delete my account" in M8 at the latest, or earlier if Stripe goes live first.
+- [ ] **[build] `npm run db:test:stub`** (plain Postgres, no Docker) wasn't run in the M5 session. Run it once to make sure the stub still applies the M5 migration.
+
+### 2. Agreed scope not built yet (M1–M5)
+
+Small items that belong to finished milestones:
+
+- [ ] **[build] Care move checklist item "items going with them"** (spec, seller modes table). The care-move date suggestion is built; this checklist line isn't. Small: add it to the care-move version of the rooms/not-for-sale guidance.
+- [ ] **[build] Status page link in the footer** (spec NFR "Availability"). Add a setting or env var for the URL (Vercel and Supabase status pages, or our own later).
+- [ ] **[owner] SMS**: mobile verification at onboarding and helper invites by mobile wait for the Twilio go-ahead (paid). Until then `NEXT_PUBLIC_SMS_VERIFY=false` and helpers are invited by email only.
+- [ ] **[owner] Apple sign-in**: reserved behind `NEXT_PUBLIC_AUTH_APPLE`, not built (decision 10). Needs an Apple developer account (paid). Decide whether it's needed for launch.
+- [ ] **[owner] PostHog analytics** (spec stack) isn't added. It's a free tier but another account; confirm before adding.
+- [ ] **[build] Card-sized photos (~600 px)** for sale cards (decision 43), before launch, then measure LCP and Lighthouse on a mid-range phone (spec: LCP under 2.5 s, Lighthouse 85+). Not measured yet.
+
+Parked or changed on purpose (not gaps, listed so nobody re-opens them by accident):
+
+- Item-by-item catalogue manager, camera quick-add, bulk actions: **parked** by the owner; the room-by-room walkthrough replaced it (decision 46).
+- Saved sales for free accounts: **3**, not the spec's 10 (owner, decision 63).
+- Promo codes are our own table, not Stripe coupons (decision 67; owner OK for now).
+- Prices show no GST wording until GST registration (decision 61).
+- Plan changes: monthly → yearly only (decision 64).
+
+### 3. Already assigned to later milestones
+
+**M6, Entry queue** (next):
+
+- Slots, `book_slot()`, members' hour (first hour for paid; opens to free 24 h before if not full), waitlist, cancellations, strikes, booking tickets with QR, door mode offline with sync, walk-in counter.
+- "Slots available" filter and capacity-aware listings (decision 42).
+- Address can't be changed once a slot is booked; changing dates after bookings frees slots and tells attendees (spec "Editing after publish").
+- `/me` shows strikes; `/me/bookings/[id]`; `/seller/sales/[id]/entry`.
+- Weekend planner for paid members (after M6, needs bookings; travel time needs Google Distance Matrix).
+- A lapsed member keeps slots already booked (the M5 emails already promise this).
+
+**M7, Notifications, share kit and sale-day mode**:
+
+- Cron jobs (Vercel Pro for every 5 minutes), including moving `sales.status` to `live`/`ended` (decision 37).
+- Email, SMS and web push; notification settings in `/me`; quiet hours; Spam Act consent and unsubscribe; no marketing in bereavement mode.
+- Saved searches and keyword alerts, `/me/searches`, digests.
+- Share kit (PNGs and PDFs, step 8 of the wizard), share stats (`share_events`, `page_views`), seller stats.
+- Sale-day screen (door mode link, mark sold, post an update).
+- Post-sale survey, seller guide `/guide/*`.
+- Possibly renewal reminders from cron instead of Stripe (decision 73).
+
+**M8, Admin, privacy and launch readiness** (new, decision 77):
+
+- `/admin/users`: search, role, tier, strikes, reset strikes, suspend, read-only impersonation (logged).
+- `/admin/sales`: all sales with status, bookings, check-ins; cancel or unpublish on the seller's behalf.
+- Report button on every sale and item; `/admin/reports` queue with resolve notes.
+- `/admin/partners` (referral partners; the table exists from M5), `/admin/settings` (`founding_until`, prices for display, first-hour default, launch area, feature flags), metrics (live sales, sign-ups, paid members, MRR, bookings, check-in and no-show rates).
+- **"Delete my account"**: cancels any membership first, removes personal data, anonymises bookings, keeps payment records for tax (decision 75). Until then, by hand (below).
+- Delete bereavement details 90 days after the last sale ends unless the seller asks to keep them.
+- Privacy policy and terms pages; collection notice on the onboarding form (the helper line is there; a link to the privacy policy isn't).
+- Rate limits on auth, booking and search (spec NFR). Recommendation: do it in Postgres, which costs nothing extra. Upstash only if that isn't enough (ask first, it's another service).
+- `/how-it-works` page for buyers.
+- Accessibility check (WCAG 2.1 AA) and the OWASP top-10 review.
+- "Stop reviewing new listings" switch when the owner says (decision 59).
+
+**Launch checklist** (spec): legal review done; privacy policy and terms live; 10+ sales lined up; founding period set (`founding_until`); Playwright green on iPhone and Android; Vercel Pro and Supabase Pro; Stripe live.
+
+## Waiting on the owner
+
+1. OK to open a PR from the work branch to `main` so CI runs (and iPhone tests with it).
+2. Accounts and keys: hosted Supabase, Vercel, Google Maps (2 keys), Resend and a domain, Stripe (after the ABN), Twilio (paid, needs a go-ahead), PostHog (confirm).
+3. Product name and domain (`NEXT_PUBLIC_APP_NAME` is a placeholder).
+4. Who signs the condolence cards.
+5. Launch date (sets `founding_until`, 6 months after).
+6. Design direction (inspiration, logo, colours, fonts); screenshots of every built screen were asked for and aren't done yet.
+7. A lawyer to review the terms, privacy policy, refund policy and subscription flow before launch.
+8. When to stop reviewing every new listing (decision 59).
+
+## Handling a deletion request before M8 (decision 78)
+
+1. `/admin/billing`, find the person by email. If they have a membership, refund if the policy says so, and end it.
+2. **Before deleting**, if they ever paid: export their rows from `billing_payments` and `billing_refunds` (Stripe also keeps its own copy). Deleting the user currently deletes these too (see the gap above).
+3. In Supabase (dashboard → Authentication → Users), delete the user. Their profile, seller profile, sales, saved sales and care tasks go with it (foreign keys cascade). Their photos stay in storage: remove the `<sale id>/` folders from the `sale-photos` bucket by hand (item photos are under `<sale id>/items/` in the same folder).
+4. Note the request and date in `admin_audit` (or a private note until the admin pages exist).

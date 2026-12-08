@@ -4,7 +4,7 @@ Goal: a deployable skeleton that later milestones build on. Spec section: "Build
 
 ## Acceptance criteria
 
-- [ ] A user can sign up, sign in and out on mobile and desktop. Covered by `tests/e2e/auth.spec.ts` (iPhone, Android, desktop). It needs a live Supabase Auth server, so it runs in the CI `e2e` job; it has **not yet run** (no Docker in the build sandbox).
+- [x] A user can sign up, sign in and out on mobile and desktop. Covered by `tests/e2e/auth.spec.ts`. **Passes on Android and desktop** against local Supabase (8 Dec 2026, end of M5). The iPhone (WebKit) run is CI-only and hasn't happened yet: CI has never run on this work (see `docs/TODO.md`).
 - [x] Every migration runs from scratch; RLS enabled on all tables. Verified locally on Postgres 16 + PostGIS with an auth stub (`npm run db:test:stub`); CI runs the same tests on the real Supabase stack (`db` job), including a check that fails if any public table has RLS off.
 
 ## Scope

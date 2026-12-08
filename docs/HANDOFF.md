@@ -2,10 +2,10 @@
 
 Paste this into a new chat to continue. Read in this order:
 
-1. This file.
+1. This file, then **`docs/TODO.md`** (the working to-do list and the review of M1–M5).
 2. `CLAUDE.md` (working rules).
 3. `docs/SPEC.md`, the product spec and **source of truth**. Don't edit it; record choices in `DECISIONS.md`.
-4. `docs/DECISIONS.md`: 75 numbered decisions where the spec was silent or the environment forced a choice.
+4. `docs/DECISIONS.md`: 78 numbered decisions where the spec was silent or the environment forced a choice.
 5. `docs/plans/milestone-1.md` to `milestone-5.md`, the plan and status for each finished milestone.
 6. `docs/legal/refund-policy.md` (refund policy draft, waiting for legal review; its numbers are settings).
 
@@ -13,17 +13,20 @@ Branch: `claude/amazing-mayer-v2ti3w` (M5; M4 planning was on `claude/zen-mendel
 
 ## Where things stand (8 Dec 2026)
 
-| Milestone                               | Status                                                                              |
-| --------------------------------------- | ----------------------------------------------------------------------------------- |
-| 1. Foundations                          | Done. Criteria ticked in `docs/plans/milestone-1.md`.                               |
-| 2. Seller onboarding and listing wizard | Done. Criteria ticked in `docs/plans/milestone-2.md`.                               |
-| 3. Discovery                            | Done. Criteria ticked in `docs/plans/milestone-3.md`.                               |
-| 4. Catalogue and keep list              | **Done** as a room walkthrough (owner's redirect). See `docs/plans/milestone-4.md`. |
-| 5. Memberships (Stripe)                 | **Done** with the test billing provider. See `docs/plans/milestone-5.md`.           |
-| 6. Entry queue (booking, door mode)     | **Next.** Not started; show wireframes before building.                             |
-| 7. Notifications, share kit, sale day   | Not started.                                                                        |
+| Milestone                               | Status                                                                                                      |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 1. Foundations                          | Done. Criteria ticked in `docs/plans/milestone-1.md`.                                                       |
+| 2. Seller onboarding and listing wizard | Done. Criteria ticked in `docs/plans/milestone-2.md`.                                                       |
+| 3. Discovery                            | Done. Criteria ticked in `docs/plans/milestone-3.md`.                                                       |
+| 4. Catalogue and keep list              | **Done** as a room walkthrough (owner's redirect). See `docs/plans/milestone-4.md`.                         |
+| 5. Memberships (Stripe)                 | **Done** with the test billing provider. See `docs/plans/milestone-5.md`.                                   |
+| 6. Entry queue (booking, door mode)     | **Next.** Not started; show wireframes before building.                                                     |
+| 7. Notifications, share kit, sale day   | Not started.                                                                                                |
+| 8. Admin, privacy and launch readiness  | Not started. Added 8 Dec (decision 77): admin pages, reports, account deletion, privacy pages, rate limits. |
 
-The spec has **7 milestones**. Admin user management, sales list, reports, partners, settings and metrics pages aren't assigned to any milestone. They're listed under "Not yet built" below; decide with the owner where they go. Decision 21 says "M8" for admin take-down; read that as "admin work still to place".
+The spec has 7 milestones. On 8 Dec the owner asked us to place the unassigned work, so there is now an **M8, Admin, privacy and launch readiness** (decision 77): the admin pages (users, sales, reports, partners, settings, metrics), the report button, "Delete my account", privacy and terms pages, data retention and rate limits. Full list in `docs/TODO.md`.
+
+**Review of M1–M5 (8 Dec):** every acceptance criterion passes locally, and the agreed scope is built apart from a few small items. The main risk is what has never run for real: **CI has never run on this work** (it only runs on `main` and on PRs, and nothing has been merged), so iPhone tests have never run, and nothing is deployed. Also: deleting a user currently deletes their payment records too (fix before real payments). All gaps, with owners, are in `docs/TODO.md`.
 
 Verified at the end of M5:
 
@@ -48,10 +51,8 @@ The `iphone` (WebKit) project runs in CI only, because the WebKit download is bl
 None of these block building M6.
 
 0. **Decision 59**: tell us when to stop reviewing new listings (the owner suggested after the first 30 to 50 sales); a settings switch will be added then.
-1. **M5 wireframes** (canvas page "Memberships (M5)", same link as M4): the owner reviewed them on 7 Dec, said they "all look pretty good", and asked for two changes, both made (decisions 63, 64). Built to them in M5; confirm a final go-ahead.
-   - **Refund policy draft** `docs/legal/refund-policy.md`: review its "Still to decide" list; needs a lawyer before launch.
-   - **Promo codes**: confirm the approach in the M5 plan (none at launch; partner, sale and goodwill codes later, free months only).
-   - Stripe account, ABN and GST registration: not set up (7 Dec). Not needed to build M5 (decisions 60, 61).
+1. **M5**: wireframes, refund policy (in principle) and promo codes approved on 8 Dec (decision 76). Still needed: a lawyer's review of the refund policy, and the Stripe account, ABN and GST.
+   - **New:** OK to open a PR to `main` so CI runs for the first time (see `docs/TODO.md`).
 
 2. **Design direction.** The owner is collecting inspiration: sites or apps they like, brand feel, any logo, colours or fonts. Agreed process:
    - The look (colours, type, logo) lives in one theme, `src/app/globals.css` plus shadcn tokens, so restyling stays cheap at any point.
@@ -195,7 +196,7 @@ E2E_AUTH=1 PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --proj
   - Weekend planner → after M6.
   - Capacity-aware "slots available" → M6.
 - **Performance follow-up** (decision 43): add a ~600 px card image on upload before launch.
-- **Unassigned admin pages**:
+- **Admin pages, now in M8** (decision 77):
   - `/admin/users`: search, strikes, suspend, read-only impersonation.
   - `/admin/sales`: includes cancelling on the seller's behalf.
   - `/admin/reports`, plus a report button on sales and items.
@@ -222,11 +223,11 @@ E2E_AUTH=1 PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --proj
 - **Test cards** (fake): `4242 4242 4242 4242` works, `4000 0000 0000 0002` is declined. A card can have one trial, so e2e tests make a unique Luhn-valid card per checkout.
 - **Switching to Stripe**: checklist in `docs/plans/milestone-5.md`.
 
-**Still open with the owner** (ask, don't block M6): final wireframe go-ahead (built to them); refund "still to decide" list and lawyer review; promo code approach (built as proposed); Stripe account, ABN and GST; Stripe renewal-reminder day options (decision 73); account deletion (decision 75).
+**Owner answers (8 Dec, decision 76):** wireframes approved; refund policy approved in principle, refine as we go; promo codes fine for now; account deletion and admin pages placed in M8 (decision 77). **Still open:** lawyer review; Stripe account, ABN and GST; Stripe renewal-reminder day options (decision 73).
 
 ## Milestone 6 (Entry queue): where to start
 
-Read the spec sections on the entry queue, booking and door mode, and the M6 acceptance criteria. Write `docs/plans/milestone-6.md` and **draw wireframes for the booking, ticket and door mode screens before building** (owner's process). Member early entry ("members' hour") uses `member_tier()`; a membership that ends keeps entry times already booked (the M5 emails promise this).
+Before M6, clear the quick items in `docs/TODO.md` section 1 if the owner agrees (PR to `main` so CI runs; `db:test:stub`). Then read the spec sections on the entry queue, booking and door mode, and the M6 acceptance criteria. Write `docs/plans/milestone-6.md` and **draw wireframes for the booking, ticket and door mode screens before building** (owner's process). Member early entry ("members' hour") uses `member_tier()`; a membership that ends keeps entry times already booked (the M5 emails promise this).
 
 ## Gotchas learned the hard way
 
