@@ -15,7 +15,7 @@ The brand branch (`claude/loving-allen-8cwatl`, brand decisions now 81–89) and
 - [ ] **[owner] Walk-in number (DISCUSSION 9).** Drawn as "pending" in the M6 design references. Yes or no.
 - Settled by the spec (no action, listed so nobody reuses the old wording): booking no longer waits for the address (rule 1); cancelling or changing is fine until the slot ends, no 2-hour cut-off (rule 5); "I'm here" from 30 minutes before until the slot ends replaces the 10-before/15-after window; missed bookings replace strikes in all buyer copy; the door list shows first name and last initial (the M6 handoff had recommended no names).
 - Smaller: the spec still says free accounts save "up to 10" (decision 63 made it 3) and "seven milestones" (decision 77 added M8). The spec isn't edited by us; the decisions win.
-- Not M6: "Just the basics" listing with 2 or 3 photos (DISCUSSION 6) would change decision 47 (5 photos across 2 rooms). Waiting on the owner.
+- Not M6: "Just the basics" listing with 3 photos (DISCUSSION 6, decision 113) would change decision 47 (5 photos across 2 rooms). Waiting on the owner.
 
 ## Review result: Milestones 1–5
 
@@ -100,8 +100,11 @@ Parked or changed on purpose (not gaps, listed so nobody re-opens them by accide
 6. Design direction (inspiration, logo, colours, fonts); screenshots of every built screen were asked for and aren't done yet.
 7. A lawyer to review the terms, privacy policy, refund policy and subscription flow before launch.
 8. When to stop reviewing every new listing (decision 59).
-9. Booked-time defaults (decision 105): keep the spec's 15 minutes, 10 people, 2 per booking, or change them.
-10. "Just the basics" listing path (DISCUSSION 6, wireframe "0 · How would you like to list?"): go ahead, and 2 or 3 minimum photos? Not part of M6.
+9. "Opening late" (wireframe 14, proposal): approve the seller's "Delay opening" and the safety net for a family that never opens.
+
+## Later tasks (decided, not in M6)
+
+- "Just the basics" listing path with 3 photos minimum, "Room by room" stays suggested (decisions 110, 113). Needs a spec update to wizard step 5 and the publish rules.
 
 ## Handling a deletion request before M8 (decision 78)
 
