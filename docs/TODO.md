@@ -15,7 +15,7 @@ The brand branch (`claude/loving-allen-8cwatl`, brand decisions now 81–89) and
 - [ ] **[owner] Walk-in number (DISCUSSION 9).** Drawn as "pending" in the M6 design references. Yes or no.
 - Settled by the spec (no action, listed so nobody reuses the old wording): booking no longer waits for the address (rule 1); cancelling or changing is fine until the slot ends, no 2-hour cut-off (rule 5); "I'm here" from 30 minutes before until the slot ends replaces the 10-before/15-after window; missed bookings replace strikes in all buyer copy; the door list shows first name and last initial (the M6 handoff had recommended no names).
 - Smaller: the spec still says free accounts save "up to 10" (decision 63 made it 3) and "seven milestones" (decision 77 added M8). The spec isn't edited by us; the decisions win.
-- Not M6: "Just the basics" listing with 3 photos (DISCUSSION 6, decision 113) would change decision 47 (5 photos across 2 rooms). Waiting on the owner.
+- Not M6: "Just the basics" listing with 3 photos (DISCUSSION 6, decision 113) would change decision 47 (5 photos across 2 rooms). Decided; a later task (see below).
 
 ## Review result: Milestones 1–5
 
