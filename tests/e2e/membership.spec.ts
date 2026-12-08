@@ -37,6 +37,10 @@ test.describe("memberships", () => {
   async function tool(page: Page, name: string) {
     await page.getByTestId(`tool-${name}`).click();
     await expect(page).toHaveURL(new RegExp(`/billing/test/portal\\?(done=${name}|error=)`));
+    // WebKit reports the new URL before the redirected page has rendered; navigating away then
+    // interrupts it. Wait for the page itself.
+    if (page.url().includes("done=")) await expect(page.getByTestId("tool-done")).toBeVisible();
+    await page.waitForLoadState("load");
   }
 
   async function subscribe(page: Page, plan: "annual" | "monthly", promo?: string) {
