@@ -67,7 +67,7 @@ export default async function EntryPage({ params }: PageProps<"/seller/sales/[id
                   const pct = Math.min(100, Math.round((s.people / s.capacity) * 100));
                   const row = (
                     <>
-                      <span className="w-16 font-bold tabular-nums">{displayTime(s.starts_at, tz)}</span>
+                      <span className="w-20 shrink-0 font-bold tabular-nums">{displayTime(s.starts_at, tz)}</span>
                       <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden>
                         <span
                           className={cn("block h-full rounded-full", s.members_only ? "bg-yel" : "bg-fig")}

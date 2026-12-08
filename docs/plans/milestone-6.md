@@ -10,11 +10,11 @@ Not in M6: push and SMS (M7), seller-posted updates (M7), Wallet passes, the wee
 
 ## Acceptance criteria
 
-- [ ] 50 concurrent bookings on a 10-person slot produce exactly 10 bookings
-- [ ] Door mode checks in 20 bookings offline and syncs with no duplicates
-- [ ] A buyer can check in, change to a later slot with room, switch to walk-in or cancel, and the door list updates within 10 seconds
-- [ ] Roll call offers early birds only when the slot has room, in slot order, and only members during members' hour
-- [ ] No buyer-facing copy contains "strike" or "penalty"
+- [x] 50 concurrent bookings on a 10-person slot produce exactly 10 bookings
+- [x] Door mode checks in 20 bookings offline and syncs with no duplicates
+- [x] A buyer can check in, change to a later slot with room, switch to walk-in or cancel, and the door list updates within 10 seconds
+- [x] Roll call offers early birds only when the slot has room, in slot order, and only members during members' hour
+- [x] No buyer-facing copy contains "strike" or "penalty"
 
 ## Rules and settings
 

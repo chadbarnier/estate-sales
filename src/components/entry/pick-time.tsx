@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { bookTime, joinWaitlist, leaveWaitlist } from "@/app/bookings/actions";
 import { ordinal } from "@/lib/entry/format";
-import { displayDate, displayTime } from "@/lib/time";
+import { displayTime, shortDate } from "@/lib/time";
 
 export interface PickSlot {
   id: string;
@@ -93,7 +93,7 @@ export function PickTime(props: PickProps) {
         return (
           <div key={dayId} className="flex flex-col gap-3">
             <h2 id={i === 0 ? "pick-heading" : undefined} className="text-lg font-semibold">
-              Pick a time · {displayDate(date, { weekday: "short" })}
+              Pick a time · {shortDate(date)}
             </h2>
             <ul className="grid grid-cols-3 gap-2">
               {daySlots.map((s) => {

@@ -191,7 +191,7 @@ test.describe("memberships", () => {
     await page.getByText("Have a code?").click();
     await page.getByLabel("Promo code").fill("NOT-A-CODE");
     await page.getByTestId("start-membership").click();
-    await expect(page.getByRole("alert")).toContainText("That code isn't valid");
+    await expect(page.getByRole("alert").filter({ hasText: "That code isn't valid" })).toBeVisible();
 
     await subscribe(page, "annual", code.toLowerCase());
     const { data } = await adminClient().from("promo_codes").select("uses").eq("code", code).single();

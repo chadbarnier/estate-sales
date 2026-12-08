@@ -9,13 +9,22 @@ Legend: **[owner]** needs the owner (a decision, an account or a key). **[build]
 The brand branch (`claude/loving-allen-8cwatl`, brand decisions now 81–89) and the work branch (M3–M5, decisions 30–80) were written in parallel. The spec now carries the brand branch's changes. These points disagree, or were decided but not built:
 
 - [ ] **[owner] Item prices (decision 82 vs 50 and M4).** 82 says no item prices on the website or in listings. Built: standout items can carry a price shown on the item page; the listing shows the pricing style, including "Nothing over $50", "25% off" day discounts and "Half price" last hour. Which of these stay?
-- [ ] **[build] Address reveal by tier (decision 81 vs 32).** Free members should see the street only `free_address_reveal_hours` (2 h) before opening; `public_sales`, the .ics file and the sale page still reveal to every signed-in user at the seller's reveal time. Fix in M6 (bookings and tickets depend on it).
+- [x] **[build] Address reveal by tier (decision 81 vs 32).** Done in M6. Free members should see the street only `free_address_reveal_hours` (2 h) before opening; `public_sales`, the .ics file and the sale page still reveal to every signed-in user at the seller's reveal time. Fix in M6 (bookings and tickets depend on it).
 - [ ] **[owner] Design direction (decisions 83, 84).** The brand branch locked the stickers kit and chose the Fig colourway, but nothing built uses it, and the M6 handoff still listed design direction as waiting. Restyle now, in M6's screens only, or as a separate pass?
 - [ ] **[owner] M6 wireframes.** The handoff asked for new wireframes; `docs/brand/app-brand.html` already draws Your entry, Checked in, Running late, Sale day: the line and Roll call. Count those as approved, and wireframe only the rest (ticket details, seller entry page, waitlist, door scanning and offline)?
 - [ ] **[owner] Walk-in number (DISCUSSION 9).** Drawn as "pending" in the M6 design references. Yes or no.
 - Settled by the spec (no action, listed so nobody reuses the old wording): booking no longer waits for the address (rule 1); cancelling or changing is fine until the slot ends, no 2-hour cut-off (rule 5); "I'm here" from 30 minutes before until the slot ends replaces the 10-before/15-after window; missed bookings replace strikes in all buyer copy; the door list shows first name and last initial (the M6 handoff had recommended no names).
 - Smaller: the spec still says free accounts save "up to 10" (decision 63 made it 3) and "seven milestones" (decision 77 added M8). The spec isn't edited by us; the decisions win.
 - Not M6: "Just the basics" listing with 3 photos (DISCUSSION 6, decision 113) would change decision 47 (5 photos across 2 rooms). Decided; a later task (see below).
+
+## Left after Milestone 6 (9 Dec)
+
+- [ ] **[owner] Hosted cron setup.** Store `app_url` and `cron_secret` in Supabase Vault and set `CRON_SECRET` in Vercel, or booking emails stay queued.
+- [ ] **[build, M7] Push notifications.** Waitlist offers, "opening late" and "marked absent" queue `push` rows that nothing sends yet; email covers offers and delays meanwhile (decision 103).
+- [ ] **[build] Clear door mode's saved list on sign-out** (decision 127). Today it clears after the day ends.
+- [ ] **[check] iPhone Playwright for M6** (WebKit isn't available in the cloud sandbox).
+- [ ] **[build] Seller "Bookings" link from the listing editor**, not only the dashboard.
+- [ ] **[check] Old `sms` channel rows** queued by the reschedule and cancel paths: decide in M7 whether to send or drop them (decision 103 prefers app notifications).
 
 ## Review result: Milestones 1–5
 
