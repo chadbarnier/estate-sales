@@ -100,6 +100,8 @@ Parked or changed on purpose (not gaps, listed so nobody re-opens them by accide
 6. Design direction (inspiration, logo, colours, fonts); screenshots of every built screen were asked for and aren't done yet.
 7. A lawyer to review the terms, privacy policy, refund policy and subscription flow before launch.
 8. When to stop reviewing every new listing (decision 59).
+9. Booked-time defaults (decision 105): keep the spec's 15 minutes, 10 people, 2 per booking, or change them.
+10. "Just the basics" listing path (DISCUSSION 6, wireframe "0 · How would you like to list?"): go ahead, and 2 or 3 minimum photos? Not part of M6.
 
 ## Handling a deletion request before M8 (decision 78)
 

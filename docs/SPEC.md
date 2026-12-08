@@ -211,7 +211,7 @@ Buyers book a free timed entry slot instead of lining up; paid members book the 
 4. 24 h before opening, unbooked first-hour capacity opens to free members.
 5. Buyers manage their own booking: they can change to a later slot with room, switch to walking in, or cancel ("I can't make it") at any time before their slot ends. None of these count against them. See **Arrival and roll call** below.
 6. **Keeping your booking.** A booking that ends with no check-in, no change and no cancellation is a **missed booking**. Three missed bookings in 90 days pause booking for 30 days (walk-in still allowed). Both numbers live in `app_settings`. Buyers see this on `/me` as "Keeping your bookings", in positive words: never "strike" or "penalty" in any copy. (Internally the table and column keep the name `strikes`; see DECISIONS #86.)
-7. When a slot is full, the user can join a **waitlist** for it; if a spot frees, the first person on the waitlist is offered it by push and SMS and has 15 minutes to accept.
+7. When every slot for the day is full, the user can join the day's **waitlist** (one line per sale day, not per slot); if a spot frees, the first person on the waitlist is offered it, whatever its time, by app notification (email if push isn't allowed), and has 15 minutes to accept (DECISIONS 102, 103).
 8. Booking reveals the full address immediately if reveal time has passed; otherwise it shows the reveal time.
 
 **Arrival and roll call**

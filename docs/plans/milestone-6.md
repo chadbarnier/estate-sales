@@ -39,15 +39,16 @@ Capacity counts **people** (party size), not bookings.
 - `waitlist`, `walk_in_counts`, `strikes` (internal name; "missed bookings" to buyers), `door_events` (offline sync, idempotent by client id).
 - Functions: `book_slot`, `change_booking` (inside `book_slot`), `cancel_booking`, `leave_for_walk_ins`, `check_in_self`, `join_waitlist`, `accept_waitlist_offer`, `door_manifest`, `door_sync`, `roll_call`, `mark_missed_bookings(now)`, `expire_waitlist_offers(now)`, `public_slots(sale_id)` (counts only).
 - `public_sales` changes for decision 81 (address by tier).
+- **Follow-up migration for decision 102:** the waitlist becomes one line per sale day (`waitlist.sale_day_id`, no slot; `join_waitlist(sale_day_id, party)` only when every slot that day is full; "Not this time" keeps the place; a lapsed hold removes it). Waitlist offers queue push and in-app notifications, and email only when the user has no push subscription (103).
 - Scheduled jobs on `pg_cron` (decision 80), in a separate migration that skips itself where `pg_cron` isn't installed.
 
 ## Screens (designs in `docs/brand/app-brand.html`)
 
-- Sale page: Pick a time (members' hour in yellow, places left, waitlist on full slots).
-- `/me/bookings/[id]`: Your entry (code, QR, I'm here, Running late?, directions), Checked in, Running late.
+- Sale page: Pick a time (members' hour in yellow, full times crossed out; one waitlist for the day once every time is full, decision 102; the offer is a blocking dialog).
+- `/me/bookings/[id]`: Your entry (code, I'm here, Running late?, directions), Checked in, Running late.
 - `/me`: Keeping your bookings (only to the user).
 - `/seller/sales/[id]/entry`: settings and bookings by slot.
-- Door mode: the line, Roll call, scan or type a code, Admit walk-in, offline indicator and "last synced".
+- Door mode: the line (tap a name to show their code and let them in or mark them not here, decision 104), Roll call with early birds, Admit walk-in, offline indicator and "last synced". No code typing or scanning.
 
 ## Tests
 
