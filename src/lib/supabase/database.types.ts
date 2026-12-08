@@ -161,6 +161,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"bookings": {
+                  Row: {
+                    "absent_at": string | null,"admitted_at": string | null,"cancel_reason": string | null,"cancelled_at": string | null,"changed_at": string | null,"checked_in_at": string | null,"code": string,"created_at": string,"id": string,"member_at_booking": boolean,"missed_at": string | null,"party_size": number,"previous_slot_id": string | null,"sale_id": string,"slot_id": string | null,"status": string,"tentative_until": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "absent_at"?: string | null,"admitted_at"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"changed_at"?: string | null,"checked_in_at"?: string | null,"code": string,"created_at"?: string,"id"?: string,"member_at_booking"?: boolean,"missed_at"?: string | null,"party_size": number,"previous_slot_id"?: string | null,"sale_id": string,"slot_id"?: string | null,"status"?: string,"tentative_until"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "absent_at"?: string | null,"admitted_at"?: string | null,"cancel_reason"?: string | null,"cancelled_at"?: string | null,"changed_at"?: string | null,"checked_in_at"?: string | null,"code"?: string,"created_at"?: string,"id"?: string,"member_at_booking"?: boolean,"missed_at"?: string | null,"party_size"?: number,"previous_slot_id"?: string | null,"sale_id"?: string,"slot_id"?: string | null,"status"?: string,"tentative_until"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bookings_previous_slot_id_fkey"
+      columns: ["previous_slot_id"]
+isOneToOne: false
+      referencedRelation: "slots"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "public_sales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "sales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_slot_id_fkey"
+      columns: ["slot_id"]
+isOneToOne: false
+      referencedRelation: "slots"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"care_tasks": {
                   Row: {
                     "cost_cents": number | null,"created_at": string,"done_at": string | null,"done_by": string | null,"due_date": string | null,"id": string,"notes": string | null,"sale_id": string | null,"seller_id": string,"status": string,"type": string
@@ -196,6 +240,44 @@ isOneToOne: false
       columns: ["seller_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"door_events": {
+                  Row: {
+                    "applied": boolean,"booking_id": string | null,"delta": number | null,"happened_at": string,"id": string,"kind": string,"received_at": string,"recorded_by": string | null,"sale_day_id": string,"slot_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "applied"?: boolean,"booking_id"?: string | null,"delta"?: number | null,"happened_at": string,"id": string,"kind": string,"received_at"?: string,"recorded_by"?: string | null,"sale_day_id": string,"slot_id"?: string | null
+                  }
+                  Update: {
+                    "applied"?: boolean,"booking_id"?: string | null,"delta"?: number | null,"happened_at"?: string,"id"?: string,"kind"?: string,"received_at"?: string,"recorded_by"?: string | null,"sale_day_id"?: string,"slot_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "door_events_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "door_events_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "door_events_sale_day_id_fkey"
+      columns: ["sale_day_id"]
+isOneToOne: false
+      referencedRelation: "sale_days"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "door_events_slot_id_fkey"
+      columns: ["slot_id"]
+isOneToOne: false
+      referencedRelation: "slots"
       referencedColumns: ["id"]
     }
                   ]
@@ -633,6 +715,64 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"slots": {
+                  Row: {
+                    "capacity": number,"created_at": string,"ends_at": string,"id": string,"members_only": boolean,"offset_minutes": number,"sale_day_id": string,"sale_id": string,"starts_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "capacity": number,"created_at"?: string,"ends_at": string,"id"?: string,"members_only"?: boolean,"offset_minutes": number,"sale_day_id": string,"sale_id": string,"starts_at": string
+                  }
+                  Update: {
+                    "capacity"?: number,"created_at"?: string,"ends_at"?: string,"id"?: string,"members_only"?: boolean,"offset_minutes"?: number,"sale_day_id"?: string,"sale_id"?: string,"starts_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "slots_sale_day_id_fkey"
+      columns: ["sale_day_id"]
+isOneToOne: false
+      referencedRelation: "sale_days"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "slots_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "public_sales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "slots_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "sales"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"strikes": {
+                  Row: {
+                    "booking_id": string,"created_at": string,"id": string,"reason": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "booking_id": string,"created_at"?: string,"id"?: string,"reason"?: string,"user_id": string
+                  }
+                  Update: {
+                    "booking_id"?: string,"created_at"?: string,"id"?: string,"reason"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "strikes_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: true
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "strikes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"subscriptions": {
                   Row: {
                     "cancel_at_period_end": boolean,"canceled_at": string | null,"card_brand": string | null,"card_fingerprint_hash": string | null,"card_last4": string | null,"created_at": string,"current_period_end": string | null,"current_period_start": string | null,"ended_at": string | null,"grace_until": string | null,"id": string,"last_event_at": string,"plan": string | null,"promo_code_id": string | null,"provider": string,"status": string,"stripe_customer_id": string,"stripe_subscription_id": string,"trial_end": string | null,"updated_at": string,"user_id": string
@@ -691,6 +831,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"waitlist": {
+                  Row: {
+                    "created_at": string,"id": string,"offer_expires_at": string | null,"offered_at": string | null,"party_size": number,"sale_id": string,"slot_id": string,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"offer_expires_at"?: string | null,"offered_at"?: string | null,"party_size": number,"sale_id": string,"slot_id": string,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"offer_expires_at"?: string | null,"offered_at"?: string | null,"party_size"?: number,"sale_id"?: string,"slot_id"?: string,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "waitlist_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "public_sales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "waitlist_sale_id_fkey"
+      columns: ["sale_id"]
+isOneToOne: false
+      referencedRelation: "sales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "waitlist_slot_id_fkey"
+      columns: ["slot_id"]
+isOneToOne: false
+      referencedRelation: "slots"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "waitlist_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"walk_in_counts": {
+                  Row: {
+                    "count": number,"sale_day_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "count"?: number,"sale_day_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "count"?: number,"sale_day_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "walk_in_counts_sale_day_id_fkey"
+      columns: ["sale_day_id"]
+isOneToOne: true
+      referencedRelation: "sale_days"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -736,7 +934,7 @@ isOneToOne: false
                   ]
                 },"public_sales": {
                   Row: {
-                    "access_flags": (string)[],"access_notes": string | null,"address_reveal_hours": number,"address_revealed": boolean | null,"booked_entry": boolean | null,"bundle_deals": boolean,"categories": (string)[],"cover_path": string | null,"cover_photo_id": string | null,"days": Json | null,"description": string | null,"display_name": string | null,"fill_a_bag_cents": number | null,"first_day": string | null,"first_hour_minutes": number,"first_opens_at": string | null,"fuzzed_lat": number | null,"fuzzed_lng": number | null,"highlights": (string)[],"house_rules": string | null,"id": string,"is_owner": boolean | null,"item_count": number | null,"large_item_pickup": string | null,"last_closes_at": string | null,"last_day": string | null,"last_hour_discount_pct": number,"lat": number | null,"lng": number | null,"members_hour": boolean | null,"offers_welcome": boolean,"parking_notes": string | null,"payment_methods": (string)[],"phase": string | null,"photo_count": number | null,"postcode": string | null,"price_cap_cents": number | null,"pricing_style": string | null,"published_at": string | null,"reveal_at": string | null,"sale_type": string | null,"slug": string | null,"state": string | null,"street": string | null,"suburb": string | null,"timezone": string,"title": string | null,"trailer_needed": boolean,"walk_ins": boolean | null,"wet_weather": string | null
+                    "access_flags": (string)[],"access_notes": string | null,"address_reveal_hours": number,"address_revealed": boolean | null,"booked_entry": boolean | null,"bundle_deals": boolean,"categories": (string)[],"cover_path": string | null,"cover_photo_id": string | null,"days": Json | null,"description": string | null,"display_name": string | null,"fill_a_bag_cents": number | null,"first_day": string | null,"first_hour_minutes": number,"first_opens_at": string | null,"free_reveal_at": string | null,"fuzzed_lat": number | null,"fuzzed_lng": number | null,"highlights": (string)[],"house_rules": string | null,"id": string,"is_owner": boolean | null,"item_count": number | null,"large_item_pickup": string | null,"last_closes_at": string | null,"last_day": string | null,"last_hour_discount_pct": number,"lat": number | null,"lng": number | null,"members_hour": boolean | null,"my_reveal_at": string | null,"offers_welcome": boolean,"parking_notes": string | null,"payment_methods": (string)[],"phase": string | null,"photo_count": number | null,"postcode": string | null,"price_cap_cents": number | null,"pricing_style": string | null,"published_at": string | null,"reveal_at": string | null,"sale_type": string | null,"slug": string | null,"state": string | null,"street": string | null,"suburb": string | null,"timezone": string,"title": string | null,"trailer_needed": boolean,"walk_ins": boolean | null,"wet_weather": string | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -754,6 +952,36 @@ isOneToOne: false
             "accept_helper_invite":
 { Args: { "p_token": string }; Returns: string
                            },
+"accept_tentative_booking":
+{ Args: { "p_booking_id": string,"p_now"?: string }; Returns: undefined
+                           },
+"accept_waitlist_offer":
+{ Args: { "p_now"?: string,"p_waitlist_id": string }; Returns: {
+              "absent_at": string | null,
+"admitted_at": string | null,
+"cancel_reason": string | null,
+"cancelled_at": string | null,
+"changed_at": string | null,
+"checked_in_at": string | null,
+"code": string,
+"created_at": string,
+"id": string,
+"member_at_booking": boolean,
+"missed_at": string | null,
+"party_size": number,
+"previous_slot_id": string | null,
+"sale_id": string,
+"slot_id": string | null,
+"status": string,
+"tentative_until": string | null,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "bookings"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "add_business_days":
 { Args: { "n": number,"start_date": string }; Returns: string
                            },
@@ -763,11 +991,68 @@ isOneToOne: false
 "all_short":
 { Args: { "arr": (string)[],"max_len": number }; Returns: boolean
                            },
+"book_slot":
+{ Args: { "p_now"?: string,"p_party_size": number,"p_slot_id": string }; Returns: {
+              "absent_at": string | null,
+"admitted_at": string | null,
+"cancel_reason": string | null,
+"cancelled_at": string | null,
+"changed_at": string | null,
+"checked_in_at": string | null,
+"code": string,
+"created_at": string,
+"id": string,
+"member_at_booking": boolean,
+"missed_at": string | null,
+"party_size": number,
+"previous_slot_id": string | null,
+"sale_id": string,
+"slot_id": string | null,
+"status": string,
+"tentative_until": string | null,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "bookings"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"booking_refusal":
+{ Args: { "p_now"?: string,"p_slot_id": string,"p_tier": string,"p_user_id": string }; Returns: string
+                           },
+"call_app_job":
+{ Args: { "p_path": string }; Returns: undefined
+                           },
 "can_read_sale":
 { Args: { "p_sale_id": string }; Returns: boolean
                            },
+"can_run_door":
+{ Args: { "p_sale_day_id": string }; Returns: boolean
+                           },
+"cancel_booking":
+{ Args: { "p_booking_id": string,"p_now"?: string,"p_reason"?: string }; Returns: undefined
+                           },
+"check_in_self":
+{ Args: { "p_booking_id": string,"p_now"?: string }; Returns: undefined
+                           },
 "count_promo_use":
 { Args: { "p_promo_code_id": string }; Returns: undefined
+                           },
+"door_manifest":
+{ Args: { "p_now"?: string,"p_sale_day_id": string }; Returns: Json
+                           },
+"door_name":
+{ Args: { "p_display_name": string }; Returns: string
+                           },
+"door_sync":
+{ Args: { "p_events": Json,"p_now"?: string,"p_sale_day_id": string }; Returns: Json
+                           },
+"expire_holds":
+{ Args: { "p_now"?: string }; Returns: number
+                           },
+"generate_slots":
+{ Args: { "p_sale_day_id": string }; Returns: undefined
                            },
 "get_setting":
 { Args: { "setting_key": string }; Returns: Json
@@ -798,14 +1083,43 @@ isOneToOne: false
 "item_sale_id":
 { Args: { "p_item_id": string }; Returns: string
                            },
+"join_waitlist":
+{ Args: { "p_now"?: string,"p_party_size": number,"p_slot_id": string }; Returns: string
+                           },
+"leave_waitlist":
+{ Args: { "p_now"?: string,"p_waitlist_id": string }; Returns: undefined
+                           },
 "local_today":
 { Args: { "tz"?: string }; Returns: string
+                           },
+"mark_missed_bookings":
+{ Args: { "p_now"?: string }; Returns: number
+                           },
+"mark_notification_read":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "member_tier":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"member_tier_of":
+{ Args: { "p_user_id": string }; Returns: string
+                           },
+"my_booking_standing":
+{ Args: { "p_now"?: string }; Returns: {
+              "limit_count": number,"missed_recent": number,"paused_until": string,"window_days": number
+            }[]
+                           },
+"new_booking_code":
+{ Args: { "p_sale_id": string }; Returns: string
+                           },
+"offer_freed_places":
+{ Args: { "p_now"?: string,"p_slot_id": string }; Returns: undefined
+                           },
 "owns_editable_sale":
 { Args: { "p_sale_id": string }; Returns: boolean
+                           },
+"place_rescheduled_bookings":
+{ Args: { "p_day_map"?: Json,"p_sale_id": string }; Returns: undefined
                            },
 "public_catalogue_summary":
 { Args: { "p_sale_id": string }; Returns: {
@@ -826,6 +1140,20 @@ isOneToOne: false
 { Args: { "p_sale_id": string }; Returns: {
               "alt_text": string,"height": number,"id": string,"is_cover": boolean,"room_id": string,"storage_path": string,"width": number
             }[]
+                           },
+"public_slots":
+{ Args: { "p_sale_id": string }; Returns: {
+              "can_book": boolean,"capacity": number,"day_date": string,"ends_at": string,"id": string,"max_party": number,"members_only": boolean,"mine": boolean,"on_waitlist": boolean,"places_left": number,"refusal": string,"sale_day_id": string,"starts_at": string
+            }[]
+                           },
+"queue_notification":
+{ Args: { "p_channels": (string)[],"p_payload": Json,"p_type": string,"p_user_id": string }; Returns: undefined
+                           },
+"refresh_booking_standing":
+{ Args: { "p_now"?: string,"p_undo"?: boolean,"p_user_id": string }; Returns: undefined
+                           },
+"refusal_message":
+{ Args: { "p_reason": string }; Returns: string
                            },
 "remove_helper":
 { Args: { "p_email": string,"p_sale_id": string }; Returns: undefined
@@ -890,8 +1218,19 @@ isOneToOne: false
               "is_owner": boolean,"owner_name": string,"seller_mode": string
             }[]
                            },
+"sale_first_opens_at":
+{ Args: { "p_sale_id": string }; Returns: string
+                           },
 "sale_is_editable":
 { Args: { "sale_status": string }; Returns: boolean
+                           },
+"sale_live_booking_count":
+{ Args: { "p_sale_id": string }; Returns: number
+                           },
+"sale_live_status":
+{ Args: { "p_now"?: string,"p_sale_id": string }; Returns: {
+              "admitting_starts_at": string,"open_now": boolean,"walk_ins_from": string,"walk_ins_now": boolean
+            }[]
                            },
 "sale_missing_fields":
 { Args: { "p_sale_id": string }; Returns: (string)[]
@@ -918,11 +1257,17 @@ isOneToOne: false
 "setting_int":
 { Args: { "p_default": number,"p_key": string }; Returns: number
                            },
+"slot_people":
+{ Args: { "p_now"?: string,"p_slot_id": string }; Returns: number
+                           },
 "submit_sale_for_review":
 { Args: { "p_sale_id": string }; Returns: (string)[]
                            },
 "text_array_to_string":
 { Args: { "arr": (string)[] }; Returns: string
+                           },
+"trusted_now":
+{ Args: { "p_now": string }; Returns: string
                            },
 "withdraw_sale_from_review":
 { Args: { "p_sale_id": string }; Returns: undefined

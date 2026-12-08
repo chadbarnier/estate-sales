@@ -118,12 +118,15 @@ end $$;
 reset role;
 
 -- ===== Signed-in buyer B: reveal timing =====
+-- B is a paid member here (founding period running): the seller's reveal time applies. Free members
+-- see the address later (decision 81), tested in 60_entry_queue.sql.
+update public.app_settings set value = to_jsonb((public.local_today() + 1)::text) where key = 'founding_until';
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"30000000-0000-0000-0000-0000000000b1","role":"authenticated"}';
 do $$
 declare r record;
 begin
-  assert public.member_tier() = 'free', 'no founding period set: free';
+  assert public.member_tier() = 'paid', 'founding period: paid';
 
   -- P: reveal_at is exactly now() -> revealed.
   select * into r from public.public_sales where slug = 'p-sale';
@@ -186,6 +189,8 @@ do $$ begin
   raise notice 'ok - public_sales is read-only';
 end $$;
 reset role;
+
+update public.app_settings set value = 'null'::jsonb where key = 'founding_until';
 
 -- Back to exactly at reveal for the rest.
 update public.sale_days set opens_at = opens_at - interval '1 microsecond', closes_at = closes_at - interval '1 microsecond'
