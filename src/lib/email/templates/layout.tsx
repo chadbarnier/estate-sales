@@ -4,10 +4,13 @@ export function EmailLayout({
   preview,
   appName,
   children,
+  footer,
 }: {
   preview: string;
   appName: string;
   children: React.ReactNode;
+  /** Why the person is getting this email. Defaults to the seller wording. */
+  footer?: string;
 }) {
   return (
     <Html lang="en-AU">
@@ -18,8 +21,8 @@ export function EmailLayout({
           <Text style={{ fontSize: 18, fontWeight: 600, margin: "0 0 16px" }}>{appName}</Text>
           <Section>{children}</Section>
           <Text style={{ fontSize: 13, color: "#57534e", marginTop: 32 }}>
-            You&apos;re getting this email because you listed a sale with {appName}. Just reply if you need help: a real
-            person reads every message.
+            {footer ?? `You're getting this email because you listed a sale with ${appName}.`} Just reply if you need
+            help: a real person reads every message.
           </Text>
         </Container>
       </Body>
@@ -29,7 +32,7 @@ export function EmailLayout({
 
 export const p = { fontSize: 16, lineHeight: "24px", margin: "0 0 16px" } as const;
 export const button = {
-  backgroundColor: "#2f5d4c",
+  backgroundColor: "#4a1942",
   color: "#ffffff",
   padding: "12px 20px",
   borderRadius: 8,

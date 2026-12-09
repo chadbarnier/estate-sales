@@ -27,4 +27,6 @@ for f in supabase/tests/[0-9]*.sql; do
   echo "test: $f"
   "${PSQL[@]}" -f "$f"
 done
+echo "test: supabase/tests/concurrency.sh"
+supabase/tests/concurrency.sh
 echo "All database tests passed."

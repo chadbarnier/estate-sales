@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App Brand: Buyer and Seller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700..900&family=Atkinson+Hyperlegible+Next:wght@400..800&family=Caveat:wght@500..700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
+<style>
+/* App brand v1: how the marketing brand turns into the two sides of the app.
+   Buyer side keeps the stickers and colour. Seller side is linen, ink and one fig button. */
+:root{color-scheme:light;
+--ink:#1e1b2e;--soft:#5e5a6e;--paper:#f6f2ea;--bg:#fffdf8;--line:#e6e1d6;
+--fig:#4a1942;--pink:#ff5c93;--yel:#f6c445;--tint:#f8e9f0;--deep:#2b0d26;
+--linen:#f7f4ee;--mist:#efe9ef;--sink:#23202c;--ssoft:#5f5b68;--sline:#e4ded3;
+--ok:#2f7d4f;--okb:#e3f1e8;--late:#7a4f00;--lateb:#fdf0d5;--mov:#4b3fa8;--movb:#ece8fc;--gone:#6b6775;--goneb:#eeecef;
+--disp:"Unbounded",system-ui,sans-serif;--text:"Atkinson Hyperlegible Next",system-ui,sans-serif;--hand:"Caveat",cursive;--gun:"Courier Prime",monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--text);overflow-x:clip}
+h1,h2,h3,.d{font-family:var(--disp);font-weight:800;letter-spacing:-.035em;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,72px)}
+h2{font-size:clamp(28px,4vw,48px);margin-bottom:12px}
+h3{font-size:17px;line-height:1.2;margin-bottom:6px;letter-spacing:-.02em}
+p{margin:0 0 12px}
+.band{padding:clamp(44px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--paper)}
+.kicker{display:inline-block;font:800 13px var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--fig);margin-bottom:10px}
+.lede{max-width:66ch;color:var(--soft);font-size:18px}
+.note{font-size:14px;color:var(--soft)}
+.hero{background:var(--fig);color:#fffdf8}
+.hero h1{color:var(--pink)}
+.hero p{max-width:62ch;font-size:19px}
+.hero .kicker{color:#ffb3cf}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.toc a{color:#fffdf8;text-decoration:none;font:700 14px var(--text);padding:7px 14px;border-radius:99px;background:#ffffff1f}
+.toc a:hover{background:#ffffff33}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.side{border-radius:22px;padding:22px}
+.side.buy{background:var(--fig);color:#fffdf8}
+.side.sell{background:var(--linen);color:var(--sink);box-shadow:inset 0 0 0 2px var(--sline)}
+.side h3{font-size:22px}
+.side.buy h3{color:var(--pink)}
+.side p{margin:0}
+
+/* the dial table */
+.dial{margin-top:28px;border-radius:20px;overflow:hidden;box-shadow:0 0 0 2px var(--line)}
+.dr{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);border-top:2px solid var(--line)}
+.dr:first-child{border-top:0}
+.dr>*{padding:14px 18px;font-size:16px}
+.dr .k{font:800 14px var(--text);text-transform:uppercase;letter-spacing:.06em;color:var(--soft);background:var(--paper)}
+.dr .b{background:#fff}
+.dr .s{background:var(--linen)}
+.dr.hd>*{font:800 13px var(--text);text-transform:uppercase;letter-spacing:.08em}
+.dr.hd .b{background:var(--fig);color:#fffdf8}.dr.hd .s{background:var(--mist);color:var(--sink)}
+.dr .lab{display:none}
+
+/* swatches */
+.sw2{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:24px}
+.swset h3{margin-bottom:12px}
+.sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.sw{border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #0000001a;background:#fff;font-size:13px}
+.sw i{display:block;height:64px}
+.sw div{padding:8px 10px}
+.sw b{display:block;font-size:14px}
+.sw code{font:700 12px var(--gun);color:var(--soft)}
+.status{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* status pills shared */
+.st{display:inline-flex;align-items:center;gap:6px;font:800 12px/1 var(--text);padding:6px 10px;border-radius:99px;white-space:nowrap}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.st.ok{color:var(--ok);background:var(--okb)}.st.late{color:var(--late);background:var(--lateb)}.st.mov{color:var(--mov);background:var(--movb)}.st.gone{color:var(--gone);background:var(--goneb)}.st.exp{color:var(--sink);background:#fff;box-shadow:inset 0 0 0 1.5px var(--sline)}
+
+/* type scales */
+.types{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:24px}
+.tscale{border-radius:22px;padding:22px}
+.tscale.buy{background:#fff;box-shadow:0 0 0 2px var(--line)}
+.tscale.sell{background:var(--linen);color:var(--sink);box-shadow:inset 0 0 0 2px var(--sline)}
+.trow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 0;border-top:1px dashed #0000001f}
+.trow:first-of-type{border-top:0}
+.trow small{font:700 12px var(--text);color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+
+/* phones */
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:34px 26px;margin-top:28px}
+.shot h3{margin-top:14px}
+.shot p{font-size:15px;color:var(--soft);margin:0}
+.phone{width:100%;max-width:340px;margin:0 auto;border:9px solid #17151f;border-radius:40px;overflow:hidden;position:relative;font-size:15px;line-height:1.4;box-shadow:0 18px 40px -18px #1e1b2e55;height:690px;display:flex;flex-direction:column}
+.phone .sb{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font:800 12px var(--text)}
+.scr{flex:1;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.pad{padding:14px 16px}
+.phone.buy{background:var(--bg);color:var(--ink)}
+.phone.buy .sb{background:var(--fig);color:#fffdf8}
+.phone.sell{background:var(--linen);color:var(--sink)}
+.phone.sell .sb{background:var(--linen);color:var(--sink)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 16px 12px}
+.phone.buy .bar{background:var(--fig);color:#fffdf8}
+.bar .bk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ffffff22;font-weight:800}
+.phone.sell .bar .bk{background:#fff;box-shadow:inset 0 0 0 1.5px var(--sline)}
+.bar .t{flex:1;font:800 14px var(--text)}
+.ttl{font:800 20px/1.08 var(--disp);letter-spacing:-.035em;margin:2px 0 8px}
+.phone.sell .ttl{font-size:18px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.pill{font:800 12px/1 var(--text);padding:6px 10px;border-radius:99px;background:var(--tint);color:var(--fig)}
+.pill.y{background:var(--yel);color:var(--ink)}.pill.k{background:var(--ink);color:#fffdf8}
+.photo{height:150px;flex:none;background:radial-gradient(60% 55% at 28% 30%,#f0e4cf 0,transparent 70%),radial-gradient(55% 60% at 75% 70%,#7a5638 0,transparent 72%),#d9c3a0;position:relative}
+.photo .lb{position:absolute;left:10px;bottom:10px;font:700 11px var(--text);background:#1e1b2ecc;color:#fff;padding:3px 7px;border-radius:6px}
+.lbl{font:800 12px var(--text);text-transform:uppercase;letter-spacing:.07em;color:var(--soft);margin:6px 0 8px}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.slot{font:800 13px var(--text);text-align:center;padding:9px 0;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
+.slot.m{background:#fdf3d6;box-shadow:inset 0 0 0 1.5px #f0d48a}
+.slot.on{background:var(--pink);box-shadow:none;color:var(--ink)}
+.slot.x{color:#aaa5b5;text-decoration:line-through;background:#f3f1ec;box-shadow:none}
+.chunky{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--pink);color:var(--ink);font:800 17px var(--text);box-shadow:0 5px 0 var(--deep);margin-top:14px}
+.flat{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--fig);color:#fff;font:800 17px var(--text);margin-top:10px}
+.flat.o{background:#fff;color:var(--sink);box-shadow:inset 0 0 0 2px var(--sink)}
+.flat.sm{min-height:44px;font-size:15px;width:auto;padding:0 14px;margin:0}
+.tagbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px 0 26px;font:800 15px var(--text);background:#efe2c2;color:var(--ink);clip-path:polygon(14px 0,100% 0,100% 100%,14px 100%,0 50%);border:0}
+.tick{border-radius:18px;background:var(--fig);color:#fffdf8;position:relative;overflow:hidden;margin-top:4px}
+.tick .top{padding:16px;border-bottom:2px dashed #ffffff40}
+.tick .top small{font:800 11px var(--text);letter-spacing:.14em;text-transform:uppercase;color:#ffb3cf}
+.tick .top b{display:block;font:800 34px/1 var(--disp);letter-spacing:-.04em;margin:6px 0 4px}
+.tick .bot{padding:16px;display:grid;grid-template-columns:88px 1fr;gap:14px;align-items:center}
+.qr{width:88px;height:88px;background:#fff;border-radius:8px;padding:6px;display:grid;grid-template-columns:repeat(11,1fr);gap:1px}
+.qr i{background:#1e1b2e;border-radius:1px}.qr i.o{background:transparent}
+.code{font:700 26px/1 var(--gun);letter-spacing:.12em}
+.tick::before,.tick::after{content:"";position:absolute;top:var(--nt,104px);width:20px;height:20px;border-radius:50%;background:var(--bg);transform:translateY(-50%)}
+.tick::before{left:-10px}.tick::after{right:-10px}
+.mini{font-size:14px;color:var(--soft)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:10px 16px 18px;box-shadow:0 -10px 30px #0003}
+.sheet .grab{width:40px;height:5px;border-radius:5px;background:#d9d4cc;margin:0 auto 12px}
+.dim{position:absolute;inset:0;background:#1e1b2e80}
+.opt{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:12px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--line);margin-bottom:8px;font-size:15px}
+.opt i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px #b8b2c2}
+.opt.on{box-shadow:inset 0 0 0 2.5px var(--fig);background:var(--tint)}
+.opt.on i{box-shadow:inset 0 0 0 6px var(--fig)}
+.opt b{display:block}
+.opt span{color:var(--soft);font-size:13px}
+.phone.sell .opt.on{background:#fff}
+/* deli ticket (buyer, walk-in) */
+.tom{--w:150px;--h:178px;width:var(--w);height:var(--h);background:#f6f2e9;color:#2a2622;margin:8px auto 0;display:grid;place-items:center;clip-path:polygon(0 0,9% 0,50% 34%,91% 0,100% 0,100% 64%,50% 100%,0 64%);position:relative;filter:none}
+.tomw{filter:drop-shadow(0 1px 1px #0003) drop-shadow(0 8px 14px #0002);transform:rotate(-4deg)}
+.tom b{font:700 38px/1 var(--gun);letter-spacing:.04em;margin-top:16px}
+.tom small{position:absolute;top:37%;left:0;right:0;text-align:center;font:700 8px var(--text);letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+.tom i{position:absolute;left:50%;top:70%;width:14px;height:10px;margin-left:-7px;background:#2a2622;clip-path:polygon(0 0,100% 0,50% 100%)}
+.tom.y{background:var(--yel)}
+.serving{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.serving div{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.serving b{display:block;font:700 22px var(--gun)}
+.pend{display:inline-block;font:800 11px var(--text);letter-spacing:.06em;text-transform:uppercase;background:var(--yel);color:var(--ink);padding:3px 8px;border-radius:6px;vertical-align:middle;margin-left:6px}
+/* seller bits */
+.card{background:#fff;border-radius:16px;padding:14px;box-shadow:inset 0 0 0 1.5px var(--sline);margin-bottom:10px}
+.check{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}
+.check li{display:grid;grid-template-columns:22px 1fr;gap:10px;font-size:15px}
+.check li::before{content:"";width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 2px #c9c2b6;margin-top:1px}
+.check li.done::before{background:var(--ok);box-shadow:none;clip-path:none}
+.check li.done{color:var(--ssoft)}
+.nav{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--sline);background:#fff;flex:none}
+.nav span{text-align:center;font:700 12px var(--text);padding:10px 0 14px;color:var(--ssoft)}
+.nav span::before{content:"";display:block;width:22px;height:22px;border-radius:7px;margin:0 auto 4px;background:#e7e2da}
+.nav span.on{color:var(--fig)}.nav span.on::before{background:var(--fig)}
+.talk{position:absolute;right:14px;bottom:70px;display:flex;align-items:center;gap:8px;background:#fff;color:var(--sink);font:800 13px var(--text);padding:9px 14px;border-radius:99px;box-shadow:0 0 0 1.5px var(--sline),0 6px 14px #0001}
+.talk::before{content:"";width:16px;height:13px;border-radius:7px 7px 7px 2px;background:var(--fig)}
+.seg2{display:grid;grid-template-columns:1fr 1fr;background:#ebe6dd;border-radius:12px;padding:4px;margin:4px 0 14px}
+.seg2 span{text-align:center;font:800 14px var(--text);padding:9px 4px;border-radius:9px;color:var(--ssoft)}
+.seg2 span.on{background:#fff;color:var(--sink);box-shadow:0 1px 2px #0002}
+.fld{margin-bottom:12px}
+.fld label{display:block;font:800 13px var(--text);margin-bottom:5px}
+.fld .in{background:#fff;border-radius:12px;padding:11px 12px;box-shadow:inset 0 0 0 1.5px var(--sline);font-size:15px}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.thumbs i{aspect-ratio:1;border-radius:10px;background:radial-gradient(60% 60% at 30% 30%,#f0e4cf,transparent 70%),#c9a27a}
+.thumbs i:nth-child(2){background:radial-gradient(60% 60% at 60% 40%,#e9d9a8,transparent 70%),#a7895a}
+.thumbs i:nth-child(3){background:radial-gradient(60% 60% at 40% 60%,#d6d3c8,transparent 70%),#5b5f60}
+.thumbs i.add{background:#fff;box-shadow:inset 0 0 0 1.5px var(--sline);display:grid;place-items:center;font:800 22px var(--text);color:var(--ssoft);font-style:normal}
+.hint{background:var(--mist);border-radius:12px;padding:10px 12px;font-size:14px}
+.chips{display:flex;gap:6px;overflow:hidden;margin:4px 0 12px}
+.chips span{flex:none;font:800 13px var(--text);padding:8px 12px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--sline)}
+.chips span.on{background:var(--sink);color:#fff;box-shadow:none}
+.cap{background:#fff;border-radius:14px;padding:12px;box-shadow:inset 0 0 0 1.5px var(--sline);font-size:14px;line-height:1.45}
+.cap mark{background:#f3ead3;border-radius:4px;padding:0 2px}
+.now{background:var(--fig);color:#fff;border-radius:16px;padding:12px 14px}
+.now small{font:800 11px var(--text);letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.now b{display:block;font:800 22px/1.1 var(--disp);letter-spacing:-.03em;margin-top:3px}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.counts div{background:#fff;border-radius:12px;padding:8px;text-align:center;font-size:12px;box-shadow:inset 0 0 0 1.5px var(--sline)}
+.counts b{display:block;font:800 20px var(--text)}
+.sh{font:800 12px var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--ssoft);margin:10px 0 6px;display:flex;justify-content:space-between}
+.who{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;background:#fff;border-radius:12px;padding:9px 12px;margin-bottom:6px;box-shadow:inset 0 0 0 1.5px var(--sline)}
+.who b{font-size:15px}
+.who span.m{font-size:12.5px;color:var(--ssoft);font-family:var(--text)}
+.who code{font:700 13px var(--gun)}
+.who .act{grid-row:span 2}
+.who.lt{box-shadow:inset 0 0 0 2px #e9c675;background:#fffaf0}
+.dock{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 16px;background:#fff;border-top:1.5px solid var(--sline)}
+.dock .flat{margin:0;min-height:54px;font-size:15px}
+.paycard{background:#fff;border-radius:20px;padding:18px;text-align:center;box-shadow:inset 0 0 0 2px var(--sink)}
+.paycard small{font:800 12px var(--text);letter-spacing:.1em;text-transform:uppercase;color:var(--ssoft)}
+.paycard b{display:block;font:800 22px/1.15 var(--disp);letter-spacing:-.03em;margin:8px 0 4px}
+.paycard .num{font:700 24px var(--gun);letter-spacing:.06em}
+
+/* late rule diagram */
+.rule{container-type:inline-size;margin-top:26px}
+.rtrack.r4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rs .tm{white-space:nowrap}
+.rtrack{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto minmax(0,1fr) minmax(0,1fr);gap:10px;position:relative}
+.rs{border-radius:16px;padding:14px;background:#fff;box-shadow:0 0 0 2px var(--line);position:relative}
+.rs .tm{font:700 20px var(--gun)}
+.rs p{margin:6px 0 0;font-size:15px}
+.rs.miss{background:var(--goneb);box-shadow:0 0 0 2px #d8d4dc}
+.rs.miss .tm{text-decoration:line-through;color:var(--gone)}
+.rs.a{background:var(--okb);box-shadow:0 0 0 2px #b9dcc6}
+.rs.b{background:var(--movb);box-shadow:0 0 0 2px #cdc6f3}
+.rs.c{background:var(--lateb);box-shadow:0 0 0 2px #ecd49b}
+.rs .n{position:absolute;top:-12px;right:12px;font:800 12px var(--text);background:var(--ink);color:#fff;border-radius:99px;padding:3px 9px}
+.rs.gap{background:transparent;box-shadow:none;display:grid;place-items:center;color:var(--soft);font:700 24px var(--hand);padding:0 4px}
+@container (max-width:760px){.rtrack,.rtrack.r4{grid-template-columns:minmax(0,1fr)}.rs.gap{padding:0;font-size:22px}}
+.both{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.say{border-radius:18px;padding:18px}
+.say.b{background:#fff;box-shadow:0 0 0 2px var(--line)}
+.say.s{background:var(--linen);box-shadow:inset 0 0 0 2px var(--sline)}
+.say ol{margin:8px 0 0;padding-left:20px}
+.say li{margin-bottom:6px}
+
+/* captions */
+.caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:24px}
+.capc{background:#fff;border-radius:18px;padding:18px;box-shadow:0 0 0 2px var(--line);display:flex;flex-direction:column}
+.capc.gentle{background:var(--linen);box-shadow:inset 0 0 0 2px var(--sline)}
+.capc .where{font:800 12px var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--fig)}
+.capc blockquote{margin:10px 0 14px;font-size:16px;white-space:pre-line;flex:1}
+.capc blockquote mark{background:#f3ead3;border-radius:4px;padding:0 3px}
+.cpy{align-self:flex-start;font:800 15px var(--text);min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--fig);color:#fff;cursor:pointer}
+.cpy:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.rules{margin-top:20px;background:var(--lateb);border-radius:16px;padding:16px 18px;font-size:16px}
+.rules ul{margin:6px 0 0;padding-left:20px}
+
+/* website content */
+.web{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;margin-top:26px}
+.art{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 0 0 2px var(--line)}
+.art .ph{height:220px;background:radial-gradient(60% 55% at 28% 30%,#eee6da 0,transparent 70%),radial-gradient(55% 60% at 75% 70%,#c8b8a6 0,transparent 72%),#fbf7f0;position:relative}
+.art .ph span{position:absolute;left:12px;bottom:12px;font:700 12px var(--text);background:#1e1b2ecc;color:#fff;padding:4px 8px;border-radius:6px}
+.art .body{padding:20px 22px 24px}
+.art h3{font-size:clamp(20px,2.4vw,28px);line-height:1.08;margin:8px 0 10px}
+.cardrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.acard{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px var(--line)}
+.acard i{display:block;height:110px;background:radial-gradient(60% 60% at 30% 30%,#f7e7c6,transparent 70%),#e8b36a}
+.acard:nth-child(2) i{background:radial-gradient(60% 60% at 60% 40%,#cfe0d8,transparent 70%),#6d8a7a}
+.acard:nth-child(3) i{background:radial-gradient(60% 60% at 40% 60%,#3a2f45,transparent 70%),#d45a4a}
+.acard div{padding:12px 14px 16px}
+.acard h3{font-size:15px;margin:6px 0 0}
+.story{background:var(--linen);color:var(--sink);border-radius:22px;padding:clamp(20px,3vw,32px);box-shadow:inset 0 0 0 2px var(--sline)}
+.story h3{font-size:clamp(20px,2.4vw,26px);margin:8px 0 12px;line-height:1.1}
+.story .qt{font:600 clamp(26px,3vw,34px)/1.15 var(--hand);color:var(--fig);margin:16px 0 8px}
+.facts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.facts3 div{background:#fff;border-radius:14px;padding:12px;font-size:14px;box-shadow:inset 0 0 0 1.5px var(--sline)}
+.facts3 b{display:block;font:800 22px var(--disp);letter-spacing:-.03em}
+.phn{font:800 11px var(--text);letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:#fff;padding:3px 8px;border-radius:6px}
+.tlist{margin:16px 0 0;padding-left:20px}
+.tlist li{margin-bottom:8px}
+
+footer{background:#141220;color:#d9d5e3;font-size:15px}
+footer a{color:#fff}
+
+@media(max-width:900px){.web{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+.split,.sw2,.types,.both{grid-template-columns:minmax(0,1fr)}
+.dr{grid-template-columns:minmax(0,1fr)}
+.dr.hd{display:none}
+.dr .k{padding-bottom:8px}
+.dr .lab{display:block;font:800 11px var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:2px}
+.cardrow,.facts3{grid-template-columns:minmax(0,1fr)}
+.cardrow .acard{display:grid;grid-template-columns:96px minmax(0,1fr)}.cardrow .acard i{height:auto}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hero"><div class="wrap">
+  <span class="kicker">Brand kit · the app · v1</span>
+  <h1>One app, two sides</h1>
+  <p>The marketing brand, turned into product. Buyers get the bright side: colour, stickers, deli tickets. Families get the calm side: linen, ink and one clear button at a time. Same fonts, same fig, same kindness.</p>
+  <nav class="toc" aria-label="On this page"><a href="#dial">Two sides</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#buyer">Buyer screens</a><a href="#seller">Seller screens</a><a href="#late">Arriving</a><a href="#share">Posting elsewhere</a><a href="#web">Website content</a></nav>
+</div></header>
+
+<section class="band" id="dial"><div class="wrap">
+  <span class="kicker">01 · The dial</span>
+  <h2>Same brand, turned up or down</h2>
+  <p class="lede">The buyer and the seller see one brand. What changes is how much of it shows. Bereavement mode turns the seller side down one more step.</p>
+  <div class="split">
+    <div class="side buy"><h3>Buyer side</h3><p>A Saturday treasure hunt. Quick, bright, a bit cheeky about the hunt. Never cheeky about the family.</p></div>
+    <div class="side sell"><h3>Seller side</h3><p>A calm helper. Clear, steady, never in a rush. Plain words, one thing at a time, help always one tap away.</p></div>
+  </div>
+  <div class="dial" role="table" aria-label="How each side uses the brand">
+    <div class="dr hd" role="row"><span class="k" role="columnheader">Part</span><span class="b" role="columnheader">Buyer</span><span class="s" role="columnheader">Seller</span></div>
+    <div class="dr" role="row"><span class="k" role="rowheader">Colour</span><span class="b" role="cell"><span class="lab">Buyer</span>Fig bars, pink main buttons, yellow for members. Stickers in full colour.</span><span class="s" role="cell"><span class="lab">Seller</span>Linen and white, ink text. Fig for the one main button. Status colours only as small marks.</span></div>
+    <div class="dr" role="row"><span class="k" role="rowheader">Type</span><span class="b" role="cell"><span class="lab">Buyer</span>Unbounded for screen titles and big moments. Atkinson for everything else. Caveat for little notes.</span><span class="s" role="cell"><span class="lab">Seller</span>Unbounded only for the screen title, a size smaller. Atkinson at 18px. No Caveat, except a signed note from our team.</span></div>
+    <div class="dr" role="row"><span class="k" role="rowheader">Stickers</span><span class="b" role="cell"><span class="lab">Buyer</span>Dots, deli tickets, swing tags, the members' ticket stub. Bursts only in hauls and social.</span><span class="s" role="cell"><span class="lab">Seller</span>Deli numbers at the door, flat and straight. No bursts, no tilt, no tape.</span></div>
+    <div class="dr" role="row"><span class="k" role="rowheader">Buttons</span><span class="b" role="cell"><span class="lab">Buyer</span>Chunky pink with a dark shadow, 50px tall. Swing-tag buttons for second actions.</span><span class="s" role="cell"><span class="lab">Seller</span>Flat fig, 56px tall. Outline for the second action. Never more than two on a screen.</span></div>
+    <div class="dr" role="row"><span class="k" role="rowheader">Motion</span><span class="b" role="cell"><span class="lab">Buyer</span>Stickers pop on. Tickets slide into place.</span><span class="s" role="cell"><span class="lab">Seller</span>Gentle fades. Nothing moves unless you moved it.</span></div>
+    <div class="dr" role="row"><span class="k" role="rowheader">Words</span><span class="b" role="cell"><span class="lab">Buyer</span>"Book 7:15." "Saved. We'll tell you when it's listed." Short, warm, a bit of fun about the hunt.</span><span class="s" role="cell"><span class="lab">Seller</span>"Send for review." "Your sale is live." "Your family's things", never "inventory". No exclamation marks.</span></div>
+    <div class="dr" role="row"><span class="k" role="rowheader">Bereavement</span><span class="b" role="cell"><span class="lab">Buyer</span>Buyers never see that a seller is grieving. The listing just says "Go gently".</span><span class="s" role="cell"><span class="lab">Seller</span>No countdowns, no marketing, no celebrations. Checklists wait until opened. "Talk to us" on every screen.</span></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="colour"><div class="wrap">
+  <span class="kicker">02 · Colour</span>
+  <h2>Fig on both sides</h2>
+  <p class="lede">The app uses Fig. The other colourways stay with campaigns and social. Status colours are shared, so a "late" looks the same to the buyer and at the door.</p>
+  <div class="sw2">
+    <div class="swset"><h3>Buyer</h3><div class="sws">
+      <div class="sw"><i style="background:#4a1942"></i><div><b>Fig</b><code>#4A1942</code><br>Bars, tickets</div></div>
+      <div class="sw"><i style="background:#ff5c93"></i><div><b>Pink</b><code>#FF5C93</code><br>Main button</div></div>
+      <div class="sw"><i style="background:#f6c445"></i><div><b>Yellow</b><code>#F6C445</code><br>Members</div></div>
+      <div class="sw"><i style="background:#f8e9f0"></i><div><b>Blush</b><code>#F8E9F0</code><br>Chips, selected</div></div>
+      <div class="sw"><i style="background:#fffdf8;box-shadow:inset 0 -1px #0001"></i><div><b>Paper</b><code>#FFFDF8</code><br>Screen</div></div>
+      <div class="sw"><i style="background:#1e1b2e"></i><div><b>Ink</b><code>#1E1B2E</code><br>Text</div></div>
+    </div></div>
+    <div class="swset"><h3>Seller</h3><div class="sws">
+      <div class="sw"><i style="background:#f7f4ee;box-shadow:inset 0 -1px #0001"></i><div><b>Linen</b><code>#F7F4EE</code><br>Screen</div></div>
+      <div class="sw"><i style="background:#fff;box-shadow:inset 0 -1px #0001"></i><div><b>White</b><code>#FFFFFF</code><br>Cards</div></div>
+      <div class="sw"><i style="background:#23202c"></i><div><b>Ink</b><code>#23202C</code><br>Text</div></div>
+      <div class="sw"><i style="background:#4a1942"></i><div><b>Fig</b><code>#4A1942</code><br>Main button</div></div>
+      <div class="sw"><i style="background:#efe9ef"></i><div><b>Mist</b><code>#EFE9EF</code><br>Hints</div></div>
+      <div class="sw"><i style="background:#e4ded3"></i><div><b>Line</b><code>#E4DED3</code><br>Borders</div></div>
+    </div></div>
+  </div>
+  <h3 style="margin-top:26px">Status, both sides</h3>
+  <div class="status"><span class="st ok">Here</span><span class="st exp">Expected</span><span class="st late">Running late</span><span class="st mov">Moved</span><span class="st gone">No-show</span></div>
+  <p class="note" style="margin-top:10px">Red is kept for errors only. A late buyer is amber, never red.</p>
+</div></section>
+
+<section class="band" id="type"><div class="wrap">
+  <span class="kicker">03 · Type</span>
+  <h2>Bigger and plainer for families</h2>
+  <p class="lede">Same three fonts. The seller side uses Unbounded less, and sets body text a size up, because many sellers are older or reading in a hurry on sale day.</p>
+  <div class="types">
+    <div class="tscale buy"><h3>Buyer</h3>
+      <div class="trow"><small>Title</small><span class="d" style="font-size:26px">Teak and records</span></div>
+      <div class="trow"><small>Card</small><span class="d" style="font-size:18px">Petersham, Sat 12 Dec</span></div>
+      <div class="trow"><small>Body 17</small><span>Members can book the first hour.</span></div>
+      <div class="trow"><small>Label 12</small><span style="font:800 12px var(--text);letter-spacing:.08em;text-transform:uppercase">Pick a time</span></div>
+      <div class="trow"><small>Note</small><span style="font:600 26px/1 var(--hand)">the teak one is still there</span></div>
+      <div class="trow"><small>Code</small><span style="font:700 24px var(--gun);letter-spacing:.12em">K7Q2 · A 41</span></div>
+    </div>
+    <div class="tscale sell"><h3>Seller</h3>
+      <div class="trow"><small>Title</small><span class="d" style="font-size:21px">Your sale</span></div>
+      <div class="trow"><small>Heading</small><span style="font:800 19px var(--text)">Who's coming at 9:15</span></div>
+      <div class="trow"><small>Body 18</small><span style="font-size:18px">You can add more photos whenever suits.</span></div>
+      <div class="trow"><small>Button 17</small><span style="font:800 17px var(--text)">Send for review</span></div>
+      <div class="trow"><small>Note</small><span style="color:var(--ssoft)">No handwriting, except a signed note from our team.</span></div>
+      <div class="trow"><small>Code</small><span style="font:700 24px var(--gun);letter-spacing:.12em">K7Q2 · A 41</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="buyer"><div class="wrap">
+  <span class="kicker">04 · Buyer screens</span>
+  <h2>The bright side</h2>
+  <p class="lede">Booking a time, checking in, running late, and a walk-in number. Drawn at phone size: these are the real proportions.</p>
+  <div class="phones">
+
+    <div class="shot"><div class="phone buy"><div class="sb"><span>6:52</span><span>●●● 🔋</span></div><div class="scr">
+      <div class="bar"><span class="bk">‹</span><span class="t">Marrickville · 1.2 km</span><span class="bk">♡</span></div>
+      <div class="photo"><span class="lb">L1 · lounge from the doorway</span></div>
+      <div class="pad">
+        <div class="ttl">Teak, records and a full workshop</div>
+        <div class="pills"><span class="pill y">Members 7am</span><span class="pill">Everyone 8am</span><span class="pill k">Full catalogue</span></div>
+        <div class="lbl">Pick a time · Sat 12 Dec</div>
+        <div class="slots"><span class="slot m">7:00</span><span class="slot on">7:15</span><span class="slot m">7:30</span><span class="slot m">7:45</span><span class="slot x">8:00</span><span class="slot">8:15</span><span class="slot">8:30</span><span class="slot">8:45</span></div>
+        <button class="chunky" type="button">Book 7:15 for 2</button>
+        <p class="mini" style="margin-top:12px">The address appears Thu 10 Dec, 7am. Yellow times are members' hour.</p>
+      </div></div></div>
+      <h3>Sale page: pick a time</h3><p>Yellow means members' hour. One pink button.</p></div>
+
+    <div class="shot"><div class="phone buy"><div class="sb"><span>7:02</span><span>●●● 🔋</span></div><div class="scr">
+      <div class="bar"><span class="bk">‹</span><span class="t">Your Saturday</span></div>
+      <div class="pad">
+        <div class="tick" style="--nt:118px"><div class="top"><small>Admit 2 · members</small><b>7:15am</b><span>Sat 12 Dec · Marrickville</span></div>
+          <div class="bot"><div class="qr" id="qr"></div><div><div class="mini" style="color:#ffd0e0">Show this at the gate</div><div class="code">K7Q2</div></div></div></div>
+        <div class="pills" style="margin-top:14px"><span class="st ok">Booked</span><span class="pill">Address out Thu</span></div>
+        <button class="chunky" type="button" style="margin-top:4px">I'm here</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="tagbtn" type="button">Running late?</button><button class="tagbtn" type="button" style="background:#fff;box-shadow:none">Directions</button></div>
+        <div style="margin-top:16px;background:#f1e4c3;border-radius:8px;padding:18px 14px 12px;position:relative;transform:rotate(-1deg)"><span style="position:absolute;top:-12px;left:12px;background:#fffdf8e6;font:700 19px/1 var(--hand);padding:5px 12px 3px;transform:rotate(-3deg)">sale-day manners</span><span class="mini" style="color:var(--ink)">It's someone's home. Go gently, ask before moving furniture, and pay before it leaves the house.</span></div>
+      </div></div></div>
+      <h3>Your entry</h3><p>One tap when you arrive. "Running late?" is always next to it.</p></div>
+
+    <div class="shot"><div class="phone buy"><div class="sb"><span>7:04</span><span>●●● 🔋</span></div><div class="scr">
+      <div class="bar"><span class="bk">‹</span><span class="t">Your Saturday</span></div>
+      <div class="pad">
+        <span class="st ok">Checked in 7:04</span>
+        <div class="ttl" style="margin-top:12px">You're on the list for 7:15</div>
+        <p class="mini" style="color:var(--ink)">Wait at the gate. The family calls names every 15 minutes, so listen for yours.</p>
+        <div style="background:#fdf3d6;border-radius:16px;padding:14px;margin-top:12px;box-shadow:inset 0 0 0 1.5px #f0d48a"><b>Here early?</b><p class="mini" style="margin:4px 0 0;color:var(--ink)">If someone before you is running late, you might be called in sooner. Keep your phone handy.</p></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:14px;background:#fff;border-radius:14px;padding:12px;box-shadow:inset 0 0 0 1.5px var(--line)"><div class="code" style="font-size:22px">K7Q2</div><span class="mini">Show your code if the family asks.</span></div>
+        <div style="margin-top:14px"><button class="tagbtn" type="button">Change of plans</button></div>
+      </div></div></div>
+      <h3>Checked in</h3><p>Early birds wait for room. Nobody gets in ahead of someone who's on time.</p></div>
+
+    <div class="shot"><div class="phone buy"><div class="sb"><span>7:21</span><span>●●● 🔋</span></div><div class="scr">
+      <div class="bar"><span class="bk">‹</span><span class="t">Your Saturday</span></div>
+      <div class="pad"><div class="tick" style="--nt:118px"><div class="top"><small>Admit 2 · members</small><b>7:15am</b><span>Sat 12 Dec · Marrickville</span></div><div class="bot"><div class="qr"></div><div class="code">K7Q2</div></div></div></div>
+      <div class="dim"></div>
+      <div class="sheet"><div class="grab"></div>
+        <div class="ttl" style="font-size:19px">Running late?</div>
+        <p class="mini" style="margin-bottom:12px">Choose what suits. The door is told straight away, so nobody has to chase you.</p>
+        <div class="opt on"><i></i><div><b>7:30</b><span>Next time with space</span></div><span class="pill y">Members</span></div>
+        <div class="opt"><i></i><div><b>8:15</b><span>Later, 4 spaces</span></div></div>
+        <div class="opt"><i></i><div><b>Join the walk-ins</b><span>From 11am</span></div></div>
+        <div class="opt"><i></i><div><b>I can't make it</b><span>Your spot goes to someone else</span></div></div>
+        <button class="chunky" type="button" style="margin-top:6px">Change to 7:30</button>
+        <p class="mini" style="margin:10px 0 0;text-align:center">Telling us before your slot ends keeps your priority booking.</p>
+      </div></div></div>
+      <h3>Running late</h3><p>The buyer sorts it out. A later time, the walk-ins, or "I can't make it".</p></div>
+
+    <div class="shot"><div class="phone buy"><div class="sb"><span>11:08</span><span>●●● 🔋</span></div><div class="scr">
+      <div class="bar"><span class="bk">‹</span><span class="t">Walk-in · Petersham</span></div>
+      <div class="pad" style="text-align:center">
+        <div class="lbl" style="margin-top:4px">Your number</div>
+        <div class="tomw"><div class="tom y"><small>Your number</small><b>A 41</b><i></i></div></div>
+        <div class="serving" style="text-align:left"><div><span class="mini">Now serving</span><b>A 36</b></div><div><span class="mini">Ahead of you</span><b>5</b></div></div>
+        <p class="mini" style="margin-top:14px">We'll buzz you when you're two away. Wait at the gate, not on the driveway.</p>
+        <button class="tagbtn" type="button" style="background:#fff;margin-top:6px">Hand my number back</button>
+      </div></div></div>
+      <h3>Walk-in number <span class="pend">Pending</span></h3><p>The deli ticket, if we go ahead with numbers for walk-ins.</p></div>
+
+  </div>
+</div></section>
+
+<section class="band" id="seller"><div class="wrap">
+  <span class="kicker">05 · Seller screens</span>
+  <h2>The calm side</h2>
+  <p class="lede">Listing with just the basics, sharing it, the line and roll call on the day, and getting paid. Linen, ink, one fig button. "Talk to us" is always in reach.</p>
+  <div class="phones">
+
+    <div class="shot"><div class="phone sell"><div class="sb"><span>10:14</span><span>●●● 🔋</span></div><div class="scr">
+      <div class="pad">
+        <div class="ttl" style="margin-top:6px">List your sale</div>
+        <div class="seg2"><span class="on">Just the basics</span><span>Full listing</span></div>
+        <div class="fld"><label>Dates</label><div class="in">Sat 12 and Sun 13 Dec, 8am to 2pm</div></div>
+        <div class="fld"><label>Address</label><div class="in">Only shown to buyers close to the day</div></div>
+        <div class="fld"><label>Photos <span style="font-weight:400;color:var(--ssoft)">· 2 or more</span></label><div class="thumbs"><i></i><i></i><i></i><i class="add">+</i></div></div>
+        <div class="fld"><label>A few words</label><div class="in">Mid-century furniture, Dad's workshop and a lot of records.</div></div>
+        <div class="hint">That's enough to go live. More photos and details help buyers plan, and you can add them whenever suits.</div>
+        <button class="flat" type="button">Send for review</button>
+      </div></div></div>
+      <h3>Just the basics</h3><p>Dates, address, a few photos, a few words. The full listing is one tap away.</p></div>
+
+    <div class="shot"><div class="phone sell"><div class="sb"><span>4:30</span><span>●●● 🔋</span></div><div class="scr">
+      <div class="pad">
+        <div class="ttl" style="margin-top:6px">Your sale</div>
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Sat 12 and Sun 13 Dec</b><span class="st ok">Live</span></div><p class="mini" style="margin:6px 0 0">31 people have booked. 9 have saved it.</p></div>
+        <div class="card"><b>When you're ready</b><p class="mini" style="margin:2px 0 0">Things that help buyers plan their visit.</p>
+          <ul class="check"><li class="done">Dates and a few photos</li><li>A few more photos of each room</li><li>Parking and how people can pay</li><li>Five things you'd like people to see</li></ul></div>
+        <button class="flat o" type="button">Add more details</button>
+      </div>
+      <span class="talk">Talk to us</span>
+      <div class="nav"><span class="on">Sale</span><span>Line</span><span>Share</span><span>Help</span></div></div></div>
+      <h3>Home, after going live</h3><p>A gentle checklist, no scores. In bereavement mode it stays closed until opened.</p></div>
+
+    <div class="shot"><div class="phone sell"><div class="sb"><span>4:41</span><span>●●● 🔋</span></div><div class="scr">
+      <div class="pad">
+        <div class="ttl" style="margin-top:6px">Share your sale</div>
+        <div class="chips"><span class="on">Local group</span><span>Your page</span><span>Marketplace</span><span>Friends</span></div>
+        <div class="cap">Estate sale this Saturday and Sunday in <mark>Marrickville</mark>. <mark>Mid-century furniture, records, tools and the good china.</mark> Walk-ins welcome from <mark>11am</mark>.<br><br>We've listed it on Estate Sales so you can book a time and skip the line. Photos, times and the address are in the listing: <mark>estatesales.example/s/k7q2</mark></div>
+        <button class="flat" type="button">Copy caption</button>
+        <button class="flat o" type="button">Save the picture</button>
+        <p class="mini" style="margin-top:10px">We never put your street address in a caption or picture.</p>
+      </div>
+      <div class="nav"><span>Sale</span><span>Line</span><span class="on">Share</span><span>Help</span></div></div></div>
+      <h3>Share your sale</h3><p>Ready-made captions for each place people post. Full set below.</p></div>
+
+    <div class="shot"><div class="phone sell"><div class="sb"><span>9:21</span><span>●●● 🔋</span></div><div class="scr">
+      <div class="pad" style="padding-bottom:0">
+        <div class="now"><small>Sat 12 Dec · Now letting in</small><b>9:15 to 9:30</b></div>
+        <div class="counts"><div><b>14</b>Checked in</div><div><b>6</b>Not here yet</div><div><b>1</b>Changed plans</div></div>
+        <div class="sh"><span>9:15</span><span>8 of 10</span></div>
+        <div class="who"><b>Sam R. · 2</b><span class="st ok act">Checked in</span><span class="m"><code>K7Q2</code></span></div>
+        <div class="who"><b>Priya N. · 1</b><span class="st exp act">Not here yet</span><span class="m"><code>8HD3</code></span></div>
+        <div class="who"><b>Lou T. · 2</b><span class="st mov act">Now 10:15</span><span class="m"><code>Q2MX</code> · changed by Lou</span></div>
+        <div class="sh"><span>9:30</span><span>8 of 10</span></div>
+        <div class="who"><b>Ana P. · 2</b><span class="st ok act">Checked in</span><span class="m"><code>T4NB</code> · here early</span></div>
+      </div>
+      <div class="dock" style="margin-top:auto"><button class="flat" type="button">Roll call 9:30</button><button class="flat o" type="button">Walk-in: A 42</button></div></div></div>
+      <h3>Sale day: the line</h3><p>Buyers check themselves in and change their own times. The family just watches the list.</p></div>
+
+    <div class="shot"><div class="phone sell"><div class="sb"><span>9:30</span><span>●●● 🔋</span></div><div class="scr">
+      <div class="pad">
+        <div class="now"><small>Roll call · 10 spaces</small><b>Call these names</b></div>
+        <div class="sh"><span>Booked for 9:30</span><span>8 here</span></div>
+        <div class="who"><b>Ana P. · 2</b><span class="st ok act">Here</span><span class="m"><code>T4NB</code></span></div>
+        <div class="who"><b>Ben K. · 1</b><span class="st ok act">Here</span><span class="m"><code>M8VD</code> · and 6 more</span></div>
+        <div class="who"><b>Joe D. · 1</b><span class="st exp act">Not here yet</span><span class="m"><code>2KFP</code></span></div>
+        <div class="sh"><span>Room for 2 more · early birds</span><span></span></div>
+        <div class="who" style="background:#fffaf0;box-shadow:inset 0 0 0 2px #e9c675"><b>Kat W. · 1</b><span class="st ok act">Here</span><span class="m">Booked 9:45 · checked in 9:12</span></div>
+        <div class="who" style="background:#fffaf0;box-shadow:inset 0 0 0 2px #e9c675"><b>Tom H. · 1</b><span class="st ok act">Here</span><span class="m">Booked 10:00 · checked in 9:20</span></div>
+        <button class="flat" type="button" style="margin-top:12px">Done. Next roll call 9:45</button>
+        <p class="mini" style="margin:8px 0 0">Tap a name if someone isn't there.</p>
+      </div></div></div>
+      <h3>Roll call</h3><p>Every 15 minutes: read the names, let them in. Early birds fill any spaces, in the order they booked.</p></div>
+
+    <div class="shot"><div class="phone sell"><div class="sb"><span>10:02</span><span>●●● 🔋</span></div><div class="scr">
+      <div class="pad">
+        <div class="ttl" style="margin-top:6px">Getting paid</div>
+        <div class="paycard"><small>Pay by PayID</small><b>The Smith family</b><div class="num">0400 000 000</div><p class="mini" style="margin:8px 0 0">Show this to the person paying</p></div>
+        <div class="pills" style="margin-top:14px"><span class="pill" style="background:#fff;color:var(--sink);box-shadow:inset 0 0 0 1.5px var(--sline)">Cash</span><span class="pill" style="background:#fff;color:var(--sink);box-shadow:inset 0 0 0 1.5px var(--sline)">PayID</span><span class="pill" style="background:#fff;color:var(--sink);box-shadow:inset 0 0 0 1.5px var(--sline)">Bank transfer</span></div>
+        <div class="hint"><b>Before things leave the house</b><br>Check the money has arrived in your banking app. PayID never needs an upgrade fee.</div>
+        <button class="flat" type="button">Show full screen</button>
+      </div>
+      <div class="nav"><span>Sale</span><span class="on">Line</span><span>Share</span><span>Help</span></div></div></div>
+      <h3>Getting paid</h3><p>Your PayID card for the pay table. Never shown in the listing.</p></div>
+
+  </div>
+</div></section>
+
+<section class="band alt" id="late"><div class="wrap">
+  <span class="kicker">06 · Arriving</span>
+  <h2>Buyers manage their own arrival</h2>
+  <p class="lede">Buyers check in, change their time or step back, all from their phone. The family never has to decide anything. Their only job is a roll call every 15 minutes.</p>
+  <div class="rule"><div class="rtrack r4">
+    <div class="rs a"><span class="n">on time</span><div class="tm">I'm here</div><p>Tap it at the gate, then listen for your name at roll call.</p></div>
+    <div class="rs c"><span class="n">early</span><div class="tm">Early bird</div><p>Check in early. If there's room at a roll call, you may be called in sooner.</p></div>
+    <div class="rs b"><span class="n">running late</span><div class="tm">Later time</div><p>Pick a later time with space. The door is told straight away.</p></div>
+    <div class="rs miss"><span class="n">change of plans</span><div class="tm" style="text-decoration:none">Step back</div><p>Join the walk-ins later, or "I can't make it" so someone else gets your spot.</p></div>
+  </div></div>
+  <div class="both">
+    <div class="say s"><h3>The family, every 15 minutes</h3><ol><li>Open roll call.</li><li>Read out the names checked in for this time.</li><li>If there are spaces, read out the early birds the app suggests, in booking order.</li><li>Tap anyone who isn't there. That's it.</li></ol><p class="note" style="margin:10px 0 0">Early birds only fill spaces left by people who changed plans or haven't arrived. Members' hour spaces go to members.</p></div>
+    <div class="say b"><h3>Keeping your booking</h3><p>A booking holds a place someone else could have had, so it matters that you come, or tell us if you can't.</p><ol><li>Change your time or cancel in the app, any time before your slot ends.</li><li>If a few bookings go by without a word, priority booking pauses for a while. You can still walk in.</li></ol><p class="note" style="margin:10px 0 0">We never say "strike" or "penalty" to buyers.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="share"><div class="wrap">
+  <span class="kicker">07 · Posting elsewhere</span>
+  <h2>Captions, ready to copy</h2>
+  <p class="lede">Families will still post on Facebook, Marketplace and in group chats. Each caption fills in their sale details and points back to the listing, where the address and booking live. Highlighted words are filled in for them.</p>
+  <div class="caps" id="caps"></div>
+  <div class="rules"><b>Every caption</b><ul><li>Never includes the street address. "The address is in the listing."</li><li>Says walk-ins are welcome, and when.</li><li>Links to the listing. For groups that ban links, there's a version without one, and the picture carries a QR code.</li><li>No prices, no urgency.</li></ul></div>
+</div></section>
+
+<section class="band alt" id="web"><div class="wrap">
+  <span class="kicker">08 · Website content</span>
+  <h2>Guides, stories and hauls</h2>
+  <p class="lede">Articles and buyer content use the bright side. Family stories use the calm side, so they read as respectful, not as an advert.</p>
+  <div class="web">
+    <div>
+      <div class="art"><div class="ph"><span>E4 · hands wrapping china</span></div><div class="body"><span class="kicker">Guide · for families</span><h3>How to run an estate sale, start to finish</h3><p class="note">8 minute read · Updated December 2026</p><p>From the first walk-through to what happens to the last box. Plain steps, and the things we wish someone had told us.</p></div></div>
+      <div class="cardrow">
+        <div class="acard"><i></i><div><span class="kicker" style="margin:0">Buyers</span><h3>What to bring on Saturday</h3></div></div>
+        <div class="acard"><i></i><div><span class="kicker" style="margin:0">Styling</span><h3>One sideboard, three ways</h3></div></div>
+        <div class="acard"><i></i><div><span class="kicker" style="margin:0">Hauls</span><h3>December's best finds</h3></div></div>
+      </div>
+    </div>
+    <div class="story"><span class="phn">Placeholder story</span><h3>Fifty years in Petersham, and a weekend to say goodbye to the house</h3><p>A family story told in their words, with their consent. Calm layout, no stickers, no sales language.</p>
+      <div class="qt">"People were so gentle with Mum's things."</div><p class="note">The family, Petersham</p>
+      <div class="facts3"><div><b>2</b>days</div><div><b>3</b>helpers</div><div><b>9</b>boxes to charity</div></div>
+      <ul class="tlist"><li>Never name a person who has died unless the family asks us to.</li><li>Family photos only with consent, and no house numbers or street signs in frame.</li></ul></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p><b>App brand v1</b> · Built on the locked stickers, tags and buttons kit. Open questions are in docs/DISCUSSION.md.</p>
+  <p class="note" style="color:#b9b4c6">Names, codes, numbers and photos are placeholders.</p>
+</div></footer>
+
+<script>
+{
+// QR placeholders: a fixed pattern, not a real code
+const qr=document.querySelectorAll('.qr');let q=7;const r=()=>(q=(q*16807)%2147483647)/2147483647;
+const cells=Array.from({length:121},(_,i)=>{const x=i%11,y=Math.floor(i/11);const f=(x<3&&y<3)||(x>7&&y<3)||(x<3&&y>7);return f?(x%2===1&&y%2===1&&!(x===1&&y===1)&&!(x===9&&y===1)&&!(x===1&&y===9)?'o':''):(r()>.5?'':'o')});
+qr.forEach(el=>el.innerHTML=cells.map(c=>`<i class="${c}"></i>`).join(''));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const C=[
+['A local Facebook group','Estate sale this Saturday and Sunday in [Marrickville]. [Mid-century furniture, records, tools and the good china.] Walk-ins welcome from [11am] both days.\n\nWe\'ve listed it on Estate Sales so you can book a time and skip the line. Photos, times and the address are in the listing: [link]'],
+['Your own page or Instagram','Whole-house sale, [Marrickville], [Sat 12 and Sun 13 Dec]. [Teak, records and a full workshop.] Book a time, or walk in from [11].\n\nEverything you need is in the listing: [link]'],
+['Marketplace','Estate sale, [Sat 12 to Sun 13 Dec], [Marrickville]. Full house contents: [furniture, kitchen, tools, clothes]. [Cash, PayID or bank transfer] on the day.\n\nTimes, photos and the address: [link]'],
+['Early access, in your words','Estate sale this coming Saturday and Sunday, walk-ins welcome. I\'ve listed it on Estate Sales, so you can book early entry, and the address is in the listing: [link]'],
+['A group that doesn\'t allow links','Estate sale this weekend, [Sat 12 and Sun 13 Dec], in [Marrickville]. Walk-ins welcome from [11am]. Search "[Marrickville]" on Estate Sales for photos, times and the address, or scan the code in the picture.'],
+['Friends and neighbours','Hi all, we\'re holding a sale of our family\'s things on [12 and 13 December]. Everyone\'s welcome, and please pass it on. The details are here: [link]','gentle']];
+document.getElementById('caps').innerHTML=C.map(([w,t,g],i)=>`<div class="capc${g?' gentle':''}"><span class="where">${esc(w)}${g?' · gentle':''}</span><blockquote id="cap${i}">${esc(t).replace(/\[([^\]]*)\]/g,'<mark>$1</mark>')}</blockquote><button class="cpy" type="button" data-i="${i}">Copy caption</button></div>`).join('');
+document.getElementById('caps').addEventListener('click',e=>{const b=e.target.closest('.cpy');if(!b)return;const t=document.getElementById('cap'+b.dataset.i).innerText;const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy caption',1600)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{b.textContent='Select and copy';});else b.textContent='Select and copy'});
+}
+</script>
+</body>
+</html>

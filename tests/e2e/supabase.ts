@@ -41,3 +41,14 @@ export async function signInAs(page: Page, email: string, next = "/me"): Promise
 export async function deleteUsers(ids: string[]) {
   for (const id of ids) await adminClient().auth.admin.deleteUser(id);
 }
+
+/** An access token for a user, for calling the API directly as them (like the browser would). */
+export async function accessTokenFor(email: string): Promise<string> {
+  const { email_otp } = await generateLink(email);
+  const anon = createClient(url!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await anon.auth.verifyOtp({ email, token: email_otp, type: "email" });
+  if (error || !data.session) throw error ?? new Error("no session");
+  return data.session.access_token;
+}

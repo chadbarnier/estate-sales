@@ -13,7 +13,6 @@ export function DatesStep({ data: { sale, days }, mode, profile }: StepProps) {
     date: d.day_date,
     open: localTime(d.opens_at, tz),
     close: localTime(d.closes_at, tz),
-    discount_pct: String(d.discount_pct),
   }));
 
   const suggestion =
@@ -22,8 +21,8 @@ export function DatesStep({ data: { sale, days }, mode, profile }: StepProps) {
   return (
     <StepForm action={saveDates.bind(null, sale.id)}>
       <p className="text-muted-foreground">
-        One to four days. Most sales run on a Saturday, or a Saturday and Sunday. You can offer a discount on later
-        days.
+        One to four days. Most sales run on a Saturday, or a Saturday and Sunday. You&apos;ll choose any discounts for
+        later days in the pricing step.
       </p>
       {mode === "care_move" && profile?.move_in_date && (
         <div className="rounded-lg border bg-accent p-4 text-accent-foreground">

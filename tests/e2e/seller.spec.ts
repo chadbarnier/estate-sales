@@ -43,18 +43,19 @@ test.describe("seller onboarding and listing", () => {
       await expect(page.getByRole("heading", { name: heading })).toBeVisible();
       await page.getByRole("button", { name: "Skip this question" }).click();
     }
-    await expect(page.getByRole("heading", { name: "Would you like a call" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Would you like a hand" })).toBeVisible();
     await page.getByLabel("Yes").check();
-    await page.getByLabel("A good time to call").fill("Weekday mornings");
     await page.getByRole("button", { name: "Finish" }).click();
 
-    // Bereavement mode: gentle copy and "talk to a person" on seller screens.
+    // Bereavement mode: gentle copy and help from a person (in the app, no phone numbers) on seller screens.
     await expect(page).toHaveURL(/\/seller$/);
     await expect(page.getByText("We're sorry for your loss.")).toBeVisible();
-    await expect(page.getByRole("complementary", { name: "Talk to a person" })).toBeVisible();
+    const helpBar = page.getByRole("complementary", { name: "Help from a person" });
+    await expect(helpBar.getByRole("link", { name: "Ask for help" })).toHaveAttribute("href", "/help");
+    await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
     await expect(page.getByRole("main")).not.toContainText("!");
 
-    // Admin sees the card and the call in /admin/care.
+    // Admin sees the card and the request for a hand in /admin/care.
     const adminContext = await browser.newContext();
     const adminPage = await adminContext.newPage();
     const adminId = await signInAs(adminPage, uniqueEmail(`${tag}-admin`));
@@ -65,10 +66,20 @@ test.describe("seller onboarding and listing", () => {
     await expect(card).toContainText("Condolence card");
     await expect(card).toContainText("12 Example Road, Dulwich Hill NSW 2203");
     await expect(card).toContainText("Margaret");
-    const call = adminPage.getByTestId("care-task").filter({ hasText: "Weekday mornings" });
-    await expect(call).toContainText("Set-up call");
+    const hand = adminPage
+      .getByTestId("care-task")
+      .filter({ hasText: "Set-up help" })
+      .filter({ hasText: `Jane ${tag}` });
+    await expect(hand).toBeVisible();
+    // The team offers help with a message in the app; it arrives on the seller's help page.
+    await hand.getByLabel("Message them in the app").fill(`Hello Jane, we're here when you're ready. ${tag}`);
+    await hand.getByRole("button", { name: "Send message" }).click();
+    await expect(hand).toHaveCount(0);
+    await page.goto("/help");
+    await expect(page.getByTestId("help-thread").filter({ hasText: tag })).toContainText("Our team");
 
     // Marking the card done records it.
+    await adminPage.reload();
     await card.getByLabel("Cost (A$)").fill("6.50");
     await card.getByRole("button", { name: "Mark done" }).click();
     await expect(adminPage.getByTestId("care-task").filter({ hasText: `Jane ${tag} and family` })).toHaveCount(0);
@@ -106,11 +117,10 @@ test.describe("seller onboarding and listing", () => {
     await page.getByLabel("Tools & workshop").check();
     await page.getByRole("button", { name: "Save and continue" }).click();
 
-    // Dates
+    // Dates (discounts are chosen later, in Pricing)
     await expect(page.getByRole("heading", { name: "Dates and hours" })).toBeVisible();
     await page.getByLabel("Date").first().fill(isoDateFromToday(14));
     await page.getByRole("button", { name: "Add another day" }).click();
-    await page.getByRole("group", { name: "Day 2" }).getByLabel("Discount").selectOption("25");
     await page.getByRole("button", { name: "Save and continue" }).click();
 
     // Location, then stop for now.
@@ -120,41 +130,77 @@ test.describe("seller onboarding and listing", () => {
     await page.getByLabel("Postcode").fill("2204");
     await page.getByRole("button", { name: "Save and finish later" }).click();
 
-    // Resume from the dashboard: it picks up at the first unfinished step (photos).
+    // Resume from the dashboard: it picks up at the first unfinished step (rooms and photos).
     await expect(page).toHaveURL(/\/seller$/);
     const card = page.getByTestId("seller-sale");
     await expect(card).toContainText("Draft");
     await card.getByRole("link", { name: "Continue setting up" }).click();
-    await expect(page).toHaveURL(/\/edit\/photos$/);
+    await expect(page).toHaveURL(/\/edit\/rooms$/);
 
-    // Photos: five phone photos with GPS data.
-    const files = await Promise.all(
-      [1, 2, 3, 4, 5].map(async (n) => ({ name: `IMG_${n}.jpg`, mimeType: "image/jpeg", buffer: await phonePhoto(n) })),
-    );
-    await page.locator("#photo-upload").setInputFiles(files);
-    await expect(page.getByText("5 of up to 40 photos.")).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId("sale-photo")).toHaveCount(5);
-    await page.getByRole("link", { name: "Continue" }).click();
-    await expect(page).toHaveURL(/\/edit\/buyer-info$/);
+    // Which rooms? Two bedrooms, and no garden, makes the checklist.
+    await page.getByRole("button", { name: "Fewer bedrooms" }).click();
+    await page.getByLabel("Garden or patio").uncheck();
+    await page.getByRole("button", { name: /Make my checklist \(\d+ rooms\)/ }).click();
+    await expect(page.getByRole("heading", { name: "Photos that bring people in" })).toBeVisible();
+    await page.getByRole("link", { name: "Start with the first room" }).click();
+
+    // Lounge: the everything-is-for-sale reminder, three wide photos with GPS data and a standout item.
+    await expect(page.getByRole("heading", { name: "Lounge", level: 1 })).toBeVisible();
+    await expect(page.getByTestId("all-for-sale-note")).toContainText("Everything in the room is for sale");
+    await expect(page.getByText(/not for sale/i)).toHaveCount(0);
+    const photo = async (n: number) => ({ name: `IMG_${n}.jpg`, mimeType: "image/jpeg", buffer: await phonePhoto(n) });
+    await page.getByLabel("Wide photo").setInputFiles(await Promise.all([1, 2, 3].map(photo)));
+    await expect(page.getByTestId("sale-photo")).toHaveCount(3, { timeout: 30_000 });
+
+    await page.getByLabel("Item photo").setInputFiles(await photo(6));
+    await expect(page).toHaveURL(/\/items\/[0-9a-f-]{36}$/, { timeout: 30_000 });
+    await page.getByRole("button", { name: "Sideboard", exact: true }).click();
+    await expect(page.getByLabel("What is it?")).toHaveValue("Sideboard");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByTestId("standout-item")).toContainText("Sideboard");
+
+    await page.getByRole("button", { name: /^Lounge done · next: Dining room/ }).click();
+
+    // Dining room: two more photos makes five across two rooms.
+    await expect(page.getByRole("heading", { name: "Dining room", level: 1 })).toBeVisible();
+    await page.getByLabel("Wide photo").setInputFiles(await Promise.all([4, 5].map(photo)));
+    await expect(page.getByTestId("sale-photo")).toHaveCount(2, { timeout: 30_000 });
+    await page.getByRole("button", { name: /^Dining room done/ }).click();
+    // The kitchen isn't part of the sale: leave it out, and it's gone from the checklist.
+    await expect(page.getByRole("heading", { name: "Kitchen", level: 1 })).toBeVisible();
+    await page.getByRole("button", { name: "Leave this room out of the sale" }).click();
+    await expect(page).toHaveURL(/\/edit\/rooms$/);
+    await expect(page.getByTestId("room-row").filter({ hasText: "Kitchen" })).toHaveCount(0);
+    await expect(page.getByText(/2 of \d+ rooms done · 5 photos so far/)).toBeVisible();
+    await page.getByRole("link", { name: "Go on to pricing" }).click();
+
+    // Pricing: the usual discount plan is filled in.
+    await expect(page.getByRole("heading", { name: "Pricing", level: 1 })).toBeVisible();
+    await page.getByLabel(/Priced, getting cheaper/).check();
+    await expect(page.locator("select[name='day.1.discount_pct']")).toHaveValue("25");
+    await page.getByRole("checkbox", { name: /Offers welcome/ }).check();
+    await page.getByRole("button", { name: "Save and continue" }).click();
 
     // Entry times were defaulted; check the step saves as is.
+    await expect(page.getByRole("heading", { name: "Buyer information" })).toBeVisible();
     await page.goto(page.url().replace("/buyer-info", "/entry"));
     await expect(page.getByRole("heading", { name: "Entry times" })).toBeVisible();
     await page.getByRole("button", { name: "Save and continue" }).click();
-    await expect(page.getByRole("heading", { name: "Photos" })).toBeVisible();
-    await page.getByRole("link", { name: "Continue" }).click();
+    await expect(page).toHaveURL(/\/edit\/rooms$/);
+    await page.goto(page.url().replace("/rooms", "/buyer-info"));
 
     // Buyer information
     await expect(page.getByRole("heading", { name: "Buyer information" })).toBeVisible();
     await page.getByLabel("Cash").check();
     await page.getByLabel("PayID").check();
-    await page.getByLabel("Items are priced").check();
     await page.getByLabel("Parking").fill("Street parking only, please don't block driveways");
     await page.getByRole("button", { name: "Save and continue" }).click();
 
     // Review and submit
     await expect(page.getByRole("heading", { name: "Review and submit" })).toBeVisible();
     await expect(page.getByText("1 Test Street, Marrickville NSW 2204")).toBeVisible();
+    await expect(page.getByText("5 photos across 2 rooms, 1 standout item.")).toBeVisible();
+    await expect(page.getByText("Priced, offers welcome.")).toBeVisible();
     await page.getByRole("button", { name: "Send for review" }).click();
     await expect(page).toHaveURL(/\/seller\?submitted=/);
     await expect(page.getByTestId("seller-sale")).toContainText("Being reviewed");

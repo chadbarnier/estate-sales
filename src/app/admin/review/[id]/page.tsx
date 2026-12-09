@@ -12,11 +12,11 @@ import {
   CATEGORIES,
   CONTACT_PREFERENCES,
   PAYMENT_METHODS,
-  PRICING_STYLES,
   SALE_TYPES,
   labelFor,
 } from "@/lib/listing/options";
 import { displayDate, displayDateTime, displayTime } from "@/lib/time";
+import { pricingSummary } from "@/lib/listing/pricing";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -32,15 +32,26 @@ export default async function ReviewSalePage({ params }: PageProps<"/admin/revie
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await createClient();
-  const [{ data: sale }, { data: days }, { data: photos }, { data: coords }, { data: reviews }, settings] =
-    await Promise.all([
-      supabase.from("sales").select("*").eq("id", id).maybeSingle(),
-      supabase.from("sale_days").select("*").eq("sale_id", id).order("day_date"),
-      supabase.from("sale_photos").select("*").eq("sale_id", id).order("sort"),
-      supabase.rpc("sale_coordinates", { p_sale_id: id }).maybeSingle(),
-      supabase.from("sale_reviews").select("*").eq("sale_id", id).order("created_at", { ascending: false }),
-      getSettings(),
-    ]);
+  const [
+    { data: sale },
+    { data: days },
+    { data: photos },
+    { data: coords },
+    { data: reviews },
+    settings,
+    { data: rooms },
+    { data: items },
+  ] = await Promise.all([
+    supabase.from("sales").select("*").eq("id", id).maybeSingle(),
+    supabase.from("sale_days").select("*").eq("sale_id", id).order("day_date"),
+    supabase.from("sale_photos").select("*").eq("sale_id", id).order("sort"),
+    supabase.rpc("sale_coordinates", { p_sale_id: id }).maybeSingle(),
+    supabase.from("sale_reviews").select("*").eq("sale_id", id).order("created_at", { ascending: false }),
+    getSettings(),
+    supabase.from("sale_rooms").select("id, name, status").eq("sale_id", id).order("sort"),
+    // Only what buyers would see: never the family's private notes.
+    supabase.from("items").select("id, room_id, status, title").eq("sale_id", id),
+  ]);
   if (!sale) notFound();
 
   const urls = await signedPhotoUrls((photos ?? []).map((p) => p.storage_path));
@@ -124,7 +135,30 @@ export default async function ReviewSalePage({ params }: PageProps<"/admin/revie
               .join("\n")}
           </Row>
           <Row label="Payment">{list(PAYMENT_METHODS, sale.payment_methods)}</Row>
-          <Row label="Pricing">{labelFor(PRICING_STYLES, sale.pricing_style)}</Row>
+          <Row label="Pricing">
+            {pricingSummary({
+              ...sale,
+              days: (days ?? []).map((d) => ({
+                date: d.day_date,
+                closes_at: d.closes_at,
+                discount_pct: d.discount_pct,
+              })),
+            }).join("\n")}
+          </Row>
+          <Row label="Rooms">
+            {(rooms ?? [])
+              .map((r) => {
+                const n = (photos ?? []).filter((p) => p.room_id === r.id).length;
+                return `${r.name}: ${n} photos`;
+              })
+              .join("\n")}
+          </Row>
+          <Row label="Standout items">
+            {(items ?? [])
+              .filter((i) => i.status === "for_sale" || i.status === "sold")
+              .map((i) => i.title)
+              .join(", ")}
+          </Row>
           <Row label="Parking">{sale.parking_notes}</Row>
           <Row label="Access">
             {[list(ACCESS_FLAGS, sale.access_flags), sale.access_notes].filter(Boolean).join(". ")}

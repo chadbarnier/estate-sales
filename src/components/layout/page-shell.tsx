@@ -5,5 +5,5 @@ export function PageShell({ className, ...props }: React.ComponentProps<"div">) 
 }
 
 export function PageTitle({ className, ...props }: React.ComponentProps<"h1">) {
-  return <h1 className={cn("text-2xl font-semibold tracking-tight md:text-3xl", className)} {...props} />;
+  return <h1 className={cn("text-[1.75rem] md:text-4xl", className)} {...props} />;
 }

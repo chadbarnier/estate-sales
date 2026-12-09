@@ -16,8 +16,11 @@ export interface CompletenessInput {
   postcode: string | null;
   hasLocation: boolean;
   photoCount: number;
+  /** Distinct rooms that have at least one photo. */
+  photoRoomCount: number;
   payment_methods: string[];
   pricing_style: string | null;
+  price_cap_cents: number | null;
 }
 
 export interface MissingItem {
@@ -34,14 +37,23 @@ export const MISSING_LABELS: Record<string, MissingItem> = {
   days: { key: "days", label: "The days and hours of your sale", step: "dates" },
   days_in_past: { key: "days_in_past", label: "Dates after today", step: "dates" },
   address: { key: "address", label: "The address", step: "location" },
-  photos: { key: "photos", label: "At least 5 photos", step: "photos" },
+  photos: { key: "photos", label: "At least 5 photos", step: "rooms" },
+  photo_rooms: { key: "photo_rooms", label: "Photos of at least 2 rooms", step: "rooms" },
   payment_methods: { key: "payment_methods", label: "How people can pay", step: "buyer-info" },
-  pricing_style: { key: "pricing_style", label: "How items are priced", step: "buyer-info" },
+  pricing_style: { key: "pricing_style", label: "How things are priced", step: "pricing" },
+  price_cap: { key: "price_cap", label: "The most anything costs", step: "pricing" },
 };
 
 const blank = (v: string | null) => !v || v.trim() === "";
 
-export function missingFields(s: CompletenessInput, today: string): MissingItem[] {
+export const MIN_LISTING_PHOTOS = 5;
+export const MIN_LISTING_ROOMS = 2;
+
+export function missingFields(
+  s: CompletenessInput,
+  today: string,
+  min = { photos: MIN_LISTING_PHOTOS, rooms: MIN_LISTING_ROOMS },
+): MissingItem[] {
   const keys: string[] = [];
   if (blank(s.title)) keys.push("title");
   if (!s.sale_type) keys.push("sale_type");
@@ -50,9 +62,11 @@ export function missingFields(s: CompletenessInput, today: string): MissingItem[
   if (s.days.length === 0 || s.days.length > 4) keys.push("days");
   if (s.days.some((d) => d.day_date < today)) keys.push("days_in_past");
   if (!s.hasLocation || blank(s.street) || blank(s.suburb) || !s.state || !s.postcode) keys.push("address");
-  if (s.photoCount < 5) keys.push("photos");
+  if (s.photoCount < min.photos) keys.push("photos");
+  if (s.photoRoomCount < min.rooms) keys.push("photo_rooms");
   if (s.payment_methods.length === 0) keys.push("payment_methods");
   if (!s.pricing_style) keys.push("pricing_style");
+  if (s.pricing_style === "price_cap" && !s.price_cap_cents) keys.push("price_cap");
   return keys.map((k) => MISSING_LABELS[k]!);
 }
 

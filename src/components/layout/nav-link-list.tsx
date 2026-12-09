@@ -22,8 +22,8 @@ export function DesktopNav() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-lg px-3 font-medium hover:bg-accent",
-                  active ? "text-primary" : "text-muted-foreground",
+                  "inline-flex min-h-11 items-center rounded-lg px-3 font-bold hover:bg-white/10",
+                  active ? "text-bar-accent" : "text-bar-foreground/85",
                 )}
               >
                 {item.label}
@@ -42,7 +42,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-4">
         {MAIN_NAV.map((item) => {
@@ -54,7 +54,7 @@ export function MobileTabBar() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-14 flex-col items-center justify-center gap-0.5 text-sm font-medium",
+                  "flex min-h-14 flex-col items-center justify-center gap-0.5 text-sm font-bold",
                   active ? "text-primary" : "text-muted-foreground",
                 )}
               >

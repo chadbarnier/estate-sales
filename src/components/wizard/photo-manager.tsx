@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, ImagePlus, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { PHOTO_ACCEPT, photoFormData, shrinkPhoto } from "@/lib/photos/shrink";
 import { deleteSalePhoto, movePhoto, setCoverPhoto, updatePhotoAlt, uploadSalePhoto } from "@/app/seller/sales/actions";
 
 interface Photo {
@@ -17,39 +18,30 @@ interface Photo {
 
 const MIN_PHOTOS = 5;
 const MAX_PHOTOS = 40;
-const CLIENT_MAX_EDGE = 2000;
-
-/** Spec: resize to 2000 px on the phone before upload (the server re-encodes and strips metadata again). */
-async function shrink(file: File): Promise<Blob> {
-  try {
-    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const scale = Math.min(1, CLIENT_MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    return await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode failed"))), "image/jpeg", 0.85),
-    );
-  } catch {
-    return file; // let the server try
-  }
-}
-
 export function PhotoManager({
   saleId,
   photos,
   coverId,
   editable,
+  roomId,
+  addLabel = "Add photos",
+  showCount = true,
+  reorder = true,
 }: {
   saleId: string;
   photos: Photo[];
   coverId: string | null;
   editable: boolean;
+  /** New photos go into this room. */
+  roomId?: string;
+  addLabel?: string;
+  showCount?: boolean;
+  /** Arrows to reorder (the sale-wide order; off inside a room). */
+  reorder?: boolean;
 }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
+  const inputId = useId();
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -59,8 +51,7 @@ export function PhotoManager({
     setProgress({ done: 0, total: list.length });
     let failures = 0;
     for (const [i, file] of list.entries()) {
-      const fd = new FormData();
-      fd.append("photo", await shrink(file), file.name.replace(/\.\w+$/, "") + ".jpg");
+      const fd = photoFormData("photo", await shrinkPhoto(file), file.name, roomId ? { room_id: roomId } : {});
       const result = await uploadSalePhoto(saleId, fd);
       if (!result.ok) {
         failures++;
@@ -85,27 +76,29 @@ export function PhotoManager({
 
   return (
     <div className="flex flex-col gap-4">
-      <p role="status" aria-live="polite" className={remaining ? "font-medium" : "text-muted-foreground"}>
-        {photos.length} of up to {MAX_PHOTOS} photos
-        {remaining > 0 ? `. Add ${remaining} more to submit your listing.` : "."}
-      </p>
+      {showCount && (
+        <p role="status" aria-live="polite" className={remaining ? "font-medium" : "text-muted-foreground"}>
+          {photos.length} of up to {MAX_PHOTOS} photos
+          {remaining > 0 ? `. Add ${remaining} more to submit your listing.` : "."}
+        </p>
+      )}
 
       {editable && photos.length < MAX_PHOTOS && (
         <div>
           <input
             ref={input}
-            id="photo-upload"
+            id={inputId}
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+            accept={PHOTO_ACCEPT}
             multiple
             className="sr-only"
             onChange={(e) => void upload(e.target.files)}
             disabled={progress !== null}
           />
           <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
-            <label htmlFor="photo-upload" className="cursor-pointer">
+            <label htmlFor={inputId} className="cursor-pointer">
               <ImagePlus aria-hidden />
-              {progress ? `Uploading ${progress.done} of ${progress.total}…` : "Add photos"}
+              {progress ? `Uploading ${progress.done} of ${progress.total}…` : addLabel}
             </label>
           </Button>
         </div>
@@ -154,26 +147,30 @@ export function PhotoManager({
                       <Star aria-hidden /> Make cover
                     </Button>
                   )}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Move photo ${i + 1} earlier`}
-                    disabled={pending || i === 0}
-                    onClick={() => act(() => movePhoto(saleId, p.id, "up"))}
-                  >
-                    <ArrowUp aria-hidden />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Move photo ${i + 1} later`}
-                    disabled={pending || i === photos.length - 1}
-                    onClick={() => act(() => movePhoto(saleId, p.id, "down"))}
-                  >
-                    <ArrowDown aria-hidden />
-                  </Button>
+                  {reorder && (
+                    <>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Move photo ${i + 1} earlier`}
+                        disabled={pending || i === 0}
+                        onClick={() => act(() => movePhoto(saleId, p.id, "up"))}
+                      >
+                        <ArrowUp aria-hidden />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Move photo ${i + 1} later`}
+                        disabled={pending || i === photos.length - 1}
+                        onClick={() => act(() => movePhoto(saleId, p.id, "down"))}
+                      >
+                        <ArrowDown aria-hidden />
+                      </Button>
+                    </>
+                  )}
                   <Button
                     type="button"
                     variant="ghost"

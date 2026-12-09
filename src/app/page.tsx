@@ -1,11 +1,24 @@
 import Link from "next/link";
-import { CalendarClock, MapPin, Tag } from "lucide-react";
+import { CalendarClock, MapPin, Search, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { PageShell } from "@/components/layout/page-shell";
+import { SaleCard } from "@/components/discovery/sale-card";
 import { getCurrentUser } from "@/lib/auth";
+import { EMPTY_FILTERS } from "@/lib/discovery/filters";
+import { coverImages, savedSaleIds, searchSales } from "@/lib/discovery/queries";
 
 export default async function HomePage() {
   const user = await getCurrentUser();
+  const signedIn = Boolean(user);
+  // "This weekend"; if nothing is on, the next sales coming up.
+  let weekend = true;
+  let { sales } = await searchSales({ ...EMPTY_FILTERS, when: "weekend" }, { limit: 6 });
+  if (sales.length === 0) {
+    weekend = false;
+    ({ sales } = await searchSales(EMPTY_FILTERS, { limit: 6 }));
+  }
+  const [images, saved] = await Promise.all([coverImages(sales, signedIn), savedSaleIds(user?.id ?? null)]);
 
   return (
     <PageShell className="flex flex-col gap-10">
@@ -15,6 +28,15 @@ export default async function HomePage() {
           Walk through whole homes of furniture, tools, china and collectables. Book a time to go in instead of lining
           up.
         </p>
+        <form action="/sales" method="get" role="search" aria-label="Search sales" className="flex max-w-xl gap-2">
+          <label htmlFor="home-q" className="sr-only">
+            Search sales
+          </label>
+          <Input id="home-q" name="q" type="search" placeholder="Search: teak, Makita, vinyl…" maxLength={100} />
+          <Button type="submit" aria-label="Search">
+            <Search aria-hidden />
+          </Button>
+        </form>
         <div className="flex flex-wrap gap-3">
           <Button asChild size="lg">
             <Link href="/sales">Browse sales</Link>
@@ -27,7 +49,37 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Map + "This weekend near me" list arrives in Milestone 3 (Discovery). */}
+      <section aria-labelledby="weekend" className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="weekend" className="text-xl font-semibold">
+            {weekend ? "On this weekend" : "Coming up"}
+          </h2>
+          <Link
+            href={weekend ? "/sales?when=weekend&view=map" : "/sales?view=map"}
+            className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
+          >
+            See them on the map
+          </Link>
+        </div>
+        {sales.length === 0 ? (
+          <p className="text-muted-foreground">No sales are listed yet. Check back closer to the weekend.</p>
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {sales.map((s) => (
+              <li key={s.id}>
+                <SaleCard
+                  sale={s}
+                  imageUrl={images.get(s.id!) ?? null}
+                  distanceKm={null}
+                  saved={saved.has(s.id!)}
+                  signedIn={signedIn}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <section aria-labelledby="how" className="flex flex-col gap-4">
         <h2 id="how" className="text-xl font-semibold">
           How it works

@@ -39,3 +39,22 @@ describe("listing review emails", () => {
     expect(text).not.toMatch(/inventory/i);
   });
 });
+
+describe("helper invite email", () => {
+  it("has the link, the expiry and a calm tone", async () => {
+    const { HelperInviteEmail } = await import("@/lib/email/templates/helper-invite");
+    const text = await render(
+      <HelperInviteEmail
+        appName="Estate Sales"
+        inviterName="Jane"
+        saleTitle="Mum's house"
+        inviteUrl="https://example.com.au/invite/abc"
+        expiresDays={14}
+      />,
+      { plainText: true },
+    );
+    expect(text).toContain("https://example.com.au/invite/abc");
+    expect(text).toContain("14 days");
+    for (const p of URGENCY_PATTERNS) expect(text).not.toMatch(p);
+  });
+});

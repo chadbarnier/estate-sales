@@ -12,3 +12,7 @@ export type SaleDay = Row<"sale_days">;
 export type SalePhoto = Row<"sale_photos">;
 export type CareTask = Row<"care_tasks">;
 export type SaleReview = Row<"sale_reviews">;
+export type SaleRoom = Row<"sale_rooms">;
+export type Item = Row<"items">;
+export type ItemPhoto = Row<"item_photos">;
+export type SaleHelper = Row<"sale_helpers">;

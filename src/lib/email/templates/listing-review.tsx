@@ -60,7 +60,7 @@ export function ListingReviewEmail(props: ListingReviewEmailProps) {
       )}
 
       {message && (
-        <Text style={{ ...p, borderLeft: "3px solid #2f5d4c", paddingLeft: 12, whiteSpace: "pre-wrap" }}>
+        <Text style={{ ...p, borderLeft: "3px solid #4a1942", paddingLeft: 12, whiteSpace: "pre-wrap" }}>
           {message}
         </Text>
       )}

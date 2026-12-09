@@ -1,7 +1,7 @@
 import { StepForm } from "@/components/forms/step-form";
 import { CheckboxField, ChoiceField, TextField, TextareaField } from "@/components/forms/fields";
 import { FormActions } from "@/components/forms/form-actions";
-import { ACCESS_FLAGS, CONTACT_PREFERENCES, PAYMENT_METHODS, PRICING_STYLES } from "@/lib/listing/options";
+import { ACCESS_FLAGS, CONTACT_PREFERENCES, PAYMENT_METHODS } from "@/lib/listing/options";
 import { saveBuyerInfo } from "@/app/seller/sales/actions";
 import type { StepProps } from "./types";
 
@@ -16,7 +16,6 @@ export function BuyerInfoStep({ data: { sale } }: StepProps) {
         multiple
         columns={2}
       />
-      <ChoiceField name="pricing_style" label="Pricing" options={PRICING_STYLES} saved={sale.pricing_style} />
       <TextField
         name="parking_notes"
         label="Parking"

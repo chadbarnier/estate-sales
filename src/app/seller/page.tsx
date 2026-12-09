@@ -7,7 +7,7 @@ import { PageShell, PageTitle } from "@/components/layout/page-shell";
 import { SaleStatusBadge } from "@/components/seller/status-badge";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { getSellerProfile } from "@/lib/seller/data";
+import { getSellerProfile, photoRoomCount } from "@/lib/seller/data";
 import { sellerCopy, type SellerMode } from "@/lib/seller/copy";
 import { missingFields } from "@/lib/listing/completeness";
 import { WIZARD_STEPS } from "@/lib/listing/steps";
@@ -17,13 +17,19 @@ import { createSale } from "./sales/actions";
 export default async function SellerDashboard() {
   const user = await requireUser("/seller");
   const profile = await getSellerProfile(user.id);
-  if (!profile) redirect("/seller/onboarding");
-  const mode = profile.seller_mode as SellerMode;
-
   const supabase = await createClient();
+  // Sales this person helps with (decision 51). A helper doesn't need their own seller profile.
+  const { data: helping } = await supabase
+    .from("sale_helpers")
+    .select("sale_id, sales(id, title, status, suburb)")
+    .eq("user_id", user.id)
+    .eq("status", "active");
+  if (!profile && !helping?.length) redirect("/seller/onboarding");
+  const mode = (profile?.seller_mode ?? "standard") as SellerMode;
+
   const { data: sales } = await supabase
     .from("sales")
-    .select("*, sale_days(day_date), sale_photos!sale_photos_sale_id_fkey(count)")
+    .select("*, sale_days(day_date), sale_photos!sale_photos_sale_id_fkey(room_id)")
     .eq("owner_id", user.id)
     .order("created_at", { ascending: false });
 
@@ -36,7 +42,33 @@ export default async function SellerDashboard() {
         <p className="text-muted-foreground">{sellerCopy("dashboardIntro", mode)}</p>
       </div>
 
-      {!profile.onboarding_completed_at && (
+      {(helping ?? []).map(({ sales: h }) =>
+        h ? (
+          <Card key={h.id} data-testid="helping-sale">
+            <CardHeader className="gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle>{h.title || "Untitled sale"}</CardTitle>
+                <SaleStatusBadge status={h.status} />
+              </div>
+              <CardDescription>You&apos;re helping with this sale{h.suburb ? ` in ${h.suburb}` : ""}.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-wrap gap-2">
+                <Button asChild className="self-start">
+                  <Link href={`/seller/sales/${h.id}/edit/rooms`}>Open the rooms</Link>
+                </Button>
+                {(h.status === "scheduled" || h.status === "live") && (
+                  <Button asChild variant="outline">
+                    <Link href={`/seller/sales/${h.id}/entry`}>Bookings</Link>
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        ) : null,
+      )}
+
+      {profile && !profile.onboarding_completed_at && (
         <Card>
           <CardHeader>
             <CardTitle>A few questions left</CardTitle>
@@ -52,13 +84,14 @@ export default async function SellerDashboard() {
 
       {(sales ?? []).map((sale) => {
         const days = (sale.sale_days ?? []).map((d) => d.day_date).sort();
-        const photoCount = sale.sale_photos?.[0]?.count ?? 0;
+        const photoCount = sale.sale_photos?.length ?? 0;
         const missing = missingFields(
           {
             ...sale,
             days: days.map((day_date) => ({ day_date })),
             hasLocation: Boolean(sale.location),
             photoCount,
+            photoRoomCount: photoRoomCount(sale.sale_photos ?? []),
           },
           today,
         );
@@ -117,20 +150,36 @@ export default async function SellerDashboard() {
               {sale.status === "in_review" && <p>{sellerCopy("submitted", mode)}</p>}
 
               {(sale.status === "scheduled" || sale.status === "live") && (
-                <Button asChild variant="outline" className="self-start">
-                  <Link href={`/seller/sales/${sale.id}/edit/basics`}>Edit listing</Link>
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild>
+                    <Link href={`/seller/sales/${sale.id}/entry`}>Bookings</Link>
+                  </Button>
+                  <Button asChild variant="outline">
+                    <Link href={`/seller/sales/${sale.id}/edit/basics`}>Edit listing</Link>
+                  </Button>
+                  {sale.slug && (
+                    <Button asChild variant="outline">
+                      <Link href={`/sales/${sale.slug}`}>See your public page</Link>
+                    </Button>
+                  )}
+                </div>
               )}
             </CardContent>
           </Card>
         );
       })}
 
-      <form action={createSale}>
-        <Button type="submit" variant={sales && sales.length > 0 ? "outline" : "default"} size="lg">
-          {sellerCopy(sales && sales.length > 0 ? "startAnotherSale" : "startSale", mode)}
+      {profile ? (
+        <form action={createSale}>
+          <Button type="submit" variant={sales && sales.length > 0 ? "outline" : "default"} size="lg">
+            {sellerCopy(sales && sales.length > 0 ? "startAnotherSale" : "startSale", mode)}
+          </Button>
+        </form>
+      ) : (
+        <Button asChild variant="outline" size="lg" className="self-start">
+          <Link href="/seller/onboarding">Set up a sale of your own</Link>
         </Button>
-      </form>
+      )}
     </PageShell>
   );
 }

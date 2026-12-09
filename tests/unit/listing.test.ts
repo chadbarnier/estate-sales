@@ -9,6 +9,7 @@ import {
 } from "@/lib/listing/schemas";
 import { missingFields, type CompletenessInput } from "@/lib/listing/completeness";
 import { WIZARD_STEPS, nextStep, previousStep } from "@/lib/listing/steps";
+import { HALF_HOURS, SLOT_MINUTES } from "@/lib/listing/options";
 
 const TODAY = "2026-12-06";
 
@@ -42,6 +43,16 @@ describe("basicsSchema", () => {
   });
 });
 
+describe("tidy times (131)", () => {
+  it("offers opening times on the hour or half hour only", () => {
+    expect(HALF_HOURS[0]).toBe("05:00");
+    expect(HALF_HOURS).toContain("09:30");
+    expect(HALF_HOURS.at(-1)).toBe("21:00");
+    expect(HALF_HOURS.every((t) => /:(00|30)$/.test(t))).toBe(true);
+    expect(SLOT_MINUTES).toEqual([15, 30]);
+  });
+});
+
 describe("datesSchema", () => {
   const schema = datesSchema(TODAY);
   const day = (date: string, open = "08:00", close = "15:00") => ({ date, open, close, discount_pct: "0" });
@@ -57,6 +68,8 @@ describe("datesSchema", () => {
     [{ days: [day("2026-12-06")] }, "days.0.date"],
     [{ days: [day("2026-12-12", "15:00", "08:00")] }, "days.0.close"],
     [{ days: [day("2026-12-12"), day("2026-12-12")] }, "days"],
+    [{ days: [day("2026-12-12", "09:25", "15:00")] }, "days.0.open"],
+    [{ days: [day("2026-12-12", "09:00", "15:45")] }, "days.0.close"],
   ])("rejects invalid input %#", (input, field) => {
     const r = schema.safeParse(input);
     expect(r.success).toBe(false);
@@ -104,11 +117,15 @@ describe("entrySchema", () => {
       false,
     );
     expect(entrySchema.safeParse({ first_hour_minutes: "60", days: [{ ...day, max_party: "5" }] }).success).toBe(false);
+    expect(entrySchema.safeParse({ first_hour_minutes: "60", days: [{ ...day, max_party: "3" }] }).success).toBe(false);
+    expect(entrySchema.safeParse({ first_hour_minutes: "60", days: [{ ...day, slot_minutes: "20" }] }).success).toBe(
+      false,
+    );
   });
 });
 
 describe("buyerInfoSchema", () => {
-  it("requires a payment method and pricing style", () => {
+  it("requires a payment method", () => {
     const r = buyerInfoSchema.safeParse({
       payment_methods: [],
       access_flags: [],
@@ -116,7 +133,7 @@ describe("buyerInfoSchema", () => {
       contact_preference: "in_app",
     });
     expect(r.success).toBe(false);
-    expect(Object.keys(fieldErrors(r.error!))).toEqual(expect.arrayContaining(["payment_methods", "pricing_style"]));
+    expect(Object.keys(fieldErrors(r.error!))).toEqual(expect.arrayContaining(["payment_methods"]));
   });
 });
 
@@ -133,8 +150,10 @@ describe("missingFields", () => {
     postcode: "2204",
     hasLocation: true,
     photoCount: 5,
+    photoRoomCount: 2,
     payment_methods: ["cash"],
     pricing_style: "priced",
+    price_cap_cents: null,
   };
 
   it("is empty for a complete listing", () => {
@@ -149,7 +168,15 @@ describe("missingFields", () => {
     expect(missing.map((m) => [m.key, m.step])).toEqual([
       ["days_in_past", "dates"],
       ["address", "location"],
-      ["photos", "photos"],
+      ["photos", "rooms"],
+    ]);
+  });
+
+  it("needs photos across two rooms and a cap for the price-cap style", () => {
+    const missing = missingFields({ ...complete, photoRoomCount: 1, pricing_style: "price_cap" }, TODAY);
+    expect(missing.map((m) => [m.key, m.step])).toEqual([
+      ["photo_rooms", "rooms"],
+      ["price_cap", "pricing"],
     ]);
   });
 });
@@ -160,6 +187,7 @@ describe("wizard steps", () => {
     expect(nextStep("basics")).toBe("dates");
     expect(nextStep("review")).toBeNull();
     expect(previousStep("basics")).toBeNull();
-    expect(previousStep("photos")).toBe("entry");
+    expect(previousStep("rooms")).toBe("entry");
+    expect(nextStep("rooms")).toBe("pricing");
   });
 });

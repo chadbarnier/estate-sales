@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   typedRoutes: false,
+  // Photos are posted to server actions; the phone shrinks them to 2000 px first (usually < 1 MB).
+  experimental: { serverActions: { bodySizeLimit: "8mb" } },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },

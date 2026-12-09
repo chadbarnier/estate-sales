@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#2f5d4c"/>
+  <rect width="512" height="512" fill="#4a1942"/>
   <!-- simple house outline with a price tag -->
-  <path d="M256 112 96 240h40v160h240V240h40z" fill="none" stroke="#fbfaf7" stroke-width="28" stroke-linejoin="round"/>
-  <path d="M226 400v-88h60v88" fill="none" stroke="#fbfaf7" stroke-width="28" stroke-linejoin="round"/>
+  <path d="M256 112 96 240h40v160h240V240h40z" fill="none" stroke="#fffdf8" stroke-width="28" stroke-linejoin="round"/>
+  <path d="M226 400v-88h60v88" fill="none" stroke="#fffdf8" stroke-width="28" stroke-linejoin="round"/>
 </svg>
