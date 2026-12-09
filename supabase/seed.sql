@@ -8,7 +8,6 @@ insert into public.app_settings (key, value) values
   ('launch_bbox',               '[150.50, -34.20, 151.40, -33.40]'::jsonb), -- Greater Sydney [west, south, east, north]
   ('concierge_enabled',         'true'::jsonb),           -- offer set-up calls (spec: first 50 sales)
   ('thank_you_budget_cents',    '4000'::jsonb),
-  ('support_contact',           '{"phone": null, "email": null, "hours": "Mon–Fri 9am–5pm"}'::jsonb),
   ('price_monthly_cents',       '800'::jsonb),
   ('price_annual_cents',        '7900'::jsonb),
   ('trial_days',                '14'::jsonb),

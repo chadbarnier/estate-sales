@@ -592,7 +592,7 @@ begin
   assert (select bool_and(tentative_until = new_day.opens_at - interval '48 hours') from public.bookings
           where sale_id = new_day.sale_id and status = 'tentative' and slot_id in (select id from public.slots where starts_at >= new_day.opens_at + interval '48 hours'))
     is not false, 'reply by 48 h before';
-  assert (select count(*) from public.notifications where type = 'booking_tentative') = 16, 'everyone asked on every channel';
+  assert (select count(*) from public.notifications where type = 'booking_tentative') = 12, 'everyone asked on every channel (push, email, in-app; SMS is off, decision 137)';
   raise notice 'ok - a reschedule holds everyone a tentative place';
 end $$;
 
@@ -619,7 +619,7 @@ end $$;
 do $$ begin
   update public.sales set status = 'cancelled' where id = '60000000-0000-0000-0000-000000000004';
   assert (select cancel_reason from public.bookings where sale_id = '60000000-0000-0000-0000-000000000004') = 'sale_cancelled', 'cancelled';
-  assert (select count(*) from public.notifications where type = 'sale_cancelled') = 4, 'told on every channel';
+  assert (select count(*) from public.notifications where type = 'sale_cancelled') = 3, 'told on every channel (push, email, in-app; SMS is off)';
   raise notice 'ok - cancelling a sale cancels and tells its bookings';
 end $$;
 
