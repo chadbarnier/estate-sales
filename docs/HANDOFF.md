@@ -68,7 +68,8 @@ Last full verification (9 Dec, after the follow-ups):
 - Playwright `android` and `desktop`: **64 passed, 12 skipped on purpose**.
 - The `iphone` (WebKit) project runs only in CI, because the WebKit download is blocked in the cloud sandbox.
 - **CI:** every check on the PR is green (lint, typecheck, unit tests, build, migrations from scratch plus the database tests, and end-to-end on **iPhone**, Android and desktop).
-- **Nothing is deployed.** The owner has seen the screens only through screenshots: https://claude.ai/artifact/HTP2qTGe7MG3q76LMrhktd
+- **Deployed (9 Dec):** PR #1 is merged and Milestones 1–6 are live at https://estate-sales-mu.vercel.app on hosted Supabase (Sydney). The owner has signed in on their phone and is an admin. See "Hosted setup".
+- Screens from before deployment: https://claude.ai/artifact/HTP2qTGe7MG3q76LMrhktd
 
 ## Owner and working style
 
@@ -444,11 +445,11 @@ On sale days the seller's Bookings page shows four big buttons:
 
 ## Waiting on the owner (none of these block starting M7)
 
-1. Merge the PR (and confirm CI is green, including iPhone).
+1. ~~Merge the PR~~ Done 9 Dec.
 2. Accounts and keys:
-   - Hosted Supabase and Vercel.
+   - ~~Hosted Supabase and Vercel~~ Done 9 Dec (see "Hosted setup").
    - Google Maps: a browser key and a server key.
-   - **Resend and a verified domain.** M7 is mostly email, and nothing has ever been sent for real.
+   - **A domain for Resend.** Resend is set up, but until a domain is verified it only delivers to the owner's own address.
    - Stripe (after an ABN).
    - **Twilio (paid; needs a go-ahead).**
    - PostHog (confirm).
@@ -512,27 +513,38 @@ E2E_AUTH=1 PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --proj
 - Test SMS number `0491 570 006`, code `123456` (`test_otp` in `supabase/config.jsonc`). After changing `config.jsonc`: `supabase stop`, then `supabase start`.
 - Fake billing test cards: `4242 4242 4242 4242` works, `4000 0000 0000 0002` is declined. One trial per card, so tests use a unique Luhn-valid card per checkout.
 
-## Hosted setup still to do
+## Hosted setup (done 9 Dec 2026)
 
-**Supabase (hosted):**
+Decisions H1–H6 in `DECISIONS.md` explain the choices.
 
-- Create the project in Sydney (`ap-southeast-2`).
-- Enable `pg_cron` and `pg_net`.
-- Add Vault secrets **`app_url`** (the site URL) and **`cron_secret`**, using the same value as Vercel's `CRON_SECRET`. Without them, queued notifications are never sent.
-- Run `npx supabase link`, then `npx supabase db push`.
-- Run `supabase/seed.sql` once.
-- Auth settings:
-  - The site URL and redirect URLs, including `https://*.vercel.app/**`.
-  - Email templates from `supabase/templates/*.html`.
-  - The Google provider, when ready.
-- Make yourself admin with `npm run make-admin -- you@example.com`, run against the hosted project.
+**Where everything is:**
 
-**Vercel:**
+- **Vercel:** project `estate-sales`, production at https://estate-sales-mu.vercel.app, built from `main`. Previews build from every branch.
+- **Supabase:** project `estate-sales`, ref `jusjppdecwvyaqhxdrap`, Sydney (`ap-southeast-2`), free plan.
+- **Resend:** no domain yet. Keys: "Supabase sign-in emails" and "Vercel app" (sending only), "Agent setup" (full access, setup only).
 
-- Import the repo with the Next.js preset.
-- Add the environment variables from `.env.example` for Production and Preview, including `CRON_SECRET`. M7 adds the VAPID keys.
+**Vercel environment variables (Production and Preview):** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the publishable key), `SUPABASE_SERVICE_ROLE_KEY` (secret), `RESEND_API_KEY` (secret), `EMAIL_FROM` (`Estate Sales <onboarding@resend.dev>`). `NEXT_PUBLIC_SITE_URL` is set on Production only. Nothing else is set yet.
+
+**Supabase, as loaded:**
+
+- Migrations up to `20261212070000_followups` (the 15 from M1–M6), each recorded in `supabase_migrations.schema_migrations`. Seed run once.
+- 35 tables in `public`, RLS on every one. `fake_billing_objects` has no policies on purpose.
+- `postgis`, `pg_trgm`, `pg_cron` and `pg_net` installed. The 3 cron jobs are active.
+- Auth: site URL, the redirect allow list (H1), 6-digit codes, confirmations off, both templates, SMTP through Resend, 30 emails an hour.
+- The owner's account is `admin` (recorded in `admin_audit`).
+
+**Applying new migrations (M7 and later):** after the branch merges, apply only the new files in order: through the Management API as in H2 (a Claude cloud session for this repo can, using the network secret for `api.supabase.com`), or with `npx supabase link` and `npx supabase db push` from a machine with the database password. Record each in `supabase_migrations.schema_migrations`. Never re-run old files.
+
+**Still to do:**
+
+- **Preview sign-in:** `NEXT_PUBLIC_SITE_URL` is production-only, so sign-in links from a preview land on production. Fix: fall back to `https://${VERCEL_URL}` when the variable is unset (H1 already allows preview addresses).
+- **Notification delivery:** add `CRON_SECRET` in Vercel, then the Vault secrets `app_url` (`https://estate-sales-mu.vercel.app`) and `cron_secret` (same value). Until then `call_app_job` does nothing.
+- **Resend domain:** add a sending subdomain (for example `mail.<domain>`), then change `EMAIL_FROM` in Vercel and the sender in Supabase's SMTP settings. Delete the "Agent setup" key when setup is finished.
+- **M7:** the VAPID keys in Vercel.
+- Google Maps keys (`NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, `GOOGLE_MAPS_SERVER_KEY`). Until then address search fails on the hosted site. `GEOCODER_FAKE=1` is fine on Preview only.
+- The Google sign-in provider, when wanted.
 - Never set `GEOCODER_FAKE` or `BILLING_FAKE_ALLOWED` on Production.
-- Check Vercel's terms on commercial use of the free plan.
+- Check Vercel's terms on commercial use of the free plan; the spec moves to Vercel Pro and Supabase Pro at launch.
 
 **Stripe:** follow the switch-over checklist in `docs/plans/milestone-5.md`.
 

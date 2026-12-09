@@ -120,9 +120,9 @@ Parked or changed on purpose (not gaps, listed so nobody re-opens them by accide
 
 ## Waiting on the owner
 
-1. **Merge pull request #1** into `main` (all checks are green). It holds Milestones 1–6 and the M6 follow-ups.
+1. ~~Merge pull request #1~~ Done 9 Dec; Milestones 1–6 are live (see "Hosted setup" in `docs/HANDOFF.md`).
 2. Answer the open questions for Milestone 7 in `docs/HANDOFF.md`, especially SMS (Twilio, paid) or no SMS for launch.
-3. Accounts and keys: hosted Supabase, Vercel, Google Maps (2 keys), Resend and a domain, Stripe (after the ABN), Twilio (paid, needs a go-ahead), PostHog (confirm).
+3. Accounts and keys: ~~hosted Supabase, Vercel, Resend~~ (done 9 Dec), Google Maps (2 keys), a domain for Resend, Stripe (after the ABN), Twilio (paid, needs a go-ahead), PostHog (confirm).
 4. Product name and domain (`NEXT_PUBLIC_APP_NAME` is a placeholder).
 5. Who signs the condolence cards.
 6. Launch date (sets `founding_until`, 6 months after).
