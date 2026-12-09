@@ -2,17 +2,31 @@
 
 The running list of what's left, from the review of Milestones 1–5 against `docs/SPEC.md`, the milestone plans and `docs/DECISIONS.md` (8 Dec 2026). Tick items here as they're done; move finished sections out once a milestone closes.
 
+## Milestone 6 closed (9 Dec 2026)
+
+Milestone 6 and the owner's follow-ups are done. All five acceptance criteria pass, along with the follow-up checklist. Final checks on 9 Dec:
+
+- Locally:
+  - Lint, typecheck and Prettier: clean.
+  - Vitest: 169 passed.
+  - SQL tests on a freshly reset database: all passed, including 50 concurrent bookings making exactly 10.
+  - Production build: succeeded.
+  - Playwright, Android and desktop: 64 passed, 12 skipped on purpose.
+- In CI, on pull request #1: every check green, including iPhone.
+
+**Left over:** see "Left after Milestone 6" below. **Next:** Milestone 7 (see `docs/HANDOFF.md`).
+
 Legend: **[owner]** needs the owner (a decision, an account or a key). **[build]** is code we can just do. **[check]** is something already built that has never been proven somewhere real.
 
 ## Contradictions found when merging the brand branch (8 Dec)
 
 The brand branch (`claude/loving-allen-8cwatl`, brand decisions now 81–89) and the work branch (M3–M5, decisions 30–80) were written in parallel. The spec now carries the brand branch's changes. These points disagree, or were decided but not built:
 
-- [ ] **[owner] Item prices (decision 82 vs 50 and M4).** 82 says no item prices on the website or in listings. Built: standout items can carry a price shown on the item page; the listing shows the pricing style, including "Nothing over $50", "25% off" day discounts and "Half price" last hour. Which of these stay?
+- [x] **[owner] Item prices (decision 82 vs 50 and M4).** 82 says no item prices on the website or in listings. Built: standout items can carry a price shown on the item page; the listing shows the pricing style, including "Nothing over $50", "25% off" day discounts and "Half price" last hour. Which of these stay? **Done:** no item prices (decision 101).
 - [x] **[build] Address reveal by tier (decision 81 vs 32).** Done in M6. Free members should see the street only `free_address_reveal_hours` (2 h) before opening; `public_sales`, the .ics file and the sale page still reveal to every signed-in user at the seller's reveal time. Fix in M6 (bookings and tickets depend on it).
-- [ ] **[owner] Design direction (decisions 83, 84).** The brand branch locked the stickers kit and chose the Fig colourway, but nothing built uses it, and the M6 handoff still listed design direction as waiting. Restyle now, in M6's screens only, or as a separate pass?
-- [ ] **[owner] M6 wireframes.** The handoff asked for new wireframes; `docs/brand/app-brand.html` already draws Your entry, Checked in, Running late, Sale day: the line and Roll call. Count those as approved, and wireframe only the rest (ticket details, seller entry page, waitlist, door scanning and offline)?
-- [ ] **[owner] Walk-in number (DISCUSSION 9).** Drawn as "pending" in the M6 design references. Yes or no.
+- [x] **[owner] Design direction (decisions 83, 84).** The brand branch locked the stickers kit and chose the Fig colourway, but nothing built uses it, and the M6 handoff still listed design direction as waiting. Restyle now, in M6's screens only, or as a separate pass? **Done:** the whole app was restyled to the brand (decision 99).
+- [x] **[owner] M6 wireframes.** The handoff asked for new wireframes; `docs/brand/app-brand.html` already draws Your entry, Checked in, Running late, Sale day: the line and Roll call. Count those as approved, and wireframe only the rest (ticket details, seller entry page, waitlist, door scanning and offline)? **Done:** the brand drawings count as approved (decision 98).
+- [x] **[owner] Walk-in number (DISCUSSION 9).** Drawn as "pending" in the M6 design references. Yes or no. **Done:** no walk-in numbers in M6 (decision 100).
 - Settled by the spec (no action, listed so nobody reuses the old wording): booking no longer waits for the address (rule 1); cancelling or changing is fine until the slot ends, no 2-hour cut-off (rule 5); "I'm here" from 30 minutes before until the slot ends replaces the 10-before/15-after window; missed bookings replace strikes in all buyer copy; the door list shows first name and last initial (the M6 handoff had recommended no names).
 - Smaller: the spec still says free accounts save "up to 10" (decision 63 made it 3) and "seven milestones" (decision 77 added M8). The spec isn't edited by us; the decisions win.
 - Not M6: "Just the basics" listing with 3 photos (DISCUSSION 6, decision 113) would change decision 47 (5 photos across 2 rooms). Decided; a later task (see below).
@@ -22,12 +36,13 @@ The brand branch (`claude/loving-allen-8cwatl`, brand decisions now 81–89) and
 - [ ] **[owner] Hosted cron setup.** Store `app_url` and `cron_secret` in Supabase Vault and set `CRON_SECRET` in Vercel, or booking emails stay queued.
 - [ ] **[build, M7] Push notifications.** Waitlist offers, "opening late" and "marked absent" queue `push` rows that nothing sends yet; email covers offers and delays meanwhile (decision 103).
 - [ ] **[build] Clear door mode's saved list on sign-out** (decision 127). Today it clears after the day ends.
-- [ ] **[check] iPhone Playwright for M6** (WebKit isn't available in the cloud sandbox).
+- [x] **[check] iPhone Playwright for M6** (WebKit isn't available in the cloud sandbox). **Done (9 Dec):** green in CI on the pull request.
 - [ ] **[build] Seller "Bookings" link from the listing editor**, not only the dashboard.
 - [ ] **[build, M7] Push for help replies** (`help_reply`) and sale-day help messages to admins: queued as `push` rows, sent once push exists. Until then the person sees our reply on `/help`.
 - [ ] **[build] Unread help replies**: a dot on the account tab or the seller dashboard when our team has replied (today it's the notification and `/help`).
 - [ ] **[build] Buyer-facing stats** (decision 136): wait to see what Insights shows first.
 - [ ] **[check] Search log retention**: decide how long to keep `search_log` rows (no personal data, but it grows).
+- [ ] **[build] Remove the unused `support_contact` row** from `supabase/seed.sql` (the setting went with decision 132).
 - [ ] **[check] Old `sms` channel rows** queued by the reschedule and cancel paths: decide in M7 whether to send or drop them (decision 103 prefers app notifications).
 
 ## Review result: Milestones 1–5
@@ -36,8 +51,8 @@ All ten acceptance criteria for M1–M5 have passing tests locally (SQL, Vitest 
 
 ### 1. Never run or proven ("built but unproven")
 
-- [ ] **[owner] CI has never run on any milestone work.** `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. All the work is on feature branches with no PR, and `main` still only has the starter commit. The only CI run ever was that first commit. **Fix:** open a PR from `claude/amazing-mayer-v2ti3w` to `main` (it contains M1–M5) and let CI run; fix whatever it finds; merge. Needs the owner's OK to open the PR.
-- [ ] **[check] iPhone (WebKit) Playwright has never run.** The WebKit download is blocked in the cloud sandbox, so the `iphone` project only runs in CI. Required by the launch checklist ("Playwright suite green on iPhone and Android viewports"). Comes with the CI item above.
+- [x] **[owner] CI has never run on any milestone work.** `.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. All the work is on feature branches with no PR, and `main` still only has the starter commit. The only CI run ever was that first commit. **Fix:** open a PR from `claude/amazing-mayer-v2ti3w` to `main` (it contains M1–M5) and let CI run; fix whatever it finds; merge. Needs the owner's OK to open the PR. **Done (9 Dec):** CI runs on pull request #1 and every check passes (lint, typecheck, unit tests, build, migrations from scratch with the database tests, and end-to-end on iPhone, Android and desktop).
+- [x] **[check] iPhone (WebKit) Playwright has never run.** The WebKit download is blocked in the cloud sandbox, so the `iphone` project only runs in CI. Required by the launch checklist ("Playwright suite green on iPhone and Android viewports"). Comes with the CI item above. **Done (9 Dec):** green in CI.
 - [ ] **[owner] Nothing is deployed.** The spec says each milestone ends with "working, deployed software". Hosted Supabase (Sydney) and Vercel aren't set up. Steps: "Hosted setup still to do" in `docs/HANDOFF.md`.
 - [ ] **[owner][check] Google Maps** code (address autocomplete, map, distance) has never run against real Google. Needs a browser key and a server key.
 - [ ] **[owner][check] Google sign-in** is written but has never been used with a real Google provider.
@@ -105,15 +120,15 @@ Parked or changed on purpose (not gaps, listed so nobody re-opens them by accide
 
 ## Waiting on the owner
 
-1. OK to open a PR from the work branch to `main` so CI runs (and iPhone tests with it).
-2. Accounts and keys: hosted Supabase, Vercel, Google Maps (2 keys), Resend and a domain, Stripe (after the ABN), Twilio (paid, needs a go-ahead), PostHog (confirm).
-3. Product name and domain (`NEXT_PUBLIC_APP_NAME` is a placeholder).
-4. Who signs the condolence cards.
-5. Launch date (sets `founding_until`, 6 months after).
-6. Design direction (inspiration, logo, colours, fonts); screenshots of every built screen were asked for and aren't done yet.
-7. A lawyer to review the terms, privacy policy, refund policy and subscription flow before launch.
-8. When to stop reviewing every new listing (decision 59).
-9. "Opening late" (wireframe 14, proposal): approve the seller's "Delay opening" and the safety net for a family that never opens.
+1. **Merge pull request #1** into `main` (all checks are green). It holds Milestones 1–6 and the M6 follow-ups.
+2. Answer the open questions for Milestone 7 in `docs/HANDOFF.md`, especially SMS (Twilio, paid) or no SMS for launch.
+3. Accounts and keys: hosted Supabase, Vercel, Google Maps (2 keys), Resend and a domain, Stripe (after the ABN), Twilio (paid, needs a go-ahead), PostHog (confirm).
+4. Product name and domain (`NEXT_PUBLIC_APP_NAME` is a placeholder).
+5. Who signs the condolence cards.
+6. Launch date (sets `founding_until`, 6 months after).
+7. Logo and final brand assets (the colours and type are set, decision 99); screenshots of the M6 follow-up screens are on one page (https://claude.ai/artifact/HTP2qTGe7MG3q76LMrhktd); other screens on request.
+8. A lawyer to review the terms, privacy policy, refund policy and subscription flow before launch.
+9. When to stop reviewing every new listing (decision 59).
 
 ## Later tasks (decided, not in M6)
 

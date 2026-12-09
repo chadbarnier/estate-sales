@@ -66,9 +66,9 @@ Last full verification (9 Dec, after the follow-ups):
 - Vitest: **169** passed.
 - SQL tests (`npm run db:test`, `00`–`62`) on a freshly reset local Supabase: all passed.
 - Playwright `android` and `desktop`: **64 passed, 12 skipped on purpose**.
-- **Not run:** the `iphone` (WebKit) project. It runs only in CI, because the WebKit download is blocked in the cloud sandbox.
-- **CI:** it runs on the open PR. Check the PR's checks first thing; nobody has looked at its CI result yet.
-- **Nothing is deployed.** The owner has seen the screens only through screenshots.
+- The `iphone` (WebKit) project runs only in CI, because the WebKit download is blocked in the cloud sandbox.
+- **CI:** every check on the PR is green (lint, typecheck, unit tests, build, migrations from scratch plus the database tests, and end-to-end on **iPhone**, Android and desktop).
+- **Nothing is deployed.** The owner has seen the screens only through screenshots: https://claude.ai/artifact/HTP2qTGe7MG3q76LMrhktd
 
 ## Owner and working style
 
@@ -98,8 +98,7 @@ Last full verification (9 Dec, after the follow-ups):
 
 ### First things to raise with the owner
 
-1. **Is the PR merged?** If not, does CI pass on it?
-   - If the iPhone project fails, fix it first. Nobody has ever seen WebKit run.
+1. **Is the PR merged?** All its checks were green on 9 Dec. If it's merged, branch from `main`.
 2. **The M7 open questions below.** Get answers, or agreement to the recommendations, before writing the plan.
 3. **Twilio (paid) is needed for SMS.** Without a go-ahead, M7 ships with SMS built but switched off, as M6 did. Recommended: no SMS for launch (decision 103 already prefers app notifications).
 

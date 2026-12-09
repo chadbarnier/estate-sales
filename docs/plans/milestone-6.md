@@ -73,3 +73,14 @@ Capacity counts **people** (party size), not bookings.
 9. Plus the contradictions at the top of `docs/TODO.md` (item prices, design direction, which screens count as approved, walk-in numbers).
 
 Answers are recorded in `docs/DECISIONS.md` from 90.
+
+## Closed (9 Dec 2026)
+
+All five acceptance criteria above are ticked, and so is the follow-up checklist in `milestone-6-followups.md`. Final checks:
+
+- Lint, typecheck and Prettier: clean.
+- Vitest: 169 passed.
+- SQL tests on a fresh database: all passed, including `concurrency.sh`.
+- Production build: succeeded.
+- Playwright, Android and desktop: 64 passed, 12 skipped on purpose.
+- CI on pull request #1: all green, including the iPhone end-to-end tests.
