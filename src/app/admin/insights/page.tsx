@@ -155,7 +155,11 @@ export default async function InsightsPage({ searchParams }: PageProps<"/admin/i
         <BarList title="Top searches" rows={i.searches.map((x) => ({ label: x.query, value: x.count }))} />
         <BarList title="Places searched" rows={i.places_searched.map((x) => ({ label: x.place, value: x.count }))} />
       </div>
-      <p className="text-muted-foreground">{i.searches_with_no_results} searches in this period found no sales.</p>
+      <p className="text-muted-foreground">
+        {i.searches_with_no_results === 1
+          ? "1 search in this period found no sales."
+          : `${i.searches_with_no_results} searches in this period found no sales.`}
+      </p>
     </PageShell>
   );
 }

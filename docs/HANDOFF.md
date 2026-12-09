@@ -1,161 +1,465 @@
-# Handoff: start Milestone 6 (Entry queue)
+# Handoff: start Milestone 7 (Notifications, share kit and sale-day mode)
 
-Paste this into a new chat to continue the project. It's written so a fresh session can start Milestone 6 without the earlier conversations.
+Paste this into a new chat to continue the project. It's written so a fresh session can start Milestone 7 without the earlier conversations. Written 9 Dec 2026, after Milestone 6 and the owner's M6 follow-ups.
 
-**Repo:** `chadbarnier/estate-sales`. **Branch with all the work:** `claude/amazing-mayer-v2ti3w` (M5, the M1–M5 review and the keep-list removal; it contains everything before it). `main` still only has the create-next-app commit: nothing has been merged yet. Develop on the branch the session gives you, starting from `claude/amazing-mayer-v2ti3w`.
+**Repo:** `chadbarnier/estate-sales`.
 
-> **Update (9 Dec, later): M6 follow-ups from the owner are built** (decisions 131–136, plan `docs/plans/milestone-6-followups.md`): opening times on the hour or half hour and arrivals every 15 or 30 minutes; no phone numbers anywhere, replaced by **"Ask for help"** in the app (`/help`, admin queue `/admin/help`); bookings are for **up to 2 adults** and children come free; the door records who came and **"They've left"**, and buyers can tap **"I've left"**; a search log with no user details; admin **Insights** (`/admin/insights`) and the family's **"After your sale"** on Bookings. Migration `20261212070000_followups.sql`, SQL tests `62_followups.sql`. Verified: Vitest 169, all SQL tests, Playwright Android and desktop 64 passed. A pull request to `main` is open for review.
+**Branch with all the work:** `claude/gifted-cori-42m5dp`. It holds M1–M6 and the M6 follow-ups.
 
-> **Update (9 Dec): Milestone 6 is built** on `claude/gifted-cori-42m5dp`, following the approved wireframes (decisions 102–123) and decisions 124–130. All five acceptance criteria have passing tests: SQL (`supabase/tests/60_entry_queue.sql`, `61_entry_queue_v2.sql`, `concurrency.sh`), Vitest (`tests/unit/entry.test.ts`) and Playwright (`tests/e2e/entry.spec.ts`, Android and desktop). What's left is in `docs/TODO.md` under "Left after Milestone 6". Next: Milestone 7, once the owner has reviewed M6.
+**Pull request:** a PR from that branch to `main` is open: "Milestones 1–6 and the M6 follow-ups". `main` still has only M1–M2. Ask the owner whether it has been merged:
 
-> **Update (8 Dec, later session):** the brand branch `claude/loving-allen-8cwatl` has been merged into the work branch. It changed the spec for M6 (buyer "I'm here" check-in, Running late, roll call with early birds, "missed bookings" instead of strikes in copy, address reveal by tier) and added `docs/brand/` and `docs/DISCUSSION.md`. Its decisions are now **81–89** in `DECISIONS.md`. Where this file disagrees with `docs/SPEC.md`, the spec wins; the M6 plan (`docs/plans/milestone-6.md`) is the up-to-date reading.
+- If it has been merged, start from `main`.
+- If not, start from `claude/gifted-cori-42m5dp`.
+
+Develop on the branch the session gives you.
 
 ## Read first, in this order
 
 1. **This file.**
-2. `CLAUDE.md`: the working rules (plan before code, migrations with RLS, server-side rules, settings not constants, 390 px first, tests per criterion, fake clock, kind copy, stop after the milestone).
-3. `docs/SPEC.md`: the product spec and **source of truth**. Don't edit it; record choices in `docs/DECISIONS.md`. For M6 read **"Entry queue and timed entry"** in full, plus "Membership tiers and permissions" (first-hour rules), "Data model" (`slots`, `bookings`, `waitlist`, `walk_in_counts`, `strikes`), "Routes, screens and API" and "Non-functional requirements" (booking integrity, offline).
-4. **`docs/TODO.md`**: the working to-do list and the review of M1–M5 (gaps, what's parked on purpose, work for M6, M7 and M8, what waits on the owner).
-5. `docs/DECISIONS.md`: 80 numbered decisions. The ones that matter most for M6 are listed below.
-6. `docs/plans/milestone-1.md` to `milestone-5.md`: how earlier milestones were planned and what changed while building.
+2. `CLAUDE.md`: the working rules.
+   - Plan before code.
+   - Migrations with RLS and their policies in the same file.
+   - Rules enforced on the server.
+   - Settings in `app_settings`, not constants.
+   - 390 px first.
+   - A test for each criterion, with a fake clock.
+   - Kind copy.
+   - Stop after the milestone.
+3. `docs/SPEC.md`: the source of truth. Don't edit it; record choices in `docs/DECISIONS.md`. For M7, read in full:
+   - **"Notifications"**: the table of 12 events, sale-day mode, Getting paid, quiet hours.
+   - **"Sharing, social graphics and signage"**: the share kit, captions, share buttons, seller stats.
+   - **"Discovery" → "Saved searches and alerts"**, plus the tier table in "Membership tiers and permissions".
+   - "Seller onboarding and care": the tone rules, bereavement mode (no marketing) and the seller guide line.
+   - "Data model":
+     - `saved_searches`, `sale_updates`, `share_events`, `page_views`, `push_subscriptions`
+     - `notifications`, which already exists
+   - "Routes, screens and API": the `/api/cron/*` and `/api/share/[saleId]/[asset]` routes, `/me/searches` and `/guide/*`.
+   - "Build milestones": M7 and its design references.
+4. **`docs/TODO.md`**: the working to-do list. Read "Left after Milestone 6" and the M7 list under "Already assigned to later milestones".
+5. `docs/DECISIONS.md`: **136** numbered decisions. The ones that matter for M7 are listed below.
+6. `docs/plans/milestone-6.md` and `docs/plans/milestone-6-followups.md`: the latest plans, and the format to copy for `docs/plans/milestone-7.md`.
+7. Design references:
+   - `docs/brand/app-brand.html`:
+     - 01–03: seller colour and type
+     - 05: the calm side (home after going live, the gentle checklist, share)
+     - 07: captions, ready to copy
+     - 08: guides, stories and hauls
+   - `docs/brand/share-captions.md`: the six approved captions.
+   - `docs/brand/ephemera-kit.html`: the locked visual rules.
 
-## Where things stand (8 Dec 2026)
+## Where things stand (9 Dec 2026)
 
-| Milestone                               | Status                                                                                                                                                        |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Foundations                          | Done.                                                                                                                                                         |
-| 2. Seller onboarding and listing wizard | Done.                                                                                                                                                         |
-| 3. Discovery                            | Done.                                                                                                                                                         |
-| 4. Catalogue and keep list              | Done as a **room walkthrough** (owner's redirect, decision 46). **No keep list** since 8 Dec (decision 79): everything in the photographed rooms is for sale. |
-| 5. Memberships (Stripe)                 | Done with a **test billing provider**; the Stripe provider is written and off until there's an account (decision 60).                                         |
-| **6. Entry queue**                      | **Next. Not started.**                                                                                                                                        |
-| 7. Notifications, share kit, sale day   | Not started.                                                                                                                                                  |
-| 8. Admin, privacy and launch readiness  | Not started. Added 8 Dec (decision 77): admin pages, reports, "Delete my account", privacy pages, rate limits.                                                |
+| Milestone                                 | Status                                                                                                |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 1. Foundations                            | Done.                                                                                                 |
+| 2. Seller onboarding and listing wizard   | Done.                                                                                                 |
+| 3. Discovery                              | Done.                                                                                                 |
+| 4. Catalogue                              | Done as a **room walkthrough** (decision 46). No keep list (79).                                      |
+| 5. Memberships                            | Done with a **test billing provider**. Stripe is written and stays off until there's an account (60). |
+| 6. Entry queue                            | **Done**, plus the owner's follow-ups (131–136). All five acceptance criteria pass.                   |
+| **7. Notifications, share kit, sale day** | **Next. Not started**, apart from the pieces listed under "What already exists for M7".               |
+| 8. Admin, privacy and launch readiness    | Not started (decision 77).                                                                            |
 
-All acceptance criteria for M1–M5 pass locally. Last full verification (8 Dec, after removing the keep list):
+Last full verification (9 Dec, after the follow-ups):
 
-- Lint, typecheck, Prettier, production build: clean.
-- Vitest: **142** tests passed.
-- SQL tests on real local Supabase (`npm run db:test`): all passed (`00`–`50`).
-- Playwright, `android` and `desktop` projects: **53 passed, 9 skipped on purpose** (tests that only need one device).
-- **Not run:** the `iphone` (WebKit) project (CI-only; the WebKit download is blocked in the sandbox), `npm run db:test:stub`, and **CI itself has never run on this work** (it runs only on `main` and on PRs). See "First things to raise with the owner".
+- Lint, typecheck, Prettier and the production build: clean.
+- Vitest: **169** passed.
+- SQL tests (`npm run db:test`, `00`–`62`) on a freshly reset local Supabase: all passed.
+- Playwright `android` and `desktop`: **64 passed, 12 skipped on purpose**.
+- **Not run:** the `iphone` (WebKit) project. It runs only in CI, because the WebKit download is blocked in the cloud sandbox.
+- **CI:** it runs on the open PR. Check the PR's checks first thing; nobody has looked at its CI result yet.
+- **Nothing is deployed.** The owner has seen the screens only through screenshots.
 
 ## Owner and working style
 
-- The owner (Chad) is non-technical-friendly but detail-minded. Write summaries in plain English, short, with the decision you need from them stated clearly.
-- **Process the owner agreed:** show **rough wireframes before building big screens**. For M6 that means the booking flow, the ticket, the seller's entry settings/bookings page and **door mode**. M4 and M5 wireframes live on one design canvas: https://claude.ai/artifact/RB3HMntPFTcYgCPbpZtruq (artifact slug `c3c22c01-8914-43e1-ad16-08528d49d0b4`; boards are `project/*.dc.html` plus `project/canvas.json`). Add a page "Entry queue (M6)" there. Note: the M4 boards still show the old "not for sale" screens; the build is the current design.
-- The owner simplifies when something feels convoluted (they removed the keep list for that reason). Prefer the simplest flow that keeps sellers safe and buyers clear.
-- Copy rules: plain and kind, "your family's things" not "inventory", no exclamation marks or urgency words in bereavement mode (a unit test checks seller copy against `URGENCY_PATTERNS` in `src/lib/seller/copy.ts`).
-- Owner answers so far: launch city **Sydney**; founding period **6 months** from launch (`founding_until` empty until a launch date); item prices not required; free accounts save **3** sales (decision 63); plan changes monthly → yearly only (64); M5 wireframes, refund policy (in principle) and promo codes approved (76); admin pages and account deletion in **M8** (77); **no keep list** (79).
+- The owner (Chad) prefers plain English and is detail-minded.
+  - Keep summaries short, and say clearly what decision you need.
+  - Ask with the `AskUserQuestion` tool, offering a recommended option first.
+- **Wireframes before big screens.** All the wireframes live on one design canvas: https://claude.ai/artifact/RB3HMntPFTcYgCPbpZtruq (slug `c3c22c01-8914-43e1-ad16-08528d49d0b4`).
+  - The boards are `project/*.dc.html` plus `project/canvas.json`.
+  - Add a page "Notifications, sharing and sale day (M7)".
+  - The brand drawings in `docs/brand/app-brand.html` count as approved designs where they exist (decision 98). Wireframe only what they don't cover.
+- **The owner simplifies.** Examples: the keep list was removed, phone numbers were replaced by "Ask for help", and bookings became adults only. Offer the simplest flow that keeps sellers safe.
+- **The owner can't see code.** Screenshots at 390 px, taken by a throwaway Playwright spec, worked well. Publish them on one page.
+- **Copy rules:**
+  - Plain and kind.
+  - "Your family's things", never "inventory".
+  - No urgency words or exclamation marks in bereavement mode. A unit test checks seller copy against `URGENCY_PATTERNS` in `src/lib/seller/copy.ts`.
+  - Buyer copy never says "strike" or "penalty".
+  - **No phone numbers anywhere** (decision 132). Help is "Ask for help" at `/help`.
+- **Owner answers so far:**
+  - Launch city: Sydney.
+  - Founding period: 6 months from launch.
+  - No item prices (82, 101).
+  - Free accounts save 3 sales (63).
+  - Admin pages and account deletion come in M8 (77).
+  - Wireframes and brand drawings approved for M6.
+  - The M6 follow-ups: tidy times (131), help in the app (132), up to 2 adults with children free (133), leaving (134), Insights (136).
 
-### First things to raise with the owner (at the start of the session)
+### First things to raise with the owner
 
-1. **OK to open a pull request from the work branch to `main`?** That's the only way CI runs (including the iPhone tests the launch checklist needs). Don't open it without a yes.
-2. Confirm the M6 open questions below (or accept the recommendations), and approve the M6 wireframes before the screens are built.
+1. **Is the PR merged?** If not, does CI pass on it?
+   - If the iPhone project fails, fix it first. Nobody has ever seen WebKit run.
+2. **The M7 open questions below.** Get answers, or agreement to the recommendations, before writing the plan.
+3. **Twilio (paid) is needed for SMS.** Without a go-ahead, M7 ships with SMS built but switched off, as M6 did. Recommended: no SMS for launch (decision 103 already prefers app notifications).
 
-## Milestone 6: what the spec asks for
+## Milestone 7: what the spec asks for
 
-**Scope (spec):** slot generation, `book_slot` function, members' hour, waitlist, cancellations, strikes, booking tickets with QR, door mode with offline sync, walk-in counter.
+**Scope:**
+
+- Email, SMS and web push
+- Cron jobs, alerts and digests
+- Share-kit PNGs and PDFs, plus ready-made captions
+- Sale-day updates and the Getting paid card
+- Seller stats and the post-sale survey
+- Seller guide pages
 
 **Acceptance criteria:**
 
-- [ ] 50 concurrent bookings on a 10-person slot produce exactly 10 bookings.
-- [ ] Door mode checks in 20 bookings offline and syncs with no duplicates.
+- [ ] Each notification in the Notifications table fires once, at the right time, in tests with a mocked clock.
+- [ ] Share-kit assets never include the street address.
 
-**Seller settings per sale day** (already stored, see "What already exists"): slot length 10/15/20/30 min (default 15); people per slot 2–40 (10); max party 1–4 (2); first-hour members' window on Day 1, 60–90 min (60); booked entry ends 2 h after opening, any time, or all day; walk-ins after booked entry (on); slots on Day 2+ (off, walk-in only).
+**The 12 notifications** (spec table) and what exists today:
 
-**Booking rules (spec, numbered as there):**
+| Event                             | Recipient                  | Channels               | Timing                                | Today                                                                                                                                                                       |
+| --------------------------------- | -------------------------- | ---------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Listing approved / needs changes  | Seller                     | Email, push            | On admin action                       | Email sent directly from the review action (M2). Push missing.                                                                                                              |
+| New booking digest                | Seller                     | Email                  | Daily 6pm until sale                  | Missing.                                                                                                                                                                    |
+| Sale reminder + door mode link    | Seller                     | Email, SMS             | 24 h and 2 h before opening           | Missing.                                                                                                                                                                    |
+| Booking confirmation (code, slot) | Buyer                      | Email, push            | On booking                            | `booking_confirmed` is queued for email and sent by the cron route. Push is queued but not sent. There's no QR code (decision 90).                                          |
+| Address revealed                  | Buyers who saved or booked | Push, email            | At reveal time (by tier, decision 81) | Missing. Free members' reveal is `free_address_reveal_hours` before opening.                                                                                                |
+| Slot reminder                     | Buyer                      | Push, SMS (opt-in)     | 2 h before slot                       | Missing.                                                                                                                                                                    |
+| Waitlist spot available           | Buyer                      | Push, SMS              | On release, 15-min hold               | `waitlist_offer` is queued for push, in-app and email (email only when there's no push, decision 103). The push rows wait for M7.                                           |
+| Sale changed or cancelled         | Booked + saved buyers      | Push, email, SMS       | On change                             | `booking_changed`, `booking_cancelled_by_sale` and `sale_cancelled` are queued for booked buyers. **Saved-only buyers aren't told yet.** Some `sms` rows are queued (TODO). |
+| Seller sale-day update            | Booked + saved buyers      | Push                   | On post                               | Missing. The live banner on the sale page (`src/components/entry/live-banner.tsx`) shows door status only.                                                                  |
+| Saved search / keyword alert      | Buyer                      | Push or email (choice) | Instant (paid), daily digest (free)   | Missing. No `saved_searches` table yet.                                                                                                                                     |
+| Trial ending, payment failed      | Buyer                      | Email                  | 3 days before / on failure            | Done in M5 (membership emails from the billing handler). Check that they fire once with a mocked clock.                                                                     |
+| Post-sale survey                  | Seller                     | Email                  | Day after last sale day               | Missing.                                                                                                                                                                    |
 
-1. Booking opens **72 h** before the sale for paid members and **48 h** for free members, **or at address reveal, whichever is later** for that user.
-2. **One booking per user per sale** (covers the whole party). A user may switch slots if there's room.
-3. Paid members may book any slot; free members only slots outside the first-hour window.
-4. **24 h before opening**, unbooked first-hour capacity opens to free members.
-5. Cancelling is free up to **2 h** before the slot. Later cancellations and no-shows are a **strike**.
-6. **3 strikes in 90 days** blocks booking for **30 days** (walk-in still fine). Strikes are shown to the user only.
-7. Full slot → join its **waitlist**; when a spot frees, the first person is offered it (push and SMS in the spec) and has **15 minutes** to accept.
-8. Booking shows the full address straight away if reveal has passed; otherwise the reveal time.
+Also queued by M6 and the follow-ups, outside the spec table. These need push too:
 
-**Check-in:** each booking has a **QR code and a 4-character code** (in the app and the confirmation email; Wallet passes only "if time allows"). Door mode scans QR or takes a typed code, shows "Now admitting 9:15 – 9:30", the checked-in count and a big "Admit walk-in" counter. Check-in from **10 min before** to **15 min after** the slot start; later = no-show (can still walk in). **Door mode works offline**: downloads the list when opened, syncs check-ins when back online.
+- `marked_absent`, `sale_delayed`, `booking_paused`, `booking_tentative` and `waitlist_offer_lapsed`
+- `nobody_here` and `nobody_here_admin`
+- `help_request` (to admins: push only on a sale day)
+- `help_reply` (in-app and push)
 
-**Live status for buyers:** on sale day the listing shows "Open now · admitting 9:45 slot · walk-ins from 11:00". (Seller-posted updates are M7.)
+**Quiet hours:** no push or SMS from 9pm to 7am local time. The one exception is waitlist offers in the 2 hours before a slot.
 
-**Edge cases:** capacity can't drop below existing bookings in any slot; a cancelled sale notifies all bookers; all times UTC with the sale's IANA timezone (DST-safe).
+**Bereavement mode:** no marketing at all.
 
-**Also tied to M6 elsewhere in the spec:**
+## What already exists for M7
 
-- Address can't be edited once any slot is booked; changing dates after bookings exist **notifies attendees and frees their slots** ("Editing after publish").
-- A paid member whose subscription lapses **keeps slots already booked** (the M5 "cancelled" and "ended" emails already promise this).
-- `/me` shows strikes; `/me/bookings/[id]` is the ticket; `/seller/sales/[id]/entry` is slot settings and bookings by slot.
-- API: `GET /api/door/[saleDayId]/manifest`, `POST /api/door/[saleDayId]/sync` (seller and helpers only). No-shows every 15 min: the spec says `GET /api/cron/no-shows` on Vercel Cron; we run it on Supabase `pg_cron` instead (decision 80).
-- Booking confirmation email (QR, code, slot). Reminders, address-revealed and waitlist push/SMS belong to M7's notification system.
-- Search filter "Slots available" becomes capacity-aware (today it means "booked entry offered", decision 42). Weekend planner (paid) comes after M6 (needs bookings; travel time needs a Google Distance Matrix key).
-- Booking rate limits are a spec NFR, now planned for M8 (Postgres-based, no new service).
+**Notifications.** Table `public.notifications`:
 
-## What already exists for M6
+- Columns: `channel` is `email`, `sms`, `push` or `in_app`. `status` is `queued`, `sending`, `sent`, `failed` or `logged`.
+- The owner and admins can read rows.
+- The partial index `notifications_queued_idx` covers queued rows.
 
-- **`sale_days`** (migration `20261206010000_sellers_and_listings.sql`) already has `slots_enabled` (Day 1 on by default, others off), `slot_minutes`, `slot_capacity`, `max_party`, `booked_entry_until` (null = all day; defaults to opening + 2 h), `walk_ins`. **`sales.first_hour_minutes`** (60–90).
-- **Wizard step "Entry times"** (`src/components/wizard/steps/entry-step.tsx`, `save_sale_entry()` in SQL) saves those settings. `save_sale_days()` (the Dates step) **deletes days that are no longer listed** and keeps entry settings; M6 must stop it from dropping or moving days that have bookings without the spec's "notify and free slots" handling.
-- **`profiles.strikes`** and **`profiles.booking_blocked_until`** exist and are protected by a trigger (users can't change them; admin changes are logged to `admin_audit`, decisions 4 and 6). The spec's separate `strikes` table doesn't exist yet.
-- **`app_settings`**: `first_hour_default_minutes` (60), `address_reveal_default_hours` (48), `slot_defaults` (`{"slot_minutes":15,"slot_capacity":10,"max_party":2}`). Add the M6 numbers as settings too (suggested names below).
-- **`member_tier()`** in SQL is the single gate for guest / free / paid (founding period, active or trialing subscription, or past-due within grace). Use it inside `book_slot`; never trust the client.
-- **`public_sales`** exposes `booked_entry`, `walk_ins`, `members_hour`, `first_hour_minutes` and per-day `booked_entry_until`; the sale page has a "Getting in" section that says "Booking opens here before the sale" (`src/app/sales/[slug]/page.tsx`). Badges include "Members' hour" (`src/lib/discovery/format.ts`). `reveal_at` logic and address gating are in `public_sales` (see "Who sees what").
-- **Helpers** (`sale_helpers`) can edit a sale; use the same "owner or accepted helper" check for door mode (`owns_editable_sale()` is owner-or-helper but only while the sale is editable; `is_sale_helper(sale_id)` exists for a door-mode check that also works on a live sale).
-- **Email** goes through `sendEmail` (`src/lib/email/send.ts`), logged in `notifications`; without a Resend key emails are only logged (look in Mailpit locally for Supabase Auth mail, and in `notifications` for app mail).
-- **Service worker** (Serwist, `src/app/sw.ts`) caches **static assets only** and serves pages network-only (decision 11), on purpose, because pages contain personal data. Door mode's offline support needs a deliberate exception (see design notes).
-- **`/me/weekend`** lists saved sales; bookings will join it.
+**Functions:**
 
-## Suggested design (to confirm in `docs/plans/milestone-6.md`)
+- `queue_notification(user, type, payload, channels[])` writes one queued row per channel. It's internal: closed to `anon` and `authenticated` (decision 124).
+- `urgent_channels(user)` returns push and in_app, plus email when `has_push(user)` is false.
+- `has_push(user)` already looks for a `public.push_subscriptions` table through dynamic SQL and returns false while that table doesn't exist. **Create that table in M7, and `has_push` starts working.**
+- `mark_notification_read(id)`.
 
-These are recommendations, not decisions yet. Put them in the plan, confirm with the owner where marked, and record what you choose in `DECISIONS.md` (next number: **81**).
+**Delivery:**
 
-**Data (one migration, RLS and policies in the same file):**
+- `src/lib/email/deliver-queued.ts` claims queued **email** rows (`queued` → `sending`, decision 129) and sends them with `entryEmail()` from `src/lib/email/templates/entry.tsx`.
+- `SELLER_TYPES` changes the greeting for seller and admin emails.
+- Push and SMS rows are never touched.
 
-- `slots` (spec columns: `sale_day_id`, `starts_at`, `ends_at`, `capacity`, `members_only`) generated from `sale_days` by a SQL function. Generate when entry settings or dates are saved and when a sale is approved; regenerate freely while there are no bookings; once bookings exist, allow only changes that keep every booking valid (capacity never below booked people; no change of slot length or times).
-- `bookings` (spec columns plus a per-sale **unique 4-character code** from an unambiguous alphabet, e.g. no 0/O/1/I). Partial unique index `(sale_id, user_id) where status in ('booked','checked_in')`. Capacity counts **people** (`party_size`), not bookings.
-- `waitlist`, `walk_in_counts`, `strikes` as in the spec. Keep `profiles.strikes` as a cached count or derive it from the table; one source of truth.
-- **`book_slot(slot_id, party_size)`** security definer: locks the slot row `FOR UPDATE`, checks tier and the time windows (rules 1, 3, 4), the block from strikes, max party, capacity and the one-booking rule; switching slots is a move inside the same transaction. Also `cancel_booking`, `join_waitlist`, `accept_waitlist_offer`, `check_in` (by code), `mark_no_shows(now)`.
-- Settings (suggested keys): `booking_open_paid_hours` 72, `booking_open_free_hours` 48, `first_hour_release_hours` 24, `free_cancel_hours` 2, `checkin_early_minutes` 10, `checkin_late_minutes` 15, `strike_limit` 3, `strike_window_days` 90, `strike_block_days` 30, `waitlist_hold_minutes` 15.
-- Public reads go through a function or view that shows **counts only** (places left per slot, members-only flag), never who booked.
+**Cron:**
 
-**Screens (wireframe these first):**
+- `supabase/migrations/20261212010000_entry_queue_jobs.sql` sets up `pg_cron` and `pg_net` (decision 80: Supabase, not Vercel Cron).
+- `call_app_job(path)` POSTs to `<app_url>/api/cron/<path>` with `Authorization: Bearer <cron_secret>`, both read from **Vault**. It does nothing when they're missing, or when nothing is queued.
+- Jobs so far:
+  - `entry-missed-bookings` (every 5 min)
+  - `entry-expire-holds` (every minute)
+  - `deliver-notifications` (every minute; it skips when no email is queued, so **widen that check to push and sms in M7**)
+- `src/app/api/cron/notifications/route.ts` checks `CRON_SECRET` with a timing-safe compare and returns 404 otherwise.
+- Every job must be safe to run twice. The migration does nothing where `pg_cron` doesn't exist (`db:test:stub`).
 
-- Sale page booking panel: slots by day with places left, members' hour shown as locked for free members until it opens to them, waitlist button on full slots, your booking with "Change time" and "Cancel".
-- `/me/bookings/[id]` ticket: big QR, the 4-character code, slot, party size, address (or reveal time), directions, add to calendar, cancel (with the 2-hour strike warning in plain words).
-- `/me`: strikes (only to the user) and any booking block, explained kindly.
-- `/seller/sales/[id]/entry`: settings plus bookings by slot (counts and codes; buyer names only if needed — see questions).
-- **Door mode** (big buttons, phone held at a door): "Now admitting", scan or type a code, admitted count, "Admit walk-in" counter, offline indicator and "last synced".
+**Sale status:**
 
-**Door mode offline (acceptance criterion 2):**
+- `sales.status` still never moves to `live` or `ended` (decision 37). The public phase comes from dates in `public_sales`.
+- M7's cron was meant to move it. Decide whether it's still needed. Recommended: yes, a small idempotent job, because Insights and the seller dashboard would read more simply.
 
-- A dedicated door page that the service worker caches (the shell only) as an explicit exception to decision 11, plus the manifest stored in IndexedDB on the device.
-- The manifest holds the minimum: booking code, slot time, party size, status. Recommendation: **no buyer names or contact details** offline.
-- Check-ins and walk-in counts queue locally with a client-made id each; `POST /sync` is idempotent (same id twice does nothing), and server-side check-in is "first one wins", so two devices at the same door can't double count.
-- Test with Playwright `context.setOffline(true)`: check in 20 codes offline, go online, sync (twice), and assert 20 checked-in bookings and no duplicates.
+**Sharing:**
 
-**Concurrency test (acceptance criterion 1):** a test that opens many separate database connections (e.g. a Node script or Vitest integration test with `pg`, each connection with its own JWT claims) and calls `book_slot` 50 times at once on a 10-person slot with party size 1; assert exactly 10 bookings and 40 clean "full" refusals. Also a plain SQL test file `supabase/tests/60_entry_queue.sql` for every rule with a fixed `now()`. Playwright covers the booking flow and the ticket at 390 px.
+- `src/lib/discovery/share.ts` and `src/components/discovery/share-buttons.tsx`:
+  - The Web Share API with fallback buttons.
+  - Every link carries `?ref=<channel>` (facebook, whatsapp, messenger, sms, email, copy, native), but **nothing counts them yet**.
+- OG and Twitter images exist: `src/app/sales/[slug]/opengraph-image.tsx` and `twitter-image.tsx`. They use guest-level fields only.
+- `/api/sales/[id]/cover` serves the blurred guest cover.
+- Add to calendar: `/api/calendar/[file]` (.ics).
 
-**Time-based jobs (decision 80: Supabase, not Vercel Cron):** no-shows, strikes and expiring waitlist offers run on Supabase's `pg_cron`, every 15 minutes (waitlist expiry every minute or so is fine too). Write each job as a SQL function that takes `now` (tested with a fixed clock) and is safe to run twice, and schedule it with `cron.schedule(...)`. Jobs that must send email (e.g. "a spot opened up for you") call a protected app route, `/api/cron/*`, through `pg_net`, with `CRON_SECRET` read from Supabase Vault, never written in a migration. Where it's cheap, also apply rules lazily (treat an expired offer as expired when read). Two things to check early: that local Supabase has `pg_cron` and `pg_net` enabled (`supabase/config.jsonc` / `create extension`), and that `npm run db:test:stub` (plain Postgres) still works, e.g. by creating the schedules in a separate migration that skips itself when `pg_cron` isn't installed.
+**Stats:**
 
-**Emails in M6:** booking confirmation (code, QR image or link, slot, address or reveal time), booking cancelled, waitlist spot offered. Push and SMS come with M7 (SMS also needs the Twilio go-ahead).
+- `admin_insights()` and `/admin/insights` (decision 136).
+- `sale_summary()` and "After your sale" on the seller's Bookings page:
+  - Bookings, who came, adults and children, walk-ins, cancellations.
+  - Only for days that have ended.
+- `search_log` records typed searches without user details (135).
+- There are no `page_views` or `share_events` yet. The seller's live stats (page views, saves, share clicks by channel) are M7.
 
-## Open questions for M6 (recommendations in brackets)
+**Guides:** `/guide/buying` exists (decision 121, static). The seller guide `/guide/*` doesn't exist yet.
 
-1. **Waitlist offers without push or SMS**: until M7, offers can only go by email, and 15 minutes is short for email. [Keep 15 minutes from the spec as a setting; show the offer prominently on the sale page and `/me`; revisit with M7.]
-2. **What door mode shows about each booking**: [code, slot and party size only; no names, so a lost phone leaks nothing.]
-3. **Booking codes**: unique per sale or across the site? [Per sale, 4 characters; the QR carries the booking id as well.]
-4. **No-show timing**: a no-show is "15 minutes after slot start without check-in". Should a seller be able to undo one (e.g. door mode was offline)? [Yes: a check-in that syncs late cancels the no-show and its strike.]
-5. **Helpers on the door**: spec says seller or helper. [Yes, accepted helpers can open door mode.]
-6. **Seller changes dates after bookings**: spec says notify and free slots. [Allow it, cancel affected bookings without strikes, email attendees; address changes blocked once anyone has booked.]
-7. **Wallet passes**: "if time allows". [Skip in M6.]
-8. **Weekend planner**: bookings will show in `/me/weekend` for everyone; the ordered planner with travel time is paid and needs a Distance Matrix key. [After M6, as the spec says.]
+**Help:**
+
+- `/help` and `/admin/help`, with `help_requests` and `help_messages` (decision 132).
+- Admin replies queue `help_reply` as in-app and push. Push makes these reach people's phones.
+
+**Seller on the day:**
+
+- `/seller/sales/[id]/entry` (Bookings) leads on sale day with "Open door mode", "Not ready to open?" and "Need help?" (decisions 111, 118, 119).
+- Door mode is at `/seller/sales/[id]/door/[dayId]`. It works offline.
+- The spec's "sale-day mode" adds big buttons for Getting paid, Mark items sold and Post an update. Build them **around** the existing Bookings page; don't replace it.
+
+**Settings:**
+
+- `app_settings` holds the typed settings (see `src/lib/settings.ts`).
+- `supabase/seed.sql` still has an unused `support_contact` row; remove it when you touch the seed.
+- New M7 values go here:
+  - quiet hours
+  - the updates-per-day limit (4)
+  - the caption length (140)
+  - digest times
+  - the reminder offsets
+  - the alert limits (free 1, paid 20)
+
+## Suggested design (confirm in `docs/plans/milestone-7.md`)
+
+### 1. One notification pipeline
+
+- Everything goes through `queue_notification`.
+  - **The admin review email should move onto it**, so every event is a queued row and the test for "fires once" is the same everywhere.
+- **Add a dedupe key**, for example `notifications.dedupe_key text unique`, set to `type:subject:user:channel` (such as `slot_reminder:<booking>:<user>:push`). Scheduled jobs then insert with `on conflict do nothing`.
+  - This is how "fires once" holds when a job runs twice or a row is re-queued.
+  - The dedupe key is a suggestion, not an existing column.
+- **Scheduled events** (reveal, slot reminder, seller reminders, digests, survey) are SQL functions taking `p_now` (through `trusted_now`, as M6 does). `pg_cron` calls them.
+  - They find what's due in a window, for example "reminders due between the last run and now".
+  - SQL tests call them with a fixed `now` to prove the timing and the once-only rule.
+- **Delivery** is one route, `/api/cron/notifications`, sending email, push and (when enabled) SMS in batches. Each channel claims rows the same way email does.
+  - Rename or generalise `deliverQueuedEmails` to `deliverQueued`.
+- **Preferences:**
+  - A `notification_prefs` table (or columns on `profiles`): per type group and per channel, plus a `marketing` flag.
+  - `queue_notification` drops channels the user turned off. Delivery re-checks them.
+  - Bereavement sellers get only transactional messages.
+  - Settings live at `/me` → "Notifications".
+- **Quiet hours** are applied at delivery. Push and SMS rows due between 9pm and 7am (the sale's or user's timezone, defaulting to `launch_timezone`) wait until 7am.
+  - The exception is `waitlist_offer` within 2 hours of the slot.
+  - Email isn't held.
+- **Unsubscribe** (Spam Act):
+  - Every marketing or digest email gets a signed one-click link (`List-Unsubscribe` plus a page).
+  - Transactional emails (bookings, changes) don't need one, but link to the settings page.
+
+### 2. Web push
+
+- `push_subscriptions (id, user_id, endpoint unique, keys jsonb, user_agent, created_at, last_ok_at)`, with RLS so the owner manages their own rows.
+- Send with the **`web-push`** npm library and VAPID keys. It's free, so no new paid service.
+- New environment variables, to add to `.env.example`:
+  - `NEXT_PUBLIC_VAPID_PUBLIC_KEY`
+  - `VAPID_PRIVATE_KEY`
+  - `VAPID_SUBJECT` (`mailto:` for the operator's address, set by the owner)
+- Serwist service worker:
+  - Add `push` and `notificationclick` handlers.
+  - The payload carries only a title, short body and URL. **No addresses or names in push payloads.**
+  - Delete a subscription when the push service returns 404 or 410.
+- Ask for permission only at a moment that explains why: joining the waitlist (decision 103 already asks), booking, or turning alerts on. Never on first load.
+- iPhone: web push works only when the app is added to the Home Screen (iOS 16.4+). Show a short "Add to Home Screen" note to iPhone users on those prompts.
+
+### 3. SMS
+
+- Write `SmsProvider` like `BillingProvider`: a `fake` provider that only logs, and a `twilio` provider later. Off unless `SMS_PROVIDER=twilio`.
+- Decide with the owner what to do with the old queued `sms` rows (TODO). Recommended:
+  - Mark them `logged`.
+  - Stop queuing `sms` until Twilio is approved.
+
+### 4. Saved searches and alerts
+
+- `saved_searches` as in the spec. Limits come from `app_settings`: free 1 with a daily digest, paid up to 20 with instant push or email.
+- Keyword alerts are paid only.
+- Matching is a SQL function reusing the discovery search (full-text plus trigram) and the radius. It runs when a sale or item becomes visible to that user, **respecting the visibility timeline**: a free member's item alert waits for the free catalogue window.
+- `/me/searches` lists the saved searches, and the "Save this search" button goes on `/sales`.
+- The digest job runs daily (the spec says 7am AEST). Make the time a setting.
+
+### 5. Share kit
+
+**Route:**
+
+- `GET /api/share/[saleId]/[asset]`, for the seller and helpers only.
+- PNGs are drawn with `next/og` (`ImageResponse`, already used for OG images): the post (1080²), the story (1080×1920) and the Facebook event cover (1920×1005).
+- PDFs: the A4 street sign and the A5 flyer.
+- **Never pass the address into an asset builder.** Give the builders a typed input that has no address field. Tests then assert that the rendered text and the PDF text contain neither the street nor the exact coordinates.
+
+**PDF library:**
+
+- Add `pdf-lib` or `@react-pdf/renderer`. Both are free; note the choice in DECISIONS.
+- Check it builds on Vercel (the bundle size for serverless functions).
+
+**QR codes:**
+
+- Add the free `qrcode` package. The code points to the sale page with `?ref=qr`.
+- Decision 90 removed QR codes from **tickets**, not from signs.
+
+**Templates and regeneration:**
+
+- Three templates. The spec says the seller chooses in wizard **step 8**. The wizard's last step today is `review`.
+  - Recommended: a "Share your sale" screen after approval, with the template choice there and not in the wizard (open question 4).
+- Generate on request and cache: set `Cache-Control`, keyed by the sale's `updated_at`. That's the "regenerated on edit" without a job.
+
+**Captions:**
+
+- The six from `docs/brand/share-captions.md`, filled in by a pure function in `src/lib/share/captions.ts`.
+- Unit-test that no caption contains the street, a price, "!" or urgency words.
+- In bereavement mode, "Friends and neighbours" comes first.
+
+**Counting:**
+
+- `share_events` counts a click on a share button (sale, channel).
+- `page_views (sale_id, day, views)` counts views of the sale page, incremented server-side with an upsert that holds no user data.
+- A visit with `?ref=` also writes `share_events.ref`.
+- Seller stats on `/seller/sales/[id]`: page views, saves, bookings by time, share clicks by channel and check-ins. Reuse `src/components/insights/bits.tsx`.
+
+### 6. Sale-day mode and updates
+
+On sale days the seller's Bookings page shows four big buttons:
+
+- Open door mode
+- Getting paid
+- Mark items sold (links into the rooms or items the seller already has)
+- Post an update
+
+**Post an update:**
+
+- `sale_updates` holds the presets from the spec, or custom text of up to 140 characters, with a limit of 4 per day enforced in SQL.
+- Updates show on the sale page next to the live banner.
+- They're pushed to booked and saved buyers (respecting quiet hours and preferences).
+- Presets mention discounts, so check them against decision 82 (no item prices; percentages are a pricing style and are allowed).
+- In bereavement mode, use no urgency wording in the presets ("Last hour: 50% off" may need softer copy; ask the owner).
+
+**Getting paid:**
+
+- The PayID name and number, plus optional bank details.
+- Stored readable **only by the seller and helpers** (RLS). Never in `public_sales`, never in any buyer response, never in door mode's offline cache.
+- A full-screen card, with the reminder to check the money has arrived before things leave.
+- Add a leak test like M3's: fetch the sale page HTML and its RSC payload, and assert the PayID isn't there.
+
+### 7. Reminders, survey and guides
+
+- **Seller reminders** at 24 h and 2 h before opening, linking to door mode.
+- **Buyer slot reminder** 2 h before the slot (push; SMS only if enabled).
+- **The new booking digest** to sellers at 6pm daily until the sale, and only if there are new bookings.
+- **The post-sale survey:**
+  - Emailed the day after the last sale day.
+  - A short form at `/seller/sales/[id]/survey`: a 1–5 rating and a comment.
+  - Results go on Insights (the spec target is 4.5/5).
+  - Bereavement copy is gentle.
+- **The seller guide** at `/guide/*`, as static pages:
+  - Preparing the house, pricing, staffing on the day, payments, safety (two people present, cash in a bum bag, lock off rooms), leftovers, and prohibited items.
+  - The spec says MDX. Plain TSX pages like `/guide/buying` are simpler; record whichever you pick.
+- **Family stories and hauls** (app brand 08) are marketing content. Check with the owner whether they're in M7 or after launch.
+
+## Open questions for M7 (recommendations in brackets)
+
+1. **SMS:** Twilio now, or launch without SMS? [Without. Build the provider with a fake; email and push cover everything.]
+2. **Push on iPhone** needs the app on the Home Screen. OK to show an "Add to Home Screen" tip, and to fall back to email when there's no push? [Yes. This is decision 103's rule, extended to every urgent message.]
+3. **Who gets "Sale changed or cancelled":** booked buyers only (today), or saved buyers too, as the spec says? [Both, as the spec says. Saved-only buyers get push and email, not SMS.]
+4. **Share kit templates:** choose them in the wizard (spec step 8) or on a "Share your sale" screen after approval? [After approval: the wizard stays shorter and assets need an approved listing anyway.]
+5. **Sale-day presets in bereavement mode:** keep "Last hour: 50% off" and "Day 2: everything 25% off"? [Keep them, but word them without urgency, for example "From 3pm, everything half price".]
+6. **The new booking digest at 6pm:** for every seller, or only when there are new bookings? [Only when there's something new.]
+7. **Alert digest time:** the spec says 7am AEST. Use the launch timezone, Australia/Sydney, including daylight saving? [Yes, as a setting.]
+8. **Seller guide format:** MDX or plain pages? [Plain pages, with no new build tooling.]
+9. **Family stories and hauls:** M7, or after launch? [After launch, since they need real sales.]
+10. **The weekend planner** (paid; travel times need Google Distance Matrix, which has a cost): M7 or later? [Later. Show bookings and saved sales in time order without travel times first.]
+11. **Renewal reminders** from our own cron instead of Stripe's (decision 73)? [Ours, since it's one more scheduled email on the same pipeline.]
 
 ## Suggested order for the session
 
-1. Raise the two items under "First things to raise with the owner".
-2. Write `docs/plans/milestone-6.md`: scope, rules table with settings, data model, screens, offline design, tests, open questions.
-3. Draw the M6 wireframes on the canvas (page "Entry queue (M6)") and ask for approval. **While waiting**, build the database layer, which doesn't depend on the screens: migration, `book_slot` and friends, SQL tests with a fixed clock, and the 50-concurrent-bookings test.
-4. After approval: buyer booking panel, ticket and `/me` changes; seller entry page; door mode with offline sync and its Playwright test; emails; the capacity-aware "Slots available" filter; the live status banner.
-5. Run everything (commands below), tick the criteria in the plan, update `DECISIONS.md`, `TODO.md` and this file, commit and push, then **stop** and summarise for the owner with any spec questions (CLAUDE.md rule).
+1. Check the PR and CI, and raise the items under "First things to raise".
+2. Write `docs/plans/milestone-7.md`. It should cover:
+   - Scope
+   - The notification matrix: event, trigger, channels, timing, dedupe key, test
+   - Data model and settings
+   - Screens with their design references
+   - Tests and open questions
+3. Wireframe what the brand drawings don't cover, and ask for approval:
+   - notification settings
+   - saved searches
+   - Share your sale
+   - Getting paid
+   - Post an update
+   - survey
+4. **While waiting, build the database layer:**
+   - prefs, the dedupe key, `push_subscriptions`, `saved_searches`, `sale_updates`, `share_events`, `page_views` and payment details
+   - the scheduled functions with `p_now`
+   - the `pg_cron` jobs
+   - SQL tests with a fixed clock for every row of the notification table. This is acceptance criterion 1.
+5. Delivery: generalise the cron route to push (with `web-push` and VAPID) and the fake SMS. Then quiet hours, unsubscribe and preferences.
+6. Screens:
+   - notification settings
+   - push permission prompts
+   - `/me/searches`
+   - Share your sale, with assets, captions and a no-address test (acceptance criterion 2)
+   - sale-day buttons, Getting paid and Post an update
+   - seller stats
+   - the survey
+   - `/guide/*`
+7. Run everything (commands below) and tick the criteria in the plan. Update `DECISIONS.md` (from 137), `TODO.md` and this file. Take 390 px screenshots for the owner. Commit and push, then **stop** and summarise (CLAUDE.md rule).
+
+## Testing "fires once, at the right time"
+
+- **SQL (`supabase/tests/70_notifications.sql`):** for each scheduled event:
+  - Call its function with `p_now` just before the due time: no row.
+  - Call it at the due time: one row per channel.
+  - Call it again, at the same time and later: still one row.
+  - Also check quiet hours, preferences off, the bereavement no-marketing rule, and that a free member's address-reveal waits for the free reveal time.
+- **Vitest:**
+  - Delivery: claim once, quiet-hours hold, 410 removes the subscription. Use a fake push sender, a fake SMS provider and a pinned clock.
+  - Captions: no address, price, "!" or urgency words.
+  - The asset input type has no address.
+- **Playwright** (sale times relative to the real clock, decision 55):
+  - Turning a notification type off in settings.
+  - Saving a search.
+  - Share your sale: download each asset, and assert the street isn't in the PNG's source data or the PDF's text.
+  - Posting an update appears on the sale page.
+  - The Getting paid card never appears for buyers.
+- Push can't be received in headless Chromium in a useful way. Test the subscription API and the service worker handler as a unit; don't test real delivery.
+
+## Key decisions to know (full list in `DECISIONS.md`)
+
+- **37:** `sales.status` doesn't move to `live` or `ended` until a cron does it. M7 decides.
+- **55:** Playwright can't fake the server's clock. Sale times in e2e tests are relative to now; SQL and Vitest use fixed clocks.
+- **73:** renewal reminders, Stripe's or ours.
+- **80:** scheduled jobs run on Supabase `pg_cron` plus `pg_net`, with the URL and secret in Vault.
+- **81:** address reveal by tier. Free members get it `free_address_reveal_hours` before opening.
+- **82, 101:** no item prices anywhere.
+- **90:** booking codes, no QR code on tickets.
+- **92, 102, 103:** waitlist offers go by push and in-app, with email when there's no push. They're written once for every channel.
+- **124:** internal functions are closed to `anon` and `authenticated` (`revoke … from public, anon, authenticated`). Do this for every new internal function.
+- **127:** door mode's offline list lives on the phone. Never put payment details in it.
+- **129:** queued notifications are claimed (`sending`) before sending.
+- **132:** no phone numbers; "Ask for help" in the app.
+- **133:** bookings are for 1–2 adults, and children come free. Copy says "adults".
+- **135, 136:** the search log without people, and Insights. Seller stats should share its building blocks.
+
+## Waiting on the owner (none of these block starting M7)
+
+1. Merge the PR (and confirm CI is green, including iPhone).
+2. Accounts and keys:
+   - Hosted Supabase and Vercel.
+   - Google Maps: a browser key and a server key.
+   - **Resend and a verified domain.** M7 is mostly email, and nothing has ever been sent for real.
+   - Stripe (after an ABN).
+   - **Twilio (paid; needs a go-ahead).**
+   - PostHog (confirm).
+   - VAPID keys can be generated by us (`npx web-push generate-vapid-keys`). They're stored as env vars, never committed.
+3. Product name and domain. `NEXT_PUBLIC_APP_NAME` is a placeholder. The share kit prints the app URL, so this matters more now.
+4. Who signs the condolence cards.
+5. The launch date, which sets `founding_until`.
+6. A lawyer's review of the terms, privacy policy, refund policy and subscription flow. M7 adds marketing consent and unsubscribe (Spam Act).
+7. When to stop reviewing every listing (decision 59).
+8. The answers to "Open questions for M7".
 
 ## Who sees what (privacy model, M3, still current)
 
@@ -172,32 +476,7 @@ These are recommendations, not decisions yet. Put them in the plan, confirm with
 - `reveal_at` = first day's opening − `address_reveal_hours` (24, 48 or 72).
 - Owners and helpers read their own sale's raw tables through RLS. Everyone else reads only through `public_sales`, `public_items` and the public functions.
 - Link previews, JSON-LD, the sitemap and metadata use guest-level fields only.
-- M6 must keep this: a booking reveals the address at reveal time, not earlier (spec rule 8), and nobody sees who else booked.
-
-## Key decisions to know (full list in `DECISIONS.md`)
-
-- **4, 6**: users can't change their own `strikes` or `booking_blocked_until`; admin changes are audited by triggers.
-- **11**: the service worker caches static assets only (door mode needs a deliberate exception).
-- **21**: sellers can edit after approval without another review.
-- **30, 69**: `member_tier()` is the only tier gate; it now includes subscriptions and the grace period.
-- **37**: a sale's public phase comes from dates; `sales.status` doesn't move to `live`/`ended` until M7's cron.
-- **42**: "Slots available" means "booked entry offered" until M6.
-- **46, 79**: room walkthrough; no keep list.
-- **59**: every listing is reviewed by an admin for now.
-- **60–75**: memberships with a test billing provider (see the M5 section).
-- **77, 78**: M8 holds admin pages and account deletion; until then deletion requests are handled by hand (steps in `TODO.md`).
-- **80**: scheduled jobs run in Supabase (`pg_cron`, plus `pg_net` for jobs that send messages), not Vercel Cron.
-
-## Waiting on the owner (none of these block M6)
-
-1. OK to open a PR to `main` so CI runs (see above).
-2. Accounts and keys: hosted Supabase and Vercel; Google Maps (browser key with Maps JavaScript + Places (New); server key for Geocoding; Distance Matrix later); Resend plus a domain; Stripe (after an ABN); Twilio (paid, needs a go-ahead; until then `NEXT_PUBLIC_SMS_VERIFY=false`); PostHog (confirm).
-3. Product name and domain (`NEXT_PUBLIC_APP_NAME` is a placeholder, "Estate Sales").
-4. Who signs the condolence cards.
-5. Launch date (sets `founding_until`).
-6. Design direction (inspiration, logo, colours, fonts). The look lives in `src/app/globals.css` and the shadcn tokens, so restyling stays cheap. Screenshots of every built screen were requested and aren't done yet.
-7. A lawyer's review of terms, privacy policy, refund policy (`docs/legal/refund-policy.md`) and the subscription flow, before launch.
-8. When to stop reviewing every listing (decision 59).
+- Still true after M6: a booking reveals the address at reveal time, not earlier, and nobody sees who else booked. **M7 must keep it in every notification, push payload, share asset and caption.**
 
 ## Running it locally (what works in the cloud sandbox)
 
@@ -236,34 +515,154 @@ E2E_AUTH=1 PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --proj
 
 ## Hosted setup still to do
 
-- **Supabase (hosted)**: project in Sydney (`ap-southeast-2`); enable `pg_cron` and `pg_net`, and put `CRON_SECRET` and the site URL in Vault for jobs that call the app; `npx supabase link`, then `npx supabase db push`; run `supabase/seed.sql` once; Auth settings (site URL and redirect URLs incl. `https://*.vercel.app/**`, email templates from `supabase/templates/*.html`, phone confirmations on if SMS is enabled, Google provider when ready); make yourself admin with `npm run make-admin -- you@example.com` against the hosted project.
-- **Vercel**: import the repo (Next.js preset); env vars from `.env.example` for Production and Preview; never set `GEOCODER_FAKE` or `BILLING_FAKE_ALLOWED` on Production; scheduled jobs run in Supabase (`pg_cron`, decision 80), so Vercel Pro isn't needed for crons. Check Vercel's terms on commercial use of the free plan before launch.
-- **Stripe**: switch-over checklist in `docs/plans/milestone-5.md`.
+**Supabase (hosted):**
+
+- Create the project in Sydney (`ap-southeast-2`).
+- Enable `pg_cron` and `pg_net`.
+- Add Vault secrets **`app_url`** (the site URL) and **`cron_secret`**, using the same value as Vercel's `CRON_SECRET`. Without them, queued notifications are never sent.
+- Run `npx supabase link`, then `npx supabase db push`.
+- Run `supabase/seed.sql` once.
+- Auth settings:
+  - The site URL and redirect URLs, including `https://*.vercel.app/**`.
+  - Email templates from `supabase/templates/*.html`.
+  - The Google provider, when ready.
+- Make yourself admin with `npm run make-admin -- you@example.com`, run against the hosted project.
+
+**Vercel:**
+
+- Import the repo with the Next.js preset.
+- Add the environment variables from `.env.example` for Production and Preview, including `CRON_SECRET`. M7 adds the VAPID keys.
+- Never set `GEOCODER_FAKE` or `BILLING_FAKE_ALLOWED` on Production.
+- Check Vercel's terms on commercial use of the free plan.
+
+**Stripe:** follow the switch-over checklist in `docs/plans/milestone-5.md`.
 
 ## Architecture in one screen
 
-- **Next.js 15 App Router**: Server Components and server actions; route handlers only for webhooks, door-mode sync and the `/api/cron/*` routes that Supabase `pg_cron` calls through `pg_net`. Tailwind v4 and shadcn/ui (`src/components/ui`). Serwist PWA. Sentry with no personal data (decision 12).
-- **Supabase**: Postgres 17 with PostGIS and pg_trgm (in the `extensions` schema); RLS on every table, policies in the same migration; security definer functions for every status change; triggers protect system columns; `supabase/tests/00_rls_enabled.sql` fails if any table has RLS off.
-- **Migrations** (`supabase/migrations/`): `…_foundations` (profiles, roles, `app_settings`, `admin_audit`); `…_sellers_and_listings` (seller profiles, sales, sale days, photos, care tasks, reviews, notifications, submit/review functions, `save_sale_days`, `save_sale_entry`); `…_discovery` (`member_tier`, `public_sales`, search, saved sales); `…_walkthrough` (rooms, items, helpers, catalogue windows, pricing); `…_saved_sales_free_limit`; `…_memberships` (billing tables, new `member_tier`); `…_remove_keep_list`.
-- **Auth**: `src/lib/auth.ts` (`getCurrentUser`, `requireUser`, `requireAdmin`; admin pages 404 rather than 403). Call them in every protected page **and** action.
-- **Code by area**: `src/lib/discovery/` (filters, formatting, calendar, share, queries); `src/lib/walkthrough/` (rooms, tags); `src/lib/listing/` (options, schemas, steps, completeness, pricing); `src/lib/billing/` (provider, fake, stripe, handler, webhook, state, refunds); `src/lib/seller/` (data access, copy); `src/lib/photos/` (shrink on the phone, process with sharp, signed URLs); `src/lib/email/` (send, templates); `src/lib/time.ts` (display helpers); `src/lib/settings.ts` (typed `app_settings`).
-- **Time and tests**: sale-local times become `timestamptz` in SQL using the sale's timezone. SQL tests rely on `now()` being fixed inside a transaction; Vitest pins the clock or passes `now`; Playwright sets sale times relative to the real clock (the server's clock can't be faked from the browser, decision 55).
-- **Photos**: private bucket `sale-photos`, server writes only, EXIF and GPS stripped, read through signed URLs.
-- **Seller copy** goes through `sellerCopy(key, mode)`; bereavement mode has no urgency or exclamation marks.
+- **Next.js 15 App Router:**
+  - Server Components and server actions.
+  - Route handlers only for:
+    - webhooks
+    - door-mode manifest and sync
+    - calendar files and the cover image
+    - the `/api/cron/*` routes that `pg_cron` calls through `pg_net`
+  - Tailwind v4, with shadcn/ui in `src/components/ui`, restyled to the brand (Fig colourway, decision 99).
+  - The Serwist PWA. The service worker is `src/app/sw.ts`; door mode's shell is cached (127).
+  - Sentry with no personal data.
+- **Supabase:**
+  - Postgres 17 with PostGIS and pg_trgm, in the `extensions` schema.
+  - RLS on every table, with policies in the same migration. `supabase/tests/00_rls_enabled.sql` fails if any table has RLS off.
+  - Security definer functions for every status change, using `set search_path = ''`.
+  - Internal ones are closed with `revoke … from public, anon, authenticated` (124).
+  - `trusted_now(p_now)` accepts a fake clock only from `service_role`.
+- **Migrations** (`supabase/migrations/`):
+  - `…_foundations`: profiles, roles, `app_settings`, `admin_audit`.
+  - `…_sellers_and_listings`: seller profiles, sales, sale days, photos, care tasks, reviews, notifications.
+  - `…_discovery`: `member_tier`, `public_sales`, search, saved sales.
+  - `…_walkthrough`: rooms, items, helpers, catalogue windows.
+  - `…_saved_sales_free_limit`.
+  - `…_memberships`: billing tables.
+  - `…_remove_keep_list`.
+  - `…_entry_queue`: slots, bookings, waitlist, `book_slot`, `queue_notification`.
+  - `…_entry_queue_jobs`: `pg_cron`, `call_app_job`.
+  - `…_no_item_prices`.
+  - `…_safe_temp_deletes`.
+  - `…_entry_queue_v2`: one waitlist per day, `urgent_channels`, `has_push`.
+  - `…_entry_queue_screens`.
+  - `…_internal_functions`.
+  - `…_followups`: tidy times, adults, leaving, help, `search_log`, `admin_insights`, `sale_summary`.
+- **Auth:** `src/lib/auth.ts` provides `getCurrentUser`, `requireUser` and `requireAdmin`. Admin pages return 404 rather than 403. Call these in every protected page **and** action.
+- **Code by area:**
+
+  | Path                   | What's there                                                                       |
+  | ---------------------- | ---------------------------------------------------------------------------------- |
+  | `src/lib/discovery/`   | filters, formatting, calendar, share links, queries (with `logSearch`)             |
+  | `src/lib/walkthrough/` | rooms and photo tips                                                               |
+  | `src/lib/listing/`     | options (`SLOT_MINUTES`, `MAX_PARTY`, `HALF_HOURS`), schemas, steps                |
+  | `src/lib/billing/`     | billing                                                                            |
+  | `src/lib/entry/`       | `format.ts` (ticket phases, door statuses, `applyDoorEvent`), `seller.ts`, queries |
+  | `src/lib/help/`        | help requests                                                                      |
+  | `src/lib/insights.ts`  | Insights                                                                           |
+  | `src/lib/email/`       | `send.ts`, `deliver-queued.ts`, `templates/*`                                      |
+  | `src/lib/seller/`      | seller data access and `copy.ts`                                                   |
+  | `src/lib/photos/`      | photos                                                                             |
+  | `src/lib/time.ts`      | time helpers                                                                       |
+  | `src/lib/settings.ts`  | typed `app_settings`                                                               |
+
+- **Time and tests:**
+  - Sale-local times become `timestamptz` in SQL using the sale's timezone.
+  - SQL tests rely on `now()` being fixed inside a transaction, or pass `p_now`.
+  - Vitest pins the clock.
+  - Playwright sets sale times relative to the real clock (55). The `makePublishedSale` fixture in `tests/e2e/fixtures.ts` takes `tidy: true` for on-the-half-hour times.
+- **Privacy:**
+  - Photos live in a private bucket, have EXIF stripped and are served through signed URLs.
+  - Door mode's offline list holds a first name and last initial only (96).
+  - The search log has no user details (135).
 
 ## Routes built so far
 
-- **Public**: `/`, `/sales` (list, map, filters), `/sales/[slug]` (plus OG and Twitter images), `/sales/[slug]/items/[itemId]` (members), `/search` (→ `/sales?q=`), `/sell`, `/membership`, `/membership/welcome`, `/membership/founding`, `/refunds`, `/login`, `/signup`, `/sitemap.xml`, `/robots.txt`.
-- **Buyer**: `/me` (account, membership card, payment banner), `/me/weekend`, `/me/membership/cancelled`, `/me/membership/switch`.
-- **Seller**: `/seller`, `/seller/onboarding/[step]`, `/seller/sales/new`, `/seller/sales/[id]`, `/seller/sales/[id]/edit/[step]` (basics, dates, location, entry, rooms, pricing, buyer-info, review), `/seller/sales/[id]/rooms/[roomId]` (+ `/items/[itemId]`), `/seller/sales/[id]/helpers`, `/invite/[token]`.
-- **Admin**: `/admin`, `/admin/review`, `/admin/review/[id]`, `/admin/care`, `/admin/billing`, `/admin/billing/[userId]`, `/admin/promo-codes`.
-- **Test billing (fake provider only)**: `/billing/test/checkout/[id]`, `/billing/test/portal`.
-- **API**: `/api/stripe/checkout`, `/api/stripe/portal`, `/api/stripe/webhook`, `/api/sales/[id]/cover`, `/api/calendar/[id].ics`, `/auth/callback`, `/auth/confirm`.
+- **Public:**
+  - `/`, `/sales`, `/sales/[slug]` (with OG and Twitter images), `/sales/[slug]/items/[itemId]`
+  - `/search`, `/sell`, `/membership`, `/membership/welcome`, `/membership/founding`
+  - `/refunds`, `/guide/buying`, `/help`
+  - `/login`, `/signup`, `/sitemap.xml`, `/robots.txt`, `/~offline`
+- **Buyer:**
+  - `/me`, `/me/weekend`, `/me/bookings`, `/me/bookings/[id]`, `/me/bookings/[id]/later`
+  - `/me/membership/cancelled`, `/me/membership/switch`
+- **Seller:**
+  - `/seller`, `/seller/onboarding/[step]`, `/seller/sales/new`, `/seller/sales/[id]`
+  - `/seller/sales/[id]/edit/[step]`: basics, dates, location, entry, rooms, pricing, buyer-info, review
+  - `/seller/sales/[id]/rooms/[roomId]`, plus `/items/[itemId]`
+  - `/seller/sales/[id]/helpers`
+  - `/seller/sales/[id]/entry` (Bookings, with "After your sale"), `/entry/help`, `/entry/open-late`
+  - `/seller/sales/[id]/door/[dayId]` (door mode)
+  - `/invite/[token]`
+- **Admin:**
+  - `/admin`, `/admin/review`, `/admin/review/[id]`
+  - `/admin/care`, `/admin/help`, `/admin/insights`
+  - `/admin/billing`, `/admin/billing/[userId]`, `/admin/promo-codes`
+- **Test billing:** `/billing/test/checkout/[id]` and `/billing/test/portal`.
+- **API:**
+  - `/api/stripe/{checkout,portal,webhook}`
+  - `/api/sales/[id]/cover`
+  - `/api/calendar/[file]`
+  - `/api/door/[saleDayId]/{manifest,sync}`
+  - `/api/cron/notifications`
+  - `/auth/callback`, `/auth/confirm`
 
-## Milestones 4 and 5 in brief
+## Milestone 6 in brief
 
-- **M4**: seller flow Basics → Dates → Location → Entry → **Rooms and photos** → **Pricing** → Buyer information → Review. Rooms: "which rooms?" → photo tips (first tip: everything in the photos is for sale) → checklist → each room (wide photos, optional standout items named by tag, "Leave this room out of the sale" when empty). Minimum to submit: 5 photos across 2 rooms. Standout items are the catalogue for the tier windows; "Full catalogue" badge at 20+. Item statuses: `draft`, `for_sale`, `sold` (drafts never public). Helpers are invited by email, tokens stored hashed; helpers edit, only the owner submits. Parked: item-by-item manager, camera quick-add, bulk actions.
-- **M5**: all billing through `BillingProvider` (`fake` now, `stripe` later). The fake keeps Stripe-shaped objects and signs real-format webhook events, handled by the same code as `POST /api/stripe/webhook`. Handler is idempotent and order-proof; grace 7 days; one trial per person and per card; promo codes are our own table (free months). Screens: plans, test checkout and portal (with test tools), welcome, founding offer, `/me` card, 2-click cancel, switch to yearly, refunds page, admin billing and promo codes. Membership emails for every change.
+**Booking:**
+
+- A sale day has times (slots) every 15 or 30 minutes. Each has a number of places, counted in adults.
+- `book_slot()` locks the slot, so 50 concurrent bookings on a 10-place slot make exactly 10 (`supabase/tests/concurrency.sh`).
+- Members' hour gives paid members the first hour. It opens to everyone 24 h before if it isn't full.
+- One waitlist per day, which opens when every time is full. Offers are held for 15 minutes.
+- Buyers can move to a later time, walk in instead, or cancel, any time until the day closes.
+
+**The ticket:**
+
+- A 4-character code, with no QR code.
+- "I'm here" works from 30 minutes before the slot.
+- "Running late" with "I'm on my way" (how long?), and "I've left".
+- "You've missed your time" offers the next free time, walking in, or not coming.
+
+**The seller:**
+
+- Bookings page; "Not ready to open?" (delay 15 or 30 minutes).
+- "Need help?" covers "Ask for help" and "Nobody's here yet?" reports, which alert the admin.
+
+**Door mode** (offline, IndexedDB queue, idempotent `door_sync`):
+
+- The line for the current time, with statuses Not here yet, Here, Inside, Absent and Left.
+- Admit with counts of adults and children.
+- Roll call, with early birds when there's room.
+- Find a name.
+- The walk-in counter, and how many are inside the house.
+
+**Missed bookings:** recorded by cron, only if the family used door mode (125). Copy never says "strike".
+
+**Notifications:** queued rows, with email sent by the cron route. Push and SMS rows wait for M7.
 
 ## Gotchas learned the hard way
 
@@ -288,8 +687,22 @@ E2E_AUTH=1 PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --proj
 - Deleting a user currently cascades to their payment records and trial claims (fix listed in `TODO.md` before real payments).
 - `save_sale_days()` deletes days that aren't in the list: guard it once bookings exist (M6).
 
+- The admin nav has 7 tabs. A row that can't wrap widens the **mobile layout viewport** (it was 523 px on Android) and breaks clicks in e2e tests. Keep nav rows `flex-wrap`, and check new screens at 390 px for horizontal overflow.
+- A function marked `stable` can't create temp tables; use CTEs (`admin_insights`).
+- E2E runs leave rows behind. If an SQL test like `30_discovery` fails after a Playwright run, `npx supabase db reset` and run it again before debugging.
+- In a fresh container after a restart, Docker may not start: remove stale pid files (`/var/run/docker.pid`, `/run/containerd/containerd.pid`), then `dockerd &`.
+- When fixing text with `sed`, a replacement containing `&` inserts the match. Use Python for JSX edits.
+
+## Handling a deletion request before M8 (decision 78)
+
+1. Go to `/admin/billing` and find the person by email. If they have a membership, refund if the policy says so, and end it.
+2. **Before deleting**, if they ever paid: export their rows from `billing_payments` and `billing_refunds`. Deleting the user currently cascades to these.
+3. In Supabase (Authentication → Users), delete the user. Remove their `<sale id>/` folders from the `sale-photos` bucket by hand.
+4. Note the request and the date in `admin_audit`.
+
 ## Git
 
-- Commit and push only to the session's branch; never open a PR without the owner's yes.
+- Commit and push only to the session's branch. Never open a PR without the owner's yes.
 - Commit messages end with the session's attribution lines. Don't put model names in commits or files.
-- Never commit `.env.local` or keys. Keep `.env.example` current (M6 will likely add `CRON_SECRET`; the same value goes in Supabase Vault).
+- Never commit `.env.local` or keys, including VAPID private keys. Keep `.env.example` current.
+- Delete any throwaway screenshot spec (`tests/e2e/zz-*.spec.ts`) before committing.
