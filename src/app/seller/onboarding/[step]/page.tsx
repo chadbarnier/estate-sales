@@ -29,7 +29,7 @@ const QUESTIONS: Record<OnboardingStep, string> = {
   property: "Where is the sale?",
   timing: "Roughly when would you like to hold the sale?",
   helpers: "Is anyone else helping you?",
-  call: "Would you like a call from us to help set up your sale?",
+  call: "Would you like a hand setting up your sale?",
 };
 
 const yesNo = [
@@ -230,21 +230,14 @@ export default async function OnboardingStepPage({ params }: PageProps<"/seller/
         {step === "call" && (
           <>
             <p>
-              A member of our team can help by phone: writing the description, pricing, and choosing dates. There&apos;s
-              no cost.
+              A person from our team can help with the description, pricing and choosing dates. We&apos;ll message you
+              here in the app. There&apos;s no cost.
             </p>
             <ChoiceField
               name="concierge_requested"
-              label="Would you like a call?"
+              label="Would you like a hand?"
               options={yesNo}
               saved={profile ? (profile.concierge_requested ? "yes" : "no") : null}
-            />
-            <TextField
-              name="concierge_preferred_time"
-              label="A good time to call"
-              optional
-              placeholder="For example, weekday mornings"
-              saved={profile?.concierge_preferred_time}
             />
           </>
         )}

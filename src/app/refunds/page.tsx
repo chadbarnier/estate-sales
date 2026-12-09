@@ -17,7 +17,6 @@ export default async function RefundsPage() {
   const settings = await getSettings();
   const b = settings.billing;
   const { name } = siteConfig();
-  const support = settings.supportContact;
 
   return (
     <PageShell className="flex max-w-2xl flex-col gap-6 [&_h2]:text-xl [&_h2]:font-semibold [&_li]:ml-5 [&_li]:list-disc">
@@ -164,24 +163,10 @@ export default async function RefundsPage() {
       <Section title="How to ask for a refund" id="ask">
         <ul>
           <li>
-            {support.email || support.phone ? (
-              <>
-                {support.email && (
-                  <>
-                    Email{" "}
-                    <a href={`mailto:${support.email}`} className="underline underline-offset-4">
-                      {support.email}
-                    </a>
-                  </>
-                )}
-                {support.email && support.phone ? " or call " : support.phone ? "Call " : ""}
-                {support.phone && <a href={`tel:${support.phone.replace(/\s/g, "")}`}>{support.phone}</a>}
-                {support.hours ? ` (${support.hours})` : ""}.
-              </>
-            ) : (
-              "Contact us"
-            )}{" "}
-            Tell us the email address on your account.
+            <Link href="/help?topic=general" className="underline underline-offset-4">
+              Ask for help in the app
+            </Link>{" "}
+            and say it&apos;s about a refund. If you can&apos;t sign in, tell us the email address on your account.
           </li>
           <li>We&apos;ll reply within 2 business days.</li>
           <li>

@@ -4,7 +4,6 @@ import { ChevronLeft } from "lucide-react";
 import { PageShell, PageTitle } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { getFamilySale } from "@/lib/seller/data";
-import { getSettings } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Need help?", robots: { index: false } };
 
@@ -37,8 +36,7 @@ const ANSWERS: { q: string; a: string }[] = [
 
 export default async function EntryHelpPage({ params }: PageProps<"/seller/sales/[id]/entry/help">) {
   const { id } = await params;
-  const [, settings] = await Promise.all([getFamilySale(id), getSettings()]);
-  const phone = settings.supportContact.phone;
+  await getFamilySale(id);
   return (
     <PageShell className="flex max-w-xl flex-col gap-5">
       <Link href={`/seller/sales/${id}/entry`} className="flex min-h-11 items-center gap-1 self-start text-fig">
@@ -54,11 +52,13 @@ export default async function EntryHelpPage({ params }: PageProps<"/seller/sales
           </div>
         ))}
       </dl>
-      {phone && (
-        <Button asChild variant="outline">
-          <a href={`tel:${phone.replace(/\s/g, "")}`}>Call us: {phone}</a>
+      <div className="flex flex-col gap-2 rounded-xl bg-muted p-4">
+        <p className="font-bold">Something else?</p>
+        <p>Tell us what&apos;s happening. A person from our team will reply here in the app.</p>
+        <Button asChild>
+          <Link href={`/help?sale=${id}&topic=door`}>Ask for help</Link>
         </Button>
-      )}
+      </div>
     </PageShell>
   );
 }

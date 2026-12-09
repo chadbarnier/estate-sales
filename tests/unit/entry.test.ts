@@ -10,7 +10,12 @@ import {
   doorStatus,
   earlyBirds,
   findBookings,
+  houseInside,
   laterOutcome,
+  MORE_ADULTS_NOTE,
+  partyHint,
+  slotInside,
+  whoCame,
   mapsUrl,
   ordinal,
   ticketPhase,
@@ -57,6 +62,8 @@ function booking(over: Partial<MyBooking> = {}): MyBooking {
     checked_in_at: null,
     delay_notice_id: null,
     created_at: iso("07:00"),
+    admitted_at: null,
+    left_at: null,
     ...over,
   };
 }
@@ -218,6 +225,48 @@ describe("roll call early birds", () => {
   });
 });
 
+describe("leaving and who came (133, 134)", () => {
+  it("shows Left once someone has left, and the ticket says so", () => {
+    const s = slot("a", "08:30", "08:45");
+    expect(doorStatus(door({ id: "1", slot_id: "a", status: "admitted", left_at: iso("09:10") }), s, at("09:20"))).toBe(
+      "left",
+    );
+    expect(ticketPhase(booking({ status: "admitted", admitted_at: iso("08:31") }), at("08:50"))).toBe("inside");
+    expect(
+      ticketPhase(booking({ status: "admitted", admitted_at: iso("08:31"), left_at: iso("09:00") }), at("09:05")),
+    ).toBe("left");
+  });
+  it("records who came at the door, and the first leave wins", () => {
+    let m = manifest([door({ id: "1", slot_id: "a", party_size: 2 }), door({ id: "2", slot_id: "a" })]);
+    m = applyDoorEvent(m, { id: "e1", kind: "admit", booking_id: "1", adults: 1, kids: 3, at: iso("08:31") });
+    m = applyDoorEvent(m, { id: "e2", kind: "admit", booking_id: "2", at: iso("08:32") });
+    expect(m.bookings[0]).toMatchObject({ arrived_adults: 1, arrived_kids: 3 });
+    expect(m.bookings[1]).toMatchObject({ arrived_adults: 1, arrived_kids: 0 });
+    expect(slotInside(m.bookings, "a")).toBe(2);
+    expect(houseInside(m.bookings)).toEqual({ adults: 2, kids: 3 });
+    m = applyDoorEvent(m, { id: "e3", kind: "leave", booking_id: "1", at: iso("09:00") });
+    m = applyDoorEvent(m, { id: "e4", kind: "leave", booking_id: "1", at: iso("09:30") });
+    expect(m.bookings[0]!.left_at).toBe(iso("09:00"));
+    expect(slotInside(m.bookings, "a")).toBe(1);
+    expect(houseInside(m.bookings)).toEqual({ adults: 1, kids: 0 });
+    // Leaving before being let in does nothing.
+    m = applyDoorEvent(manifest([door({ id: "3", slot_id: "a" })]), {
+      id: "e5",
+      kind: "leave",
+      booking_id: "3",
+      at: iso("08:40"),
+    });
+    expect(m.bookings[0]!.left_at).toBeUndefined();
+  });
+  it("talks about adults, with children welcome", () => {
+    expect(partyHint(2)).toBe("Up to 2 adults per booking. Children are welcome and don't need a place.");
+    expect(partyHint(1)).toBe("1 adult per booking. Children are welcome and don't need a place.");
+    expect(MORE_ADULTS_NOTE).toBe("Bringing more adults? Ask them to book their own time on the app.");
+    expect(whoCame(2, 0)).toBe("2 adults");
+    expect(whoCame(1, 3)).toBe("1 adult and 3 children");
+  });
+});
+
 describe("door statuses and the offline list", () => {
   it("names the four statuses, plus time passed", () => {
     const s = slot("a", "08:30", "08:45");
@@ -272,7 +321,16 @@ describe("buyer copy", () => {
     "src/app/guide/buying/page.tsx",
     "src/app/bookings/actions.ts",
     "src/lib/email/templates/entry.tsx",
+    "src/app/help/page.tsx",
+    "src/components/help/help-form.tsx",
   ];
+
+  it("never offers a phone number to call (132)", () => {
+    for (const f of [...files("src/app"), ...files("src/components")]) {
+      const text = readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+      expect(text, f).not.toMatch(/href=\{?[`"']tel:|\bCall us\b|1800\s?\d{3}/);
+    }
+  });
 
   it("never says strike or penalty", () => {
     for (const f of buyerSources) {
@@ -296,6 +354,8 @@ describe("buyer copy", () => {
       party_size: 2,
       minutes: 30,
       reports: 3,
+      from: "Jane",
+      excerpt: "The gate is locked.",
     };
     for (const type of ENTRY_EMAIL_TYPES) {
       const c = entryEmail(type, payload, TZ);
@@ -303,6 +363,9 @@ describe("buyer copy", () => {
       const all = [c!.subject, c!.preview, ...c!.lines].join(" ");
       expect(all, type).not.toMatch(/!|\bstrike|\bpenalt|hurry|don't miss|last chance/i);
     }
+    expect(entryEmail("help_request", { ...payload, sale_day: true }, TZ)!.subject).toBe(
+      "Sale day: Help message from Jane",
+    );
     expect(entryEmail("booking_confirmed", payload, TZ)!.subject).toBe(
       "You're booked: Smith family sale, Sat 12 Dec at 8:30am",
     );

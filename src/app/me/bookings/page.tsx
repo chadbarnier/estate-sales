@@ -6,7 +6,7 @@ import { OfferDialog } from "@/components/entry/offer-dialog";
 import { requireUser } from "@/lib/auth";
 import { getSettings } from "@/lib/settings";
 import { myBookings, myStanding, myWaitlist } from "@/lib/entry/queries";
-import { isLive, ordinal, ticketPhase } from "@/lib/entry/format";
+import { adults, isLive, ordinal, ticketPhase } from "@/lib/entry/format";
 import { displayDate, displayTime, shortDate, todayIn } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Your bookings", robots: { index: false } };
@@ -21,7 +21,12 @@ export default async function BookingsPage() {
     getSettings(),
   ]);
   const now = new Date();
-  const upcoming = bookings.filter((b) => isLive(b) && ticketPhase(b, now) !== "ended");
+  // Live bookings, plus anyone inside a sale right now (so "I've left" is easy to find).
+  const upcoming = bookings.filter(
+    (b) =>
+      (isLive(b) && ticketPhase(b, now) !== "ended") ||
+      (ticketPhase(b, now) === "inside" && b.closes_at != null && new Date(b.closes_at) > now),
+  );
   const offer = lines.find((w) => w.status === "offered");
   const tz = settings.launchTimezone;
   const missed = standing?.missed_recent ?? 0;
@@ -54,7 +59,8 @@ export default async function BookingsPage() {
                     {shortDate(b.day_date!)} · {displayTime(b.starts_at!, b.timezone)}
                   </span>
                   <span className="text-muted-foreground">
-                    {b.display_name ? `${b.display_name} sale` : b.sale_title} · {b.suburb} · {b.party_size}
+                    {b.display_name ? `${b.display_name} sale` : b.sale_title} · {b.suburb} · {adults(b.party_size)}
+                    {ticketPhase(b, now) === "inside" && " · inside now"}
                   </span>
                 </span>
                 <span className="code-gun text-lg">{b.code}</span>
@@ -110,15 +116,13 @@ export default async function BookingsPage() {
             </p>
           </div>
         )}
-        {settings.supportContact.email && (
-          <p className="text-sm">
-            Think we&apos;ve got this wrong?{" "}
-            <a href={`mailto:${settings.supportContact.email}`} className="text-fig underline">
-              Tell us what happened
-            </a>
-            .
-          </p>
-        )}
+        <p className="text-sm">
+          Think we&apos;ve got this wrong?{" "}
+          <Link href="/help?topic=booking" className="text-fig underline">
+            Tell us what happened
+          </Link>
+          .
+        </p>
       </section>
     </PageShell>
   );

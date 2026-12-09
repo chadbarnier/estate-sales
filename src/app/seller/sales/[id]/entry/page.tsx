@@ -4,7 +4,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PageShell, PageTitle } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { getFamilySale } from "@/lib/seller/data";
-import { delayPreview, entryOverview } from "@/lib/entry/seller";
+import { delayPreview, entryOverview, saleSummary } from "@/lib/entry/seller";
+import { AfterSale } from "@/components/entry/after-sale";
 import { cn } from "@/lib/utils";
 import { displayDate, displayTime, todayIn } from "@/lib/time";
 
@@ -14,7 +15,8 @@ export const dynamic = "force-dynamic";
 export default async function EntryPage({ params }: PageProps<"/seller/sales/[id]/entry">) {
   const { id } = await params;
   const { sale } = await getFamilySale(id);
-  const days = await entryOverview(id);
+  const [days, summary] = await Promise.all([entryOverview(id), saleSummary(id)]);
+  const after = new Map(summary.map((x) => [x.sale_day_id, x]));
   const tz = sale.timezone;
   const now = new Date();
   const today = todayIn(tz, now);
@@ -57,6 +59,7 @@ export default async function EntryPage({ params }: PageProps<"/seller/sales/[id
             <h2 className="text-xl">{displayDate(d.day_date)}</h2>
             {d.slots_enabled && <span className="font-bold">{d.booked_people} booked</span>}
           </div>
+          {after.get(d.id) && <AfterSale s={after.get(d.id)!} tz={tz} />}
           {!d.slots_enabled ? (
             <p>Walk in all day: no booked times.</p>
           ) : (

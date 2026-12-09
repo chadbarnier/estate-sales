@@ -132,8 +132,8 @@ begin
   assert not (select slots_enabled from public.sale_days where sale_id = sid and day_date = '2027-04-04'),
     'slots off for later days';
 
-  perform public.save_sale_entry(sid, 75, '[{"date":"2027-01-09","slots_enabled":true,"slot_minutes":20,
-    "slot_capacity":12,"max_party":3,"booked_minutes":90,"walk_ins":false}]');
+  perform public.save_sale_entry(sid, 75, '[{"date":"2027-01-09","slots_enabled":true,"slot_minutes":30,
+    "slot_capacity":12,"max_party":2,"booked_minutes":90,"walk_ins":false}]');
   assert (select first_hour_minutes from public.sales where id = sid) = 75, 'first-hour window saved';
   assert (select booked_entry_until - opens_at from public.sale_days where sale_id = sid and day_date = '2027-01-09')
     = interval '90 minutes', 'booked entry window saved';
@@ -141,7 +141,7 @@ begin
   -- Re-saving dates keeps entry settings for days that stay.
   perform public.save_sale_days(sid, '[{"date":"2027-01-09","open":"09:00","close":"15:00"}]');
   assert (select count(*) from public.sale_days where sale_id = sid) = 1, 'removed days deleted';
-  assert (select slot_minutes = 20 and booked_entry_until - opens_at = interval '90 minutes'
+  assert (select slot_minutes = 30 and booked_entry_until - opens_at = interval '90 minutes'
           from public.sale_days where sale_id = sid), 'entry settings kept';
 
   begin

@@ -34,7 +34,11 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
         </p>
         <p>
           Members can book a little earlier and have the first hour. Any members&apos; times still free the day before
-          open to everyone. One booking can bring a friend.
+          open to everyone.
+        </p>
+        <p>
+          A booking is for up to 2 adults. Children are welcome and don&apos;t need a place. Bringing more adults? Ask
+          them to book their own time on the app.
         </p>
         <p>
           If every time is full, join the waitlist. If someone can&apos;t come, we&apos;ll offer you their place,
@@ -55,7 +59,10 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
           Running late? Tell us from your ticket and we&apos;ll move you to the next time with room. If you can&apos;t
           make it, cancel: your place goes to someone waiting.
         </p>
-        <p>After the booked times, anyone can walk in.</p>
+        <p>
+          When you leave, tap &ldquo;I&apos;ve left&rdquo; on your ticket. It lets the family know there&apos;s room
+          inside. After the booked times, anyone can walk in.
+        </p>
       </>
     ),
   },

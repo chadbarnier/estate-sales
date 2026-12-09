@@ -24,6 +24,10 @@ The brand branch (`claude/loving-allen-8cwatl`, brand decisions now 81–89) and
 - [ ] **[build] Clear door mode's saved list on sign-out** (decision 127). Today it clears after the day ends.
 - [ ] **[check] iPhone Playwright for M6** (WebKit isn't available in the cloud sandbox).
 - [ ] **[build] Seller "Bookings" link from the listing editor**, not only the dashboard.
+- [ ] **[build, M7] Push for help replies** (`help_reply`) and sale-day help messages to admins: queued as `push` rows, sent once push exists. Until then the person sees our reply on `/help`.
+- [ ] **[build] Unread help replies**: a dot on the account tab or the seller dashboard when our team has replied (today it's the notification and `/help`).
+- [ ] **[build] Buyer-facing stats** (decision 136): wait to see what Insights shows first.
+- [ ] **[check] Search log retention**: decide how long to keep `search_log` rows (no personal data, but it grows).
 - [ ] **[check] Old `sms` channel rows** queued by the reschedule and cancel paths: decide in M7 whether to send or drop them (decision 103 prefers app notifications).
 
 ## Review result: Milestones 1–5

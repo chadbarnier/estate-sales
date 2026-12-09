@@ -10,6 +10,7 @@ import {
   CancelLink,
   DelayButtons,
   LateChoices,
+  LeftButton,
   NobodyHere,
   TentativeButtons,
   TicketButtons,
@@ -28,6 +29,7 @@ const STATUS: Record<string, { label: string; tone: string }> = {
   checkin: { label: "Booked", tone: "status-ok" },
   here: { label: "Here", tone: "status-ok" },
   inside: { label: "Inside", tone: "status-ok" },
+  left: { label: "Left", tone: "status-gone" },
   absent: { label: "Marked absent", tone: "status-late" },
 };
 
@@ -200,6 +202,10 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
           You&apos;re checked in. When the family calls the {displayTime(b.starts_at, tz)} line, show your code at the
           door.
         </p>
+      )}
+      {phase === "inside" && <LeftButton bookingId={b.id} />}
+      {phase === "left" && b.left_at && (
+        <p data-testid="left-note">Thanks for coming. You left at {displayTime(b.left_at, tz)}.</p>
       )}
       {(phase === "upcoming" || phase === "checkin") && (
         <TicketButtons bookingId={b.id} checkinOpen={phase === "checkin"} />

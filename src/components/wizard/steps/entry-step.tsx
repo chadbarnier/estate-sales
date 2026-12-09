@@ -2,7 +2,7 @@ import Link from "next/link";
 import { StepForm } from "@/components/forms/step-form";
 import { CheckboxField, SelectField, TextField } from "@/components/forms/fields";
 import { FormActions } from "@/components/forms/form-actions";
-import { BOOKED_ENTRY_OPTIONS, FIRST_HOUR_MINUTES, SLOT_MINUTES } from "@/lib/listing/options";
+import { BOOKED_ENTRY_OPTIONS, FIRST_HOUR_MINUTES, MAX_PARTY, SLOT_MINUTES } from "@/lib/listing/options";
 import { displayDate, displayTime } from "@/lib/time";
 import { saveEntry } from "@/app/seller/sales/actions";
 import type { StepProps } from "./types";
@@ -66,7 +66,7 @@ export function EntryStep({ data: { sale, days } }: StepProps) {
             />
             <TextField
               name={`days.${i}.slot_capacity`}
-              label="People arriving each time"
+              label="Adults arriving each time"
               type="number"
               inputMode="numeric"
               min={2}
@@ -75,8 +75,8 @@ export function EntryStep({ data: { sale, days } }: StepProps) {
             />
             <SelectField
               name={`days.${i}.max_party`}
-              label="Most on one booking"
-              options={[1, 2, 3, 4].map((n) => ({ value: String(n), label: n === 1 ? "1 person" : `${n} people` }))}
+              label="Adults on one booking"
+              options={MAX_PARTY.map((n) => ({ value: String(n), label: n === 1 ? "1 adult" : `Up to ${n} adults` }))}
               saved={String(d.max_party)}
             />
             <SelectField
@@ -87,8 +87,8 @@ export function EntryStep({ data: { sale, days } }: StepProps) {
             />
           </div>
           <p className="text-sm text-muted-foreground">
-            A booked time is when people arrive, not how long they stay. One booking can bring a friend, so the last
-            number caps each party.
+            A booked time is when people arrive, not how long they stay. Places count adults; children come free and
+            don&apos;t need a place. Anyone bringing more adults asks them to book their own time.
           </p>
           <CheckboxField
             name={`days.${i}.walk_ins`}

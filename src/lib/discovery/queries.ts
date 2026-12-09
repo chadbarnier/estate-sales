@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { signedPhotoUrls } from "@/lib/photos/storage";
 import { geocodePlace } from "@/lib/geocode";
 import { dateRange, type SaleFilters } from "./filters";
@@ -49,6 +50,7 @@ export async function searchSales(f: SaleFilters, opts: { limit?: number; now?: 
     p_limit: opts.limit ?? 60,
   });
   if (error) throw error;
+  await logSearch(f.q, f.near, hits?.length ?? 0);
   if (!hits?.length) return { sales: [], origin, placeNotFound };
 
   const { data: rows, error: rowsError } = await supabase
@@ -65,6 +67,21 @@ export async function searchSales(f: SaleFilters, opts: { limit?: number; now?: 
     return row ? [{ ...row, distance_km: h.distance_km }] : [];
   });
   return { sales, origin, placeNotFound };
+}
+
+/**
+ * Keeps the words and place someone typed, with how many sales matched, for Insights (decision 135).
+ * Nothing about the person: no user id, IP or session. Never blocks the search.
+ */
+async function logSearch(q: string | undefined | null, near: string | undefined | null, results: number) {
+  const query = q?.trim().toLowerCase().slice(0, 80) || null;
+  const place = near?.trim().toLowerCase().slice(0, 80) || null;
+  if (!query && !place) return;
+  try {
+    await createAdminClient().from("search_log").insert({ query, place, results });
+  } catch {
+    // Insights can live without one search.
+  }
 }
 
 export const getPublicSale = cache(async (slug: string): Promise<PublicSale | null> => {

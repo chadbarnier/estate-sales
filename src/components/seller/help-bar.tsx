@@ -1,39 +1,25 @@
-import { MessageCircle, Phone } from "lucide-react";
-import type { AppSettings } from "@/lib/settings";
+import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 import type { SellerMode } from "@/lib/seller/copy";
 
 /**
- * Spec: bereavement mode shows "talk to a person" on every seller screen.
- * Other sellers get a smaller "Need help?" line in the same place.
+ * Help on every seller screen, in the app (decision 132): no phone numbers. Bereavement mode offers it
+ * more warmly, as the spec's "talk to a person"; a person from our team replies in the app.
  */
-export function SellerHelpBar({ mode, contact }: { mode: SellerMode; contact: AppSettings["supportContact"] }) {
-  const { phone, email, hours } = contact;
-  if (!phone && !email) return null;
-
+export function SellerHelpBar({ mode }: { mode: SellerMode }) {
   if (mode === "bereavement") {
     return (
-      <aside aria-label="Talk to a person" className="border-b bg-accent">
+      <aside aria-label="Help from a person" className="border-b bg-accent">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-          <p className="font-medium text-accent-foreground">Would you like to talk to a person?</p>
-          <div className="flex flex-wrap gap-2">
-            {phone && (
-              <a
-                href={`tel:${phone.replace(/\s/g, "")}`}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-background px-3 font-medium text-primary"
-              >
-                <Phone aria-hidden className="size-5" /> Call {phone}
-              </a>
-            )}
-            {email && (
-              <a
-                href={`mailto:${email}`}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-background px-3 font-medium text-primary"
-              >
-                <MessageCircle aria-hidden className="size-5" /> Email us
-              </a>
-            )}
-          </div>
-          {hours && <p className="w-full text-accent-foreground/80">{hours}</p>}
+          <p className="flex-1 text-accent-foreground">
+            Would you like some help? Send us a message and a person will reply here.
+          </p>
+          <Link
+            href="/help"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-background px-3 font-medium text-primary"
+          >
+            <MessageCircle aria-hidden className="size-5" /> Ask for help
+          </Link>
         </div>
       </aside>
     );
@@ -42,15 +28,9 @@ export function SellerHelpBar({ mode, contact }: { mode: SellerMode; contact: Ap
   return (
     <aside aria-label="Help" className="mx-auto max-w-3xl px-4 pt-4 text-muted-foreground">
       Need help?{" "}
-      {phone ? (
-        <a href={`tel:${phone.replace(/\s/g, "")}`} className="font-medium text-primary underline underline-offset-4">
-          Call {phone}
-        </a>
-      ) : (
-        <a href={`mailto:${email}`} className="font-medium text-primary underline underline-offset-4">
-          Email us
-        </a>
-      )}
+      <Link href="/help" className="font-medium text-primary underline underline-offset-4">
+        Ask us in the app
+      </Link>
     </aside>
   );
 }

@@ -27,6 +27,7 @@ export const ENTRY_EMAIL_TYPES = [
   "sale_cancelled",
   "nobody_here",
   "nobody_here_admin",
+  "help_request",
 ] as const;
 
 export function entryEmail(type: string, payload: Payload, tz: string): EntryEmailContent | null {
@@ -134,9 +135,21 @@ export function entryEmail(type: string, payload: Payload, tz: string): EntryEma
         preview: `${String(payload.reports ?? "Several")} buyers say nobody is at the door.`,
         lines: [
           `${String(payload.reports ?? "Several")} buyers with bookings say nobody has let them in at ${sale}.`,
-          "Please call the family to check they're all right.",
+          "Please message the family from Help messages, and call them if they don't reply.",
         ],
-        cta: null,
+        cta: { label: "Open Help messages", path: "/admin/help" },
+      };
+    case "help_request":
+      // To admins (132). The person reads our reply in the app, so there's no email back to them.
+      return {
+        subject: `${payload.sale_day ? "Sale day: " : ""}Help message from ${str(payload.from) || "someone"}`,
+        preview: str(payload.excerpt),
+        lines: [
+          `${str(payload.from) || "Someone"} sent a message${str(payload.sale_title) ? ` about ${sale}` : ""}:`,
+          `“${str(payload.excerpt)}”`,
+          "Reply in Help messages; they'll get it as an app notification.",
+        ],
+        cta: { label: "Open Help messages", path: "/admin/help" },
       };
     default:
       return null;

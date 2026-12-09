@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { SKIP_REASON, adminClient, deleteUsers, signInAs, supabaseEnabled, uniqueEmail } from "./supabase";
-import { deleteSales, makePublishedSale, makeSeller } from "./fixtures";
+import { deleteSales, makeAdmin, makePublishedSale, makeSeller } from "./fixtures";
 
 /**
  * Milestone 6 acceptance (the 50-concurrent-bookings check is in supabase/tests/concurrency.sh):
@@ -28,6 +28,8 @@ async function entrySale(ownerId: string, title: string, opensInMs: number, day:
     title,
     street: `${Math.floor(Math.random() * 90) + 10} Quoll Street`,
     opensInMs,
+    // Sales opening a day ahead get tidy times; door tests need an opening exactly a few minutes ago.
+    tidy: opensInMs > 3600_000,
   });
   const db = adminClient();
   const { data: d } = await db.from("sale_days").select("id, opens_at").eq("sale_id", sale.id).single();
@@ -82,15 +84,23 @@ test.describe("entry queue", () => {
     await expect(pick.getByRole("heading", { name: /Pick a time/ })).toBeVisible();
     await expect(pick.getByText("Yellow times are members' hour.")).toBeVisible();
 
+    // Adults book; children come free. Asking for more than 2 explains the rule (133).
+    await expect(
+      pick.getByText("Up to 2 adults per booking. Children are welcome and don't need a place."),
+    ).toBeVisible();
+    await pick.getByRole("button", { name: "3+", exact: true }).click();
+    await expect(pick.getByRole("alert")).toContainText("Ask them to book their own time on the app.");
     await pick.getByRole("button", { name: "2", exact: true }).click();
+    await expect(pick.getByTestId("more-adults")).toContainText("Bringing more adults?");
     await pick
       .getByRole("button", { name: /places left/ })
       .nth(1)
       .click();
-    await pick.getByRole("button", { name: /^Book .* for 2$/ }).click();
+    await pick.getByRole("button", { name: /^Book .* for 2 adults$/ }).click();
 
     await expect(page).toHaveURL(/\/me\/bookings\//);
-    await expect(page.getByTestId("ticket")).toContainText("Admit 2");
+    await expect(page.getByTestId("ticket")).toContainText("Admit 2 adults");
+    await expect(page.getByTestId("ticket")).toContainText("Children welcome");
     await expect(page.getByTestId("booking-code")).toHaveText(/^[A-Z2-9]{4}$/);
     await expect(page.getByText("Show this at the door")).toBeVisible();
     await expect(page.getByRole("link", { name: "How estate sales work" })).toBeVisible();
@@ -270,5 +280,167 @@ test.describe("entry queue", () => {
         },
       )
       .toEqual({ status: "admitted", slot_id: slots[0]!.id });
+  });
+});
+
+/**
+ * Milestone 6 follow-ups: leaving and who came (133, 134), "Ask for help" instead of phone numbers (132),
+ * "After your sale" and Insights (136).
+ */
+test.describe("entry follow-ups", () => {
+  test.skip(!supabaseEnabled, SKIP_REASON);
+  const users: string[] = [];
+  const sales: string[] = [];
+  test.afterAll(async () => {
+    await deleteSales(sales);
+    await deleteUsers(users);
+  });
+
+  test("the door records who came and who left; a buyer can say they've left", async ({ browser }, testInfo) => {
+    test.skip(testInfo.project.name !== "android", "One browser is enough for the door");
+    test.setTimeout(90_000);
+    const seller = await newUser("door6l", "Seller");
+    users.push(seller);
+    await makeSeller(seller);
+    const { sale, dayId, slots } = await entrySale(seller, "Leaving sale", -5 * 60_000);
+    sales.push(sale.id);
+    await adminClient().from("slots").update({ members_only: false }).eq("sale_day_id", dayId);
+
+    const family = await newUser("fam6l", "Pat Family");
+    users.push(family);
+    const fam = await addBooking(sale.id, slots[0]!.id, family, 400);
+    await adminClient().from("bookings").update({ party_size: 2 }).eq("id", fam.id);
+
+    const doorPage = await (await browser.newContext()).newPage();
+    const { data: sellerUser } = await adminClient().auth.admin.getUserById(seller);
+    await signInAs(doorPage, sellerUser.user!.email!, `/seller/sales/${sale.id}/door/${dayId}`);
+    const row = doorPage.locator(`[data-testid="door-row"][data-code="${fam.code}"]`);
+    await row.getByRole("button").first().click();
+    await expect(row.getByRole("group", { name: "Adults" })).toContainText("2");
+    await row.getByRole("button", { name: "More children" }).click();
+    await row.getByRole("button", { name: "More children" }).click();
+    await row.getByRole("button", { name: "It matches · let them in" }).click();
+    await expect(doorPage.getByText("waiting to send")).toHaveCount(0, { timeout: 20_000 });
+    await expect(doorPage.getByTestId("house-inside")).toContainText("2 adults and 2 children");
+    await row.getByRole("button", { name: "They've left" }).click();
+    await expect(row.locator(".status-pill")).toHaveText("Left");
+    await expect
+      .poll(
+        async () =>
+          (
+            await adminClient()
+              .from("bookings")
+              .select("arrived_adults, arrived_kids, left_at")
+              .eq("id", fam.id)
+              .single()
+          ).data,
+        { timeout: 15_000 },
+      )
+      .toMatchObject({ arrived_adults: 2, arrived_kids: 2, left_at: expect.any(String) });
+    await expect(doorPage.getByTestId("house-inside")).toContainText("0 adults", { timeout: 15_000 });
+
+    // A buyer who's been let in taps "I've left" on their ticket.
+    const buyerPage = await (await browser.newContext()).newPage();
+    const buyer = await signInAs(buyerPage, uniqueEmail("left6"), "/me");
+    users.push(buyer);
+    const bk = await addBooking(sale.id, slots[0]!.id, buyer, 401);
+    await adminClient()
+      .from("bookings")
+      .update({ status: "admitted", admitted_at: new Date().toISOString() })
+      .eq("id", bk.id);
+    await buyerPage.goto("/me/bookings");
+    await expect(buyerPage.getByTestId("my-bookings")).toContainText("inside now");
+    await buyerPage.goto(`/me/bookings/${bk.id}`);
+    await buyerPage.getByRole("button", { name: "I've left" }).click();
+    await expect(buyerPage.getByTestId("left-note")).toContainText("Thanks for coming");
+    const { data: left } = await adminClient().from("bookings").select("left_at").eq("id", bk.id).single();
+    expect(left!.left_at).toBeTruthy();
+  });
+
+  test("ask for help in the app, and our reply arrives there", async ({ page, browser }) => {
+    test.setTimeout(60_000);
+    const person = await signInAs(page, uniqueEmail("help6"), "/help");
+    users.push(person);
+    const note = `The gate is padlocked ${Math.random().toString(36).slice(2, 8)}`;
+    await page.getByLabel("What's happening?").fill(note);
+    await page.getByRole("button", { name: "Send to our team" }).click();
+    await expect(page.getByTestId("help-sent")).toContainText("We've got your message");
+    await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+
+    const adminPage = await (await browser.newContext()).newPage();
+    const admin = await signInAs(adminPage, uniqueEmail("help6-admin"), "/me");
+    users.push(admin);
+    await makeAdmin(admin);
+    await adminPage.goto("/admin/help");
+    const thread = adminPage.getByTestId("admin-help-thread").filter({ hasText: note });
+    await thread.getByLabel("Reply in the app").fill("We've let the family know. They're on their way to the gate.");
+    await thread.getByRole("button", { name: "Send reply" }).click();
+    // Answered messages leave the waiting list.
+    await expect(thread).toHaveCount(0);
+
+    await page.reload();
+    const mine = page.getByTestId("help-thread").filter({ hasText: note });
+    await expect(mine).toContainText("Our team");
+    await expect(mine).toContainText("We've replied");
+    const { count } = await adminClient()
+      .from("notifications")
+      .select("*", { count: "exact", head: true })
+      .eq("user_id", person)
+      .eq("type", "help_reply")
+      .eq("channel", "in_app");
+    expect(count).toBe(1);
+  });
+
+  test("after the sale: the family's summary and our Insights", async ({ page, browser }) => {
+    test.setTimeout(60_000);
+    const seller = await newUser("after6", "Seller");
+    users.push(seller);
+    await makeSeller(seller);
+    // Opened 8 hours ago and closed 2 hours ago.
+    const { sale, slots } = await entrySale(seller, "Finished sale", -8 * 3600_000);
+    sales.push(sale.id);
+    const opened = new Date(slots[0]!.starts_at).getTime();
+    for (let i = 0; i < 3; i++) {
+      const u = await newUser(`after6b${i}`, `Guest ${i}`);
+      users.push(u);
+      const b = await addBooking(sale.id, slots[i]!.id, u, 500 + i);
+      if (i < 2) {
+        await adminClient()
+          .from("bookings")
+          .update({
+            status: "admitted",
+            admitted_at: new Date(opened + i * 900_000).toISOString(),
+            left_at: new Date(opened + i * 900_000 + 30 * 60_000).toISOString(),
+            arrived_adults: 1,
+            arrived_kids: i,
+          })
+          .eq("id", b.id);
+      } else {
+        await adminClient()
+          .from("bookings")
+          .update({ status: "missed", missed_at: new Date().toISOString() })
+          .eq("id", b.id);
+      }
+    }
+
+    const { data: sellerUser } = await adminClient().auth.admin.getUserById(seller);
+    await signInAs(page, sellerUser.user!.email!, `/seller/sales/${sale.id}/entry`);
+    const summary = page.getByTestId("after-sale");
+    await expect(summary).toContainText("After your sale");
+    await expect(summary).toContainText("Booked3");
+    await expect(summary).toContainText("Came2 (2 adults, 1 child)");
+    await expect(summary).toContainText("Didn't come1");
+    await expect(summary).toContainText("Average time inside30 minutes");
+
+    const adminPage = await (await browser.newContext()).newPage();
+    const admin = await signInAs(adminPage, uniqueEmail("insights6-admin"), "/me");
+    users.push(admin);
+    await makeAdmin(admin);
+    await adminPage.goto("/admin/insights");
+    await expect(adminPage.getByRole("heading", { name: "Insights" })).toBeVisible();
+    await expect(adminPage.getByTestId("insights-bookings")).toContainText("Came");
+    await expect(adminPage.getByTestId("insights-party")).toContainText("Children came");
+    await adminPage.goto("/admin/insights?state=VIC&suburb=Nowhere");
+    await expect(adminPage.getByTestId("insights-sales")).toContainText("0 sale days");
   });
 });

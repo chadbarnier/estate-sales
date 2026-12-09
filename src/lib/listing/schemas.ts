@@ -45,6 +45,9 @@ export const basicsSchema = z.object({
 });
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: "Please enter a time." });
+const halfHour = time.refine((t) => t.endsWith(":00") || t.endsWith(":30"), {
+  error: "Please choose a time on the hour or half hour.",
+});
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: "Please choose a date." });
 
 export function datesSchema(today: string) {
@@ -55,8 +58,8 @@ export function datesSchema(today: string) {
           z
             .object({
               date: isoDate.refine((d) => d > today, { error: "Please choose a date after today." }),
-              open: time,
-              close: time,
+              open: halfHour,
+              close: halfHour,
             })
             .refine((d) => d.close > d.open, { error: "Closing time must be after opening time.", path: ["close"] }),
         )
@@ -101,7 +104,7 @@ export const entrySchema = z.object({
         .int()
         .min(2, { error: "At least 2 people per slot." })
         .max(40, { error: "Up to 40 people per slot." }),
-      max_party: z.coerce.number().int().min(1).max(4),
+      max_party: z.coerce.number().int().min(1).max(2, { error: "Up to 2 adults on one booking." }),
       booked: z.enum(values(BOOKED_ENTRY_OPTIONS)),
       walk_ins: z.boolean(),
     }),

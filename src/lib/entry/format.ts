@@ -36,6 +36,8 @@ export interface MyBooking {
   checked_in_at: string | null;
   delay_notice_id: string | null;
   created_at: string;
+  admitted_at: string | null;
+  left_at: string | null;
 }
 
 /** What the ticket shows. */
@@ -44,6 +46,7 @@ export type TicketPhase =
   | "checkin" // booked, "I'm here" open
   | "here" // checked in
   | "inside" // let in
+  | "left" // let in, and has left (134)
   | "absent" // marked absent at roll call
   | "passed" // time passed with no word (or already a missed booking), still today
   | "ended" // the day is over, or a missed booking from an earlier day
@@ -59,7 +62,7 @@ export function ticketPhase(b: MyBooking, now: Date): TicketPhase {
     case "cancelled":
       return "cancelled";
     case "admitted":
-      return "inside";
+      return b.left_at ? "left" : "inside";
     case "tentative":
       return "tentative";
     case "checked_in":
@@ -97,6 +100,26 @@ export function ordinal(n: number): string {
 
 export function people(n: number): string {
   return n === 1 ? "1 person" : `${n} people`;
+}
+
+/** Bookings are for adults; children come free (133). */
+export function adults(n: number): string {
+  return n === 1 ? "1 adult" : `${n} adults`;
+}
+
+export function children(n: number): string {
+  return n === 1 ? "1 child" : `${n} children`;
+}
+
+export function partyHint(maxParty: number): string {
+  return `${maxParty === 1 ? "1 adult per booking" : `Up to ${maxParty} adults per booking`}. Children are welcome and don't need a place.`;
+}
+
+export const MORE_ADULTS_NOTE = "Bringing more adults? Ask them to book their own time on the app.";
+
+/** Who came, as the door recorded it (133): "2 adults and 3 children". */
+export function whoCame(adultsCame: number, kids: number): string {
+  return kids > 0 ? `${adults(adultsCame)} and ${children(kids)}` : adults(adultsCame);
 }
 
 /** Directions open Apple Maps on Apple devices and Google Maps everywhere else (120). */
@@ -152,6 +175,11 @@ export interface DoorBooking {
   member: boolean;
   checked_in_at: string | null;
   previous_slot_id: string | null;
+  /** Set when they leave: by the door ("They've left") or by them ("I've left"), whichever is first (134). */
+  left_at?: string | null;
+  /** Who actually came, recorded when let in (133). */
+  arrived_adults?: number | null;
+  arrived_kids?: number | null;
 }
 
 export interface DoorManifest {
@@ -172,29 +200,33 @@ export interface DoorManifest {
   bookings: DoorBooking[];
 }
 
-export type DoorEventKind = "check_in" | "absent" | "admit" | "walk_in";
+export type DoorEventKind = "check_in" | "absent" | "admit" | "leave" | "walk_in";
 export interface DoorEvent {
   id: string;
   kind: DoorEventKind;
   booking_id?: string;
   slot_id?: string;
   delta?: number;
+  /** admit: who came (133). */
+  adults?: number;
+  kids?: number;
   at: string;
 }
 
-/** The four statuses the family sees (104, 107), plus "Time passed" for anyone whose time ended. */
-export type DoorStatus = "not_here" | "here" | "inside" | "absent" | "passed";
+/** The statuses the family sees (104, 107, 134), plus "Time passed" for anyone whose time ended. */
+export type DoorStatus = "not_here" | "here" | "inside" | "left" | "absent" | "passed";
 
 export const DOOR_STATUS_LABEL: Record<DoorStatus, string> = {
   not_here: "Not here yet",
   here: "Here",
   inside: "Inside",
+  left: "Left",
   absent: "Absent",
   passed: "Time passed",
 };
 
 export function doorStatus(b: DoorBooking, slot: DoorSlot | undefined, now: Date): DoorStatus {
-  if (b.status === "admitted") return "inside";
+  if (b.status === "admitted") return b.left_at ? "left" : "inside";
   if (b.status === "checked_in") return "here";
   if (b.status === "missed") return "passed";
   if (slot && now.getTime() >= ms(slot.ends_at)) return "passed";
@@ -217,8 +249,21 @@ export function slotPeople(bookings: DoorBooking[], slotId: string): number {
     .reduce((n, b) => n + b.party_size, 0);
 }
 
+/** Adults from this time who are inside now: let in and not left (134). */
 export function slotInside(bookings: DoorBooking[], slotId: string): number {
-  return bookings.filter((b) => b.slot_id === slotId && b.status === "admitted").reduce((n, b) => n + b.party_size, 0);
+  return bookings
+    .filter((b) => b.slot_id === slotId && b.status === "admitted" && !b.left_at)
+    .reduce((n, b) => n + (b.arrived_adults ?? b.party_size), 0);
+}
+
+/** Everyone with a booking who is in the house now (walk-ins aren't tracked in or out). */
+export function houseInside(bookings: DoorBooking[]): { adults: number; kids: number } {
+  return bookings
+    .filter((b) => b.status === "admitted" && !b.left_at)
+    .reduce(
+      (n, b) => ({ adults: n.adults + (b.arrived_adults ?? b.party_size), kids: n.kids + (b.arrived_kids ?? 0) }),
+      { adults: 0, kids: 0 },
+    );
 }
 
 /**
@@ -252,11 +297,14 @@ export function applyDoorEvent(m: DoorManifest, e: DoorEvent): DoorManifest {
     if (e.kind === "check_in" && ["booked", "absent", "missed"].includes(b.status))
       return { ...b, status: "checked_in", checked_in_at: e.at };
     if (e.kind === "absent" && b.status === "checked_in") return { ...b, status: "absent", checked_in_at: null };
+    if (e.kind === "leave" && b.status === "admitted" && !b.left_at) return { ...b, left_at: e.at };
     if (e.kind === "admit" && ["booked", "checked_in", "absent", "missed"].includes(b.status)) {
       const moved = e.slot_id && e.slot_id !== b.slot_id;
       return {
         ...b,
         status: "admitted",
+        arrived_adults: e.adults ?? b.party_size,
+        arrived_kids: e.kids ?? 0,
         checked_in_at: b.checked_in_at ?? e.at,
         previous_slot_id: moved ? b.slot_id : b.previous_slot_id,
         slot_id: e.slot_id ?? b.slot_id,

@@ -5,7 +5,7 @@ import { deliverEmail } from "./send";
 import { EntryEmail, entryEmail } from "./templates/entry";
 
 const BATCH = 50;
-const SELLER_TYPES = new Set(["nobody_here"]);
+const SELLER_TYPES = new Set(["nobody_here", "nobody_here_admin", "help_request"]);
 
 /**
  * Sends queued email notifications (the database queues them; pg_cron calls the app every minute).

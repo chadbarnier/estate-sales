@@ -7,7 +7,6 @@ export interface AppSettings {
   launchTimezone: string;
   launchBbox: [number, number, number, number] | null;
   conciergeEnabled: boolean;
-  supportContact: { phone: string | null; email: string | null; hours: string | null };
   foundingUntil: string | null;
   helperInviteDays: number;
   helpersMax: number;
@@ -48,7 +47,6 @@ const DEFAULTS: AppSettings = {
   launchTimezone: "Australia/Sydney",
   launchBbox: null,
   conciergeEnabled: false,
-  supportContact: { phone: null, email: null, hours: null },
   foundingUntil: null,
   helperInviteDays: 14,
   helpersMax: 10,
@@ -66,18 +64,12 @@ export const getSettings = cache(async (): Promise<AppSettings> => {
 });
 
 export function parseSettings(map: Map<string, unknown>): AppSettings {
-  const contact = (map.get("support_contact") ?? {}) as Partial<AppSettings["supportContact"]>;
   const bbox = map.get("launch_bbox");
   return {
     launchCity: (map.get("launch_city") as string | null) ?? DEFAULTS.launchCity,
     launchTimezone: (map.get("launch_timezone") as string | null) ?? DEFAULTS.launchTimezone,
     launchBbox: Array.isArray(bbox) && bbox.length === 4 ? (bbox as AppSettings["launchBbox"]) : null,
     conciergeEnabled: map.get("concierge_enabled") === true,
-    supportContact: {
-      phone: contact.phone ?? process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? null,
-      email: contact.email ?? process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? null,
-      hours: contact.hours ?? null,
-    },
     foundingUntil: (map.get("founding_until") as string | null) ?? null,
     helperInviteDays: Number(map.get("helper_invite_days") ?? DEFAULTS.helperInviteDays) || DEFAULTS.helperInviteDays,
     helpersMax: Number(map.get("helpers_max") ?? DEFAULTS.helpersMax) || DEFAULTS.helpersMax,

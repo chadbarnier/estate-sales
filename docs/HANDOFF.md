@@ -4,6 +4,8 @@ Paste this into a new chat to continue the project. It's written so a fresh sess
 
 **Repo:** `chadbarnier/estate-sales`. **Branch with all the work:** `claude/amazing-mayer-v2ti3w` (M5, the M1–M5 review and the keep-list removal; it contains everything before it). `main` still only has the create-next-app commit: nothing has been merged yet. Develop on the branch the session gives you, starting from `claude/amazing-mayer-v2ti3w`.
 
+> **Update (9 Dec, later): M6 follow-ups from the owner are built** (decisions 131–136, plan `docs/plans/milestone-6-followups.md`): opening times on the hour or half hour and arrivals every 15 or 30 minutes; no phone numbers anywhere, replaced by **"Ask for help"** in the app (`/help`, admin queue `/admin/help`); bookings are for **up to 2 adults** and children come free; the door records who came and **"They've left"**, and buyers can tap **"I've left"**; a search log with no user details; admin **Insights** (`/admin/insights`) and the family's **"After your sale"** on Bookings. Migration `20261212070000_followups.sql`, SQL tests `62_followups.sql`. Verified: Vitest 169, all SQL tests, Playwright Android and desktop 64 passed. A pull request to `main` is open for review.
+
 > **Update (9 Dec): Milestone 6 is built** on `claude/gifted-cori-42m5dp`, following the approved wireframes (decisions 102–123) and decisions 124–130. All five acceptance criteria have passing tests: SQL (`supabase/tests/60_entry_queue.sql`, `61_entry_queue_v2.sql`, `concurrency.sh`), Vitest (`tests/unit/entry.test.ts`) and Playwright (`tests/e2e/entry.spec.ts`, Android and desktop). What's left is in `docs/TODO.md` under "Left after Milestone 6". Next: Milestone 7, once the owner has reviewed M6.
 
 > **Update (8 Dec, later session):** the brand branch `claude/loving-allen-8cwatl` has been merged into the work branch. It changed the spec for M6 (buyer "I'm here" check-in, Running late, roll call with early birds, "missed bookings" instead of strikes in copy, address reveal by tier) and added `docs/brand/` and `docs/DISCUSSION.md`. Its decisions are now **81–89** in `DECISIONS.md`. Where this file disagrees with `docs/SPEC.md`, the spec wins; the M6 plan (`docs/plans/milestone-6.md`) is the up-to-date reading.
@@ -207,7 +209,7 @@ SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN=local-dev npx supabase start \
   -x realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta
 # Copy the printed URL and keys into .env.local (see .env.example), plus for local testing:
 #   GEOCODER_FAKE=1  NEXT_PUBLIC_SMS_VERIFY=true
-#   NEXT_PUBLIC_SUPPORT_PHONE="1800 000 000"  NEXT_PUBLIC_SUPPORT_EMAIL=help@example.com
+#   (no support phone or email: help is "Ask for help" in the app, decision 132)
 # Billing runs on the fake provider by default (BILLING_PROVIDER unset or "fake").
 npm run dev                      # or: npm run build && npm start
 ```

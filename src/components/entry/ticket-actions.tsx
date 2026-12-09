@@ -8,6 +8,7 @@ import {
   cantMakeIt,
   checkIn,
   giveUpPlace,
+  iHaveLeft,
   keepPlace,
   keepTentative,
   moveLater,
@@ -39,6 +40,20 @@ function Alert({ error }: { error: string | null }) {
       {error}
     </p>
   ) : null;
+}
+
+/** Once inside: "I've left" (134). Optional; it tells the family the house has room. */
+export function LeftButton({ bookingId }: { bookingId: string }) {
+  const [run, pending, error] = useRun();
+  return (
+    <div className="flex flex-col gap-2">
+      <Alert error={error} />
+      <Button variant="outline" disabled={pending} onClick={() => run(() => iHaveLeft(bookingId))}>
+        I&apos;ve left
+      </Button>
+      <p className="text-sm text-muted-foreground">Tap when you leave, so the family knows there&apos;s room inside.</p>
+    </div>
+  );
 }
 
 /** The ticket's buttons: I'm here, Running late?, and the quiet link at the bottom. */

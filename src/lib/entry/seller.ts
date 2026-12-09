@@ -44,3 +44,11 @@ export async function delayPreview(saleDayId: string, minutes: number): Promise<
   if (error) return null;
   return data as unknown as DelayPreview;
 }
+
+/** "After your sale": one entry per day that has ended (136). */
+export async function saleSummary(saleId: string): Promise<import("@/lib/insights").DaySummary[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("sale_summary", { p_sale_id: saleId });
+  if (error) throw error;
+  return (data ?? []) as unknown as import("@/lib/insights").DaySummary[];
+}

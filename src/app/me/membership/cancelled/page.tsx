@@ -35,7 +35,6 @@ export default async function CancelledPage() {
   const refundable =
     lastPaid?.plan === "annual" &&
     inAnnualRefundWindow(lastPaid.paid_at ? new Date(lastPaid.paid_at) : null, windowDays);
-  const support = settings.supportContact;
 
   return (
     <PageShell className="flex max-w-xl flex-col gap-6">
@@ -54,15 +53,9 @@ export default async function CancelledPage() {
           <p className="font-medium">Paid for a year in the last {windowDays} days?</p>
           <p>
             You can have that payment refunded in full.{" "}
-            {support.email ? (
-              <a href={`mailto:${support.email}?subject=Refund%20request`} className="underline underline-offset-4">
-                Ask for a refund
-              </a>
-            ) : (
-              <Link href="/refunds" className="underline underline-offset-4">
-                How to ask for a refund
-              </Link>
-            )}
+            <Link href="/help?topic=general" className="underline underline-offset-4">
+              Ask for a refund
+            </Link>
           </p>
         </div>
       )}

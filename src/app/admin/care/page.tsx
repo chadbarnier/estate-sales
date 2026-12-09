@@ -7,11 +7,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/auth";
 import { displayDate, displayDateTime, todayIn } from "@/lib/time";
 import { completeCareTask } from "../actions";
+import { HelpForm } from "@/components/help/help-form";
+import { messageFromCareTask } from "@/app/help/actions";
 
 const TYPE_LABELS: Record<string, string> = {
   condolence_card: "Condolence card",
   thank_you_gift: "Thank-you gift",
-  concierge_call: "Set-up call",
+  concierge_call: "Set-up help",
 };
 
 type Address = { line1?: string; line2?: string; suburb?: string; state?: string; postcode?: string };
@@ -28,7 +30,7 @@ export default async function CareTasks({ searchParams }: PageProps<"/admin/care
     .order(showDone ? "done_at" : "due_date", { ascending: !showDone })
     .limit(100);
 
-  // Names, phone numbers and card details come from the sellers' private profiles (admins can read them).
+  // Names and card details come from the sellers' private profiles (admins can read them).
   const sellerIds = [...new Set((tasks ?? []).map((t) => t.seller_id))];
   const [{ data: sellers }, { data: profiles }] = await Promise.all([
     supabase.from("seller_profiles").select("*").in("user_id", sellerIds),
@@ -99,12 +101,10 @@ export default async function CareTasks({ searchParams }: PageProps<"/admin/care
                     )}
                   </>
                 )}
-                {t.type === "concierge_call" && (
+                {t.type === "concierge_call" && s?.concierge_preferred_time && (
                   <>
-                    <dt className="text-muted-foreground">Phone</dt>
-                    <dd>{p?.mobile ?? "—"}</dd>
-                    <dt className="text-muted-foreground">Best time</dt>
-                    <dd>{s?.concierge_preferred_time ?? "Any time"}</dd>
+                    <dt className="text-muted-foreground">Asked earlier</dt>
+                    <dd>{s.concierge_preferred_time}</dd>
                   </>
                 )}
                 {t.notes && (
@@ -123,7 +123,16 @@ export default async function CareTasks({ searchParams }: PageProps<"/admin/care
                   </>
                 )}
               </dl>
-              {t.status === "todo" && (
+              {t.status === "todo" && t.type === "concierge_call" && (
+                <HelpForm
+                  action={messageFromCareTask.bind(null, t.id)}
+                  label="Message them in the app"
+                  submit="Send message"
+                  sentText="Sent. It's in their help messages."
+                  rows={3}
+                />
+              )}
+              {t.status === "todo" && t.type !== "concierge_call" && (
                 <form
                   action={completeCareTask.bind(null, t.id)}
                   className="flex flex-col gap-2 sm:flex-row sm:items-end"

@@ -43,18 +43,19 @@ test.describe("seller onboarding and listing", () => {
       await expect(page.getByRole("heading", { name: heading })).toBeVisible();
       await page.getByRole("button", { name: "Skip this question" }).click();
     }
-    await expect(page.getByRole("heading", { name: "Would you like a call" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Would you like a hand" })).toBeVisible();
     await page.getByLabel("Yes").check();
-    await page.getByLabel("A good time to call").fill("Weekday mornings");
     await page.getByRole("button", { name: "Finish" }).click();
 
-    // Bereavement mode: gentle copy and "talk to a person" on seller screens.
+    // Bereavement mode: gentle copy and help from a person (in the app, no phone numbers) on seller screens.
     await expect(page).toHaveURL(/\/seller$/);
     await expect(page.getByText("We're sorry for your loss.")).toBeVisible();
-    await expect(page.getByRole("complementary", { name: "Talk to a person" })).toBeVisible();
+    const helpBar = page.getByRole("complementary", { name: "Help from a person" });
+    await expect(helpBar.getByRole("link", { name: "Ask for help" })).toHaveAttribute("href", "/help");
+    await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
     await expect(page.getByRole("main")).not.toContainText("!");
 
-    // Admin sees the card and the call in /admin/care.
+    // Admin sees the card and the request for a hand in /admin/care.
     const adminContext = await browser.newContext();
     const adminPage = await adminContext.newPage();
     const adminId = await signInAs(adminPage, uniqueEmail(`${tag}-admin`));
@@ -65,13 +66,20 @@ test.describe("seller onboarding and listing", () => {
     await expect(card).toContainText("Condolence card");
     await expect(card).toContainText("12 Example Road, Dulwich Hill NSW 2203");
     await expect(card).toContainText("Margaret");
-    const call = adminPage
+    const hand = adminPage
       .getByTestId("care-task")
-      .filter({ hasText: "Weekday mornings" })
+      .filter({ hasText: "Set-up help" })
       .filter({ hasText: `Jane ${tag}` });
-    await expect(call).toContainText("Set-up call");
+    await expect(hand).toBeVisible();
+    // The team offers help with a message in the app; it arrives on the seller's help page.
+    await hand.getByLabel("Message them in the app").fill(`Hello Jane, we're here when you're ready. ${tag}`);
+    await hand.getByRole("button", { name: "Send message" }).click();
+    await expect(hand).toHaveCount(0);
+    await page.goto("/help");
+    await expect(page.getByTestId("help-thread").filter({ hasText: tag })).toContainText("Our team");
 
     // Marking the card done records it.
+    await adminPage.reload();
     await card.getByLabel("Cost (A$)").fill("6.50");
     await card.getByRole("button", { name: "Mark done" }).click();
     await expect(adminPage.getByTestId("care-task").filter({ hasText: `Jane ${tag} and family` })).toHaveCount(0);

@@ -4,7 +4,6 @@ import { ChevronLeft } from "lucide-react";
 import { PageShell, PageTitle } from "@/components/layout/page-shell";
 import { OpenLateForm, type DelayChoice } from "@/components/entry/open-late-form";
 import { getFamilySale } from "@/lib/seller/data";
-import { getSettings } from "@/lib/settings";
 import { delayPreview } from "@/lib/entry/seller";
 import { delayExplainer } from "@/lib/entry/format";
 import { displayTime } from "@/lib/time";
@@ -13,19 +12,18 @@ export const metadata: Metadata = { title: "Not ready to open?", robots: { index
 export const dynamic = "force-dynamic";
 
 const REASONS: Record<string, string> = {
-  already: "You've already moved the opening time today. Call us if you need more help.",
+  already: "You've already moved the opening time today. Ask us for help below.",
   too_early: "You can do this from the morning of the sale.",
-  too_late: "It's too late to move the opening time now. Call us and we'll help.",
+  too_late: "It's too late to move the opening time now. Ask us for help below.",
   no_times: "This day has no booked times, so there's nobody to move.",
 };
 
 export default async function OpenLatePage({ params, searchParams }: PageProps<"/seller/sales/[id]/entry/open-late">) {
   const { id } = await params;
   const { day } = await searchParams;
-  const [{ sale, days }, settings] = await Promise.all([getFamilySale(id), getSettings()]);
+  const { sale, days } = await getFamilySale(id);
   const d = days.find((x) => x.id === day);
   const tz = sale.timezone;
-  const phone = settings.supportContact.phone;
 
   const p15 = d ? await delayPreview(d.id, 15) : null;
   const max = p15?.max_minutes ?? 30;
@@ -60,14 +58,10 @@ export default async function OpenLatePage({ params, searchParams }: PageProps<"
       )}
       <p className="text-muted-foreground">
         Later than {max} minutes?{" "}
-        {phone ? (
-          <a href={`tel:${phone.replace(/\s/g, "")}`} className="font-bold text-fig underline">
-            Call us
-          </a>
-        ) : (
-          "Contact us"
-        )}{" "}
-        and we&apos;ll help.
+        <Link href={`/help?sale=${id}&topic=opening`} className="font-bold text-fig underline">
+          Ask for help
+        </Link>{" "}
+        and we&apos;ll reply here in the app.
       </p>
     </PageShell>
   );

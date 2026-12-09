@@ -42,12 +42,12 @@ async function call<T>(fn: string, args: Record<string, unknown>): Promise<Entry
 const int = (n: number, lo: number, hi: number) => Number.isInteger(n) && n >= lo && n <= hi;
 
 export async function bookTime(slotId: string, party: number) {
-  if (!int(party, 1, 4)) return { ok: false, error: "Choose how many of you are coming." } as const;
+  if (!int(party, 1, 4)) return { ok: false, error: "Choose how many adults are coming." } as const;
   return call<{ id: string }>("book_slot", { p_slot_id: slotId, p_party_size: party });
 }
 
 export async function joinWaitlist(saleDayId: string, party: number) {
-  if (!int(party, 1, 4)) return { ok: false, error: "Choose how many of you are coming." } as const;
+  if (!int(party, 1, 4)) return { ok: false, error: "Choose how many adults are coming." } as const;
   return call<string>("join_waitlist", { p_sale_day_id: saleDayId, p_party_size: party });
 }
 
@@ -101,6 +101,11 @@ export async function delayOpening(saleDayId: string, minutes: number) {
 }
 
 /** "I can't make it today" / "I can't make it": never counts as a missed booking. */
+/** "I've left" (134). The door's "They've left" may already have recorded it; the first one is kept. */
+export async function iHaveLeft(bookingId: string) {
+  return call("i_have_left", { p_booking_id: bookingId });
+}
+
 export async function cantMakeIt(bookingId: string) {
   return call("cant_make_it_today", { p_booking_id: bookingId });
 }

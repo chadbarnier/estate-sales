@@ -4,6 +4,9 @@ import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/select";
+import { HALF_HOURS } from "@/lib/listing/options";
+import { displayTime } from "@/lib/time";
 import { indexedRows } from "@/lib/forms";
 import { addDays } from "@/lib/seller/dates";
 import { useFormContext } from "@/components/forms/step-form";
@@ -18,6 +21,20 @@ function nextSaturday(after: string) {
   let d = addDays(after, 1);
   while (new Date(`${d}T00:00:00Z`).getUTCDay() !== 6) d = addDays(d, 1);
   return d;
+}
+
+/** Half-hour choices (131). A time saved before that rule stays listed so it isn't changed silently. */
+function TimeSelect({ name, value, invalid }: { name: string; value: string; invalid?: boolean }) {
+  const options = HALF_HOURS.includes(value) || !value ? HALF_HOURS : [...HALF_HOURS, value].sort();
+  return (
+    <NativeSelect name={name} defaultValue={value || "08:00"} aria-invalid={invalid || undefined}>
+      {options.map((t) => (
+        <option key={t} value={t}>
+          {displayTime(`2000-01-01T${t}:00Z`, "UTC")}
+        </option>
+      ))}
+    </NativeSelect>
+  );
 }
 
 export function DaysEditor({ saved, min, suggestion }: { saved: DayRow[]; min: string; suggestion: string[] | null }) {
@@ -88,17 +105,11 @@ export function DaysEditor({ saved, min, suggestion }: { saved: DayRow[]; min: s
             </label>
             <label className="flex flex-col gap-1">
               <span>Opens</span>
-              <Input type="time" name={`days.${i}.open`} defaultValue={row.open} step={900} />
+              <TimeSelect name={`days.${i}.open`} value={row.open} invalid={!!errors[`days.${i}.open`]} />
             </label>
             <label className="flex flex-col gap-1">
               <span>Closes</span>
-              <Input
-                type="time"
-                name={`days.${i}.close`}
-                defaultValue={row.close}
-                step={900}
-                aria-invalid={errors[`days.${i}.close`] ? true : undefined}
-              />
+              <TimeSelect name={`days.${i}.close`} value={row.close} invalid={!!errors[`days.${i}.close`]} />
             </label>
           </div>
           {(errors[`days.${i}.date`] || errors[`days.${i}.close`] || errors[`days.${i}.open`]) && (

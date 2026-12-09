@@ -106,6 +106,8 @@ export async function makePublishedSale(
     title: string;
     street: string;
     opensInMs: number;
+    /** Round the opening down to the hour or half hour, as real sales are (decision 131). */
+    tidy?: boolean;
     lat?: number;
     lng?: number;
     extra?: Record<string, unknown>;
@@ -141,7 +143,8 @@ export async function makePublishedSale(
     .single();
   if (error) throw error;
 
-  const opens = new Date(Date.now() + opts.opensInMs);
+  const raw = Date.now() + opts.opensInMs;
+  const opens = new Date(opts.tidy ? raw - (raw % (30 * 60_000)) : raw);
   const closes = new Date(opens.getTime() + 6 * 3600_000);
   const dayDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Sydney" }).format(opens);
   const { error: dayError } = await db.from("sale_days").insert({

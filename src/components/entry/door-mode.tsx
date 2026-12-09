@@ -13,9 +13,12 @@ import {
   currentSlotIndex,
   doorStatus,
   earlyBirds,
+  adults,
+  children,
   findBookings,
-  people,
+  houseInside,
   slotInside,
+  whoCame,
   slotPeople,
   type DoorBooking,
   type DoorEvent,
@@ -30,6 +33,7 @@ const TONE: Record<DoorStatus, string> = {
   not_here: "status-gone",
   here: "status-ok",
   inside: "status-moved",
+  left: "status-gone",
   absent: "status-late",
   passed: "status-gone",
 };
@@ -38,12 +42,57 @@ function shortName(name: string) {
   return name || "Guest";
 }
 
+/** A small − n + counter for who came (133). */
+function Counter({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (n: number) => void;
+}) {
+  return (
+    <div className="flex items-center gap-2" role="group" aria-label={label}>
+      <span className="flex-1">{label}</span>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        aria-label={`Fewer ${label.toLowerCase()}`}
+        disabled={value <= min}
+        onClick={() => onChange(value - 1)}
+      >
+        −
+      </Button>
+      <span className="w-8 text-center text-xl font-extrabold tabular-nums" aria-live="polite">
+        {value}
+      </span>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        aria-label={`More ${label.toLowerCase()}`}
+        disabled={value >= max}
+        onClick={() => onChange(value + 1)}
+      >
+        +
+      </Button>
+    </div>
+  );
+}
+
 export function DoorMode({ saleId, dayId, initialSlotId }: { saleId: string; dayId: string; initialSlotId?: string }) {
   const [rec, setRec] = useState<DoorRecord | null>(null);
   const [online, setOnline] = useState(true);
   const [now, setNow] = useState(() => new Date());
   const [slotIdx, setSlotIdx] = useState<number | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [came, setCame] = useState({ adults: 1, kids: 0 });
   const [query, setQuery] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const recRef = useRef<DoorRecord | null>(null);
@@ -135,10 +184,13 @@ export function DoorMode({ saleId, dayId, initialSlotId }: { saleId: string; day
   );
 
   const undo = useCallback(
-    async (bookingId: string) => {
+    async (bookingId: string, kind?: DoorEvent["kind"]) => {
       const cur = recRef.current;
       if (!cur) return;
-      await commit({ ...cur, queue: cur.queue.filter((e) => e.booking_id !== bookingId) });
+      await commit({
+        ...cur,
+        queue: cur.queue.filter((e) => e.booking_id !== bookingId || (kind !== undefined && e.kind !== kind)),
+      });
     },
     [commit],
   );
@@ -163,6 +215,8 @@ export function DoorMode({ saleId, dayId, initialSlotId }: { saleId: string; day
   const idx = Math.min(slotIdx ?? defaultIdx, slots.length - 1);
   const slot = slots[idx];
   const queuedIds = new Set(rec!.queue.map((e) => e.booking_id).filter(Boolean));
+  const queuedLeave = new Set(rec!.queue.filter((e) => e.kind === "leave").map((e) => e.booking_id));
+  const house = houseInside(view.bookings);
   const slotById = new Map(slots.map((s) => [s.id, s]));
   const walkInsOpen = view.walk_ins && (!view.booked_entry_until || now >= new Date(view.booked_entry_until));
 
@@ -172,9 +226,12 @@ export function DoorMode({ saleId, dayId, initialSlotId }: { saleId: string; day
     const queued = queuedIds.has(b.id);
     const bslot = slotById.get(b.slot_id);
     const meta = [
-      people(b.party_size),
+      b.status === "admitted" && b.arrived_adults != null
+        ? whoCame(b.arrived_adults, b.arrived_kids ?? 0)
+        : adults(b.party_size),
       withTime && bslot ? `booked ${displayTime(bslot.starts_at, tz)}` : null,
       st === "here" && b.checked_in_at ? `tapped "I'm here" at ${displayTime(b.checked_in_at, tz)}` : null,
+      st === "left" && b.left_at ? `left ${displayTime(b.left_at, tz)}` : null,
     ]
       .filter(Boolean)
       .join(" · ");
@@ -183,7 +240,10 @@ export function DoorMode({ saleId, dayId, initialSlotId }: { saleId: string; day
         <button
           type="button"
           aria-expanded={expanded}
-          onClick={() => setOpen(expanded ? null : b.id)}
+          onClick={() => {
+            setOpen(expanded ? null : b.id);
+            setCame({ adults: b.party_size, kids: 0 });
+          }}
           className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left"
         >
           <span className="flex flex-1 flex-col">
@@ -212,7 +272,20 @@ export function DoorMode({ saleId, dayId, initialSlotId }: { saleId: string; day
                   Undo: not let in
                 </Button>
               ) : (
-                <p>They&apos;re inside.</p>
+                <>
+                  <p>They&apos;re inside. Tap when they leave, so you know how full the house is.</p>
+                  <Button variant="outline" onClick={() => void tap({ kind: "leave", booking_id: b.id })}>
+                    They&apos;ve left
+                  </Button>
+                </>
+              )
+            ) : st === "left" ? (
+              queuedLeave.has(b.id) ? (
+                <Button variant="outline" onClick={() => void undo(b.id, "leave")}>
+                  Undo: still inside
+                </Button>
+              ) : (
+                <p>They left at {b.left_at ? displayTime(b.left_at, tz) : "—"}.</p>
               )
             ) : (
               <>
@@ -227,7 +300,35 @@ export function DoorMode({ saleId, dayId, initialSlotId }: { saleId: string; day
                     </span>
                   ))}
                 </div>
-                <Button onClick={() => void tap({ kind: "admit", booking_id: b.id, slot_id: slot?.id ?? b.slot_id })}>
+                <fieldset className="flex flex-col gap-2 rounded-lg bg-muted p-3">
+                  <legend className="sr-only">Who came?</legend>
+                  <p className="text-[0.9375rem] text-muted-foreground">Who came? Children don&apos;t need a place.</p>
+                  <Counter
+                    label="Adults"
+                    value={came.adults}
+                    min={1}
+                    max={10}
+                    onChange={(n) => setCame((c) => ({ ...c, adults: n }))}
+                  />
+                  <Counter
+                    label="Children"
+                    value={came.kids}
+                    min={0}
+                    max={20}
+                    onChange={(n) => setCame((c) => ({ ...c, kids: n }))}
+                  />
+                </fieldset>
+                <Button
+                  onClick={() =>
+                    void tap({
+                      kind: "admit",
+                      booking_id: b.id,
+                      slot_id: slot?.id ?? b.slot_id,
+                      adults: came.adults,
+                      kids: came.kids,
+                    })
+                  }
+                >
                   It matches · let them in
                 </Button>
                 {st === "here" && (
@@ -263,6 +364,12 @@ export function DoorMode({ saleId, dayId, initialSlotId }: { saleId: string; day
           </p>
         </div>
       )}
+
+      <p className="rounded-xl bg-card px-3 py-2 text-[0.9375rem]" data-testid="house-inside">
+        <b>In the house now:</b> {adults(house.adults)}
+        {house.kids > 0 && ` and ${children(house.kids)}`} with bookings
+        {view.walk_in_count > 0 && `, plus walk-ins`}
+      </p>
 
       <label className="flex min-h-12 items-center gap-2 rounded-xl border bg-card px-3">
         <Search aria-hidden className="size-5 text-muted-foreground" />
@@ -309,7 +416,7 @@ export function DoorMode({ saleId, dayId, initialSlotId }: { saleId: string; day
                 </h2>
                 <p className={cn("rounded-full px-2 text-[0.9375rem]", slot.members_only && "bg-yel-soft")}>
                   {idx === currentSlotIndex(slots, now) ? "Now · " : ""}
-                  {slotInside(view.bookings, slot.id)} of {slot.capacity} inside
+                  {slotInside(view.bookings, slot.id)} of {slot.capacity} adults inside
                   {slot.members_only ? " · members' hour" : ""}
                 </p>
               </div>
@@ -323,7 +430,9 @@ export function DoorMode({ saleId, dayId, initialSlotId }: { saleId: string; day
                 <ChevronRight />
               </Button>
             </div>
-            <p className="text-muted-foreground">Tap a name to check their code or mark them absent.</p>
+            <p className="text-muted-foreground">
+              Tap a name to check their code, let them in, or note that they&apos;ve left.
+            </p>
             {lineRows.length === 0 ? (
               <p>Nobody is booked for this time.</p>
             ) : (
@@ -342,7 +451,7 @@ export function DoorMode({ saleId, dayId, initialSlotId }: { saleId: string; day
                         <span className="font-bold">{shortName(b.name)}</span>
                         <span className="text-[0.9375rem] text-muted-foreground">
                           Booked {displayTime(slotById.get(b.slot_id)!.starts_at, tz)} · here now ·{" "}
-                          {people(b.party_size)}
+                          {adults(b.party_size)}
                         </span>
                       </span>
                       <Button size="sm" onClick={() => void tap({ kind: "admit", booking_id: b.id, slot_id: slot.id })}>

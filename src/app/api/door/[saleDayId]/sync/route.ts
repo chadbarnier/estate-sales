@@ -4,7 +4,9 @@ import { isUuid } from "@/lib/seller/data";
 
 export const dynamic = "force-dynamic";
 
-const KINDS = new Set(["check_in", "absent", "admit", "walk_in"]);
+const KINDS = new Set(["check_in", "absent", "admit", "leave", "walk_in"]);
+const count = (v: unknown, max: number) =>
+  typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= max ? v : undefined;
 
 /**
  * Taps saved on the door phone. Each has an id made on the phone, so sending the same taps twice
@@ -29,6 +31,9 @@ export async function POST(req: Request, { params }: RouteContext<"/api/door/[sa
         booking_id: typeof x.booking_id === "string" && isUuid(x.booking_id) ? x.booking_id : undefined,
         slot_id: typeof x.slot_id === "string" && isUuid(x.slot_id) ? x.slot_id : undefined,
         delta: typeof x.delta === "number" && Number.isInteger(x.delta) ? x.delta : undefined,
+        // Who came, on "admit" (133).
+        adults: count(x.adults, 10),
+        kids: count(x.kids, 20),
       },
     ];
   });

@@ -53,7 +53,16 @@ export const CONTACT_PREFERENCES = [
 export const REVEAL_HOURS = [24, 48, 72] as const;
 export const AU_STATES = ["NSW", "VIC", "QLD", "SA", "WA", "TAS", "ACT", "NT"] as const;
 
-export const SLOT_MINUTES = [10, 15, 20, 30] as const;
+// Tidy times (131): every booked time lands on :00, :15, :30 or :45.
+export const SLOT_MINUTES = [15, 30] as const;
+// Adults on one booking (133). Children come free.
+export const MAX_PARTY = [1, 2] as const;
+
+/** Opening and closing times on the hour or half hour, 5am to 9pm, as "HH:MM". */
+export const HALF_HOURS: readonly string[] = Array.from({ length: 33 }, (_, i) => {
+  const mins = 5 * 60 + i * 30;
+  return `${String(Math.floor(mins / 60)).padStart(2, "0")}:${mins % 60 === 0 ? "00" : "30"}`;
+});
 export const FIRST_HOUR_MINUTES = [60, 75, 90] as const;
 export const BOOKED_ENTRY_OPTIONS = [
   { value: "60", label: "1 hour after opening" },

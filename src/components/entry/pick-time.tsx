@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { bookTime, joinWaitlist, leaveWaitlist } from "@/app/bookings/actions";
-import { ordinal } from "@/lib/entry/format";
+import { MORE_ADULTS_NOTE, adults, ordinal, partyHint } from "@/lib/entry/format";
 import { displayTime, shortDate } from "@/lib/time";
 
 export interface PickSlot {
@@ -52,6 +52,7 @@ export function PickTime(props: PickProps) {
   const maxParty = Math.max(1, ...slots.map((s) => s.max_party));
   const [party, setParty] = useState(Math.min(booking?.party_size ?? 2, maxParty));
   const [picked, setPicked] = useState<string | null>(null);
+  const [askedMore, setAskedMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -76,7 +77,7 @@ export function PickTime(props: PickProps) {
       {booking && bookedSlot && (
         <div className="flex flex-col gap-2 rounded-xl border bg-ok-bg p-4">
           <p className="font-bold">
-            You&apos;re booked for {displayTime(bookedSlot.starts_at, tz)}, for {booking.party_size}.
+            You&apos;re booked for {displayTime(bookedSlot.starts_at, tz)}, for {adults(booking.party_size)}.
           </p>
           <Button asChild variant="outline">
             <Link href={`/me/bookings/${booking.id}`}>See your ticket</Link>
@@ -144,8 +145,8 @@ export function PickTime(props: PickProps) {
               full && (
                 <div className="flex flex-col gap-2 rounded-xl border bg-card p-4">
                   <p>
-                    Every time {party > 1 ? `with room for ${party} ` : ""}is full. Join the waitlist and we&apos;ll
-                    offer you the first place that comes up, whatever time it is.
+                    Every time {party > 1 ? `with room for ${adults(party)} ` : ""}is full. Join the waitlist and
+                    we&apos;ll offer you the first place that comes up, whatever time it is.
                   </p>
                   <Button disabled={pending} onClick={() => run(() => joinWaitlist(dayId, party))}>
                     Join the waitlist
@@ -163,25 +164,49 @@ export function PickTime(props: PickProps) {
         );
       })}
 
-      {signedIn && maxParty > 1 && (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 font-bold">How many of you?</legend>
+      {signedIn && (
+        <fieldset className="flex flex-col gap-2" data-testid="party">
+          <legend className="mb-2 font-bold">How many adults?</legend>
           <div className="flex gap-2">
             {Array.from({ length: maxParty }, (_, i) => i + 1).map((n) => (
               <button
                 key={n}
                 type="button"
-                aria-pressed={party === n}
-                onClick={() => setParty(n)}
+                aria-pressed={party === n && !askedMore}
+                onClick={() => {
+                  setParty(n);
+                  setAskedMore(false);
+                }}
                 className={cn(
                   "min-h-12 min-w-14 rounded-xl border-2 px-4 font-bold",
-                  party === n ? "border-fig bg-fig text-paper" : "border-border bg-card",
+                  party === n && !askedMore ? "border-fig bg-fig text-paper" : "border-border bg-card",
                 )}
               >
                 {n}
               </button>
             ))}
+            <button
+              type="button"
+              aria-pressed={askedMore}
+              onClick={() => {
+                setParty(maxParty);
+                setAskedMore(true);
+              }}
+              className={cn(
+                "min-h-12 min-w-14 rounded-xl border-2 px-4 font-bold",
+                askedMore ? "border-fig bg-fig text-paper" : "border-border bg-card",
+              )}
+            >
+              {maxParty + 1}+
+            </button>
           </div>
+          <p className="text-sm text-muted-foreground">{partyHint(maxParty)}</p>
+          {(askedMore || (maxParty > 1 && party === maxParty)) && (
+            <p role={askedMore ? "alert" : undefined} className="rounded-lg bg-yel-soft p-3" data-testid="more-adults">
+              {askedMore && `This booking can be for up to ${adults(maxParty)}. `}
+              {MORE_ADULTS_NOTE}
+            </p>
+          )}
         </fieldset>
       )}
 
@@ -207,7 +232,7 @@ export function PickTime(props: PickProps) {
               )
             }
           >
-            {booking ? "Change to" : "Book"} {displayTime(chosen.starts_at, tz)} for {party}
+            {booking ? "Change to" : "Book"} {displayTime(chosen.starts_at, tz)} for {adults(party)}
           </Button>
         )
       )}
