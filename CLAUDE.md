@@ -11,6 +11,7 @@ Australian estate sale marketplace MVP. **Read `docs/SPEC.md` before working.** 
 - Enforce tier, time-window and ownership rules on the server (RLS, SQL views/functions, server actions). Never rely on the client to hide data.
 - Configurable values (prices, windows, slot defaults, founding_until, launch city) go in `app_settings` or env vars, not code.
 - Mobile first: design and test every screen at 390px wide first.
+- Every milestone's screens go on the design canvas (https://claude.ai/artifact/RB3HMntPFTcYgCPbpZtruq, one page per milestone) and the owner reviews them before they're built (decision 153).
 - Vitest for business rules; Playwright for each acceptance criterion. Use a fake clock for anything time-based.
 - Never commit secrets. Keep `.env.example` up to date.
 - Copy follows the tone rules in "Seller onboarding and care" (plain, kind, no urgency or exclamation marks in bereavement mode, "your family's things" not "inventory").

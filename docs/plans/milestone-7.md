@@ -100,3 +100,14 @@ Brand drawings count as approved (decision 98). New wireframes are needed only f
 ## Open questions
 
 None blocking. Waiting on the owner as before: Resend and a verified domain (nothing is really emailed until then), product name and domain (printed on the share kit), VAPID subject email.
+
+## Changes after the wireframe review (9 Dec, decisions 148–154)
+
+Screens: https://claude.ai/artifact/RB3HMntPFTcYgCPbpZtruq, page "Notifications, sharing and sale day (M7)".
+
+- Sale-day updates also go to the waitlist, and to people who've been unless they stop them. Adds a per-sale mute, the "After I've been to a sale" setting and the "Thanks for coming" choice (148).
+- "Is anything left?" after the survey; the answers are stored for our team (149).
+- Saved searches: words plus tags from a grouped list kept in settings; no sale type (150).
+- Share kit: one design in square, portrait and story sizes, built from the sale's photo, suburb, dates and tags. Other formats are tucked away, and there are six caption buttons (151). `sales.share_template` dropped.
+- `/me` gains Saved searches and Notifications links.
+- Previews use their own address for sign-in links (154).

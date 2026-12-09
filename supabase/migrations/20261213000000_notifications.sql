@@ -1210,11 +1210,6 @@ grant execute on function public.submit_sale_survey(uuid, int, text) to authenti
 revoke all on function public.queue_surveys(timestamptz) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
--- Share kit template (decision 140)
--- ---------------------------------------------------------------------------
-alter table public.sales add column share_template int not null default 1 check (share_template between 1 and 3);
-
--- ---------------------------------------------------------------------------
 -- One job for all the scheduled notifications, called every 5 minutes by pg_cron.
 -- ---------------------------------------------------------------------------
 create or replace function public.run_notification_jobs(p_now timestamptz default null)

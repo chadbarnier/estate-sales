@@ -20,8 +20,19 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
 ];
 
+/**
+ * Production sets NEXT_PUBLIC_SITE_URL. Vercel previews don't, so sign-in links would land on
+ * localhost or production; use the preview's own branch address instead (allowed by decision H1).
+ */
+function siteUrl(): string | undefined {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+  const host = process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL;
+  return process.env.VERCEL_ENV === "preview" && host ? `https://${host}` : undefined;
+}
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  env: siteUrl() ? { NEXT_PUBLIC_SITE_URL: siteUrl() } : {},
   poweredByHeader: false,
   typedRoutes: false,
   // Photos are posted to server actions; the phone shrinks them to 2000 px first (usually < 1 MB).
